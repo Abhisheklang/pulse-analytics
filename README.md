@@ -204,6 +204,31 @@ forwarded address and location headers, set `TRUSTED_PROXIES=true` so
 visitor identity and country use them. Leave it off when callers can reach
 Pulse directly, since those headers can be spoofed.
 
+### Run with Docker
+
+Docker Compose starts Pulse and PostgreSQL together. Set `APP_SECRET`
+to a long random value first:
+
+```bash
+git clone https://github.com/Abhisheklang/pulse-analytics.git
+cd pulse-analytics
+APP_SECRET=change-this-to-a-long-random-value docker compose up --build
+```
+
+The app container applies database migrations on start and listens on
+http://localhost:3000. Set `PORT` to use a different host port. To load
+the demo data and the first accounts into a new database, run this once
+while the containers are up:
+
+```bash
+docker compose exec app npm run seed
+```
+
+Then sign in as `demo` with password `demo-password`, or as `admin`
+with password `change-me-now`. Change both passwords before using the
+install for a real site. A prebuilt image is also published at
+`ghcr.io/abhisheklang/pulse-analytics:latest`.
+
 ## npm packages
 
 | Package | Version | What it does |
