@@ -1,0 +1,1 @@
+{"dependencies":{"lucide-react":"0.544.0"},"exports":{".":"./src/index.tsx","./tokens.css":"./src/tokens.css"},"main":"src/index.tsx","name":"@pulse/ui","peerDependencies":{"react":"^19.0.0","react-dom":"^19.0.0"},"private":true,"types":"src/index.tsx","version":"0.1.0"}

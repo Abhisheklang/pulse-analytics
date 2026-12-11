@@ -1,0 +1,41 @@
+{
+  "name": "@pulselytics/mcp",
+  "version": "0.2.1",
+  "description": "Read-only Model Context Protocol server for Pulse analytics.",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    }
+  },
+  "bin": {
+    "pulse-mcp": "./dist/esm/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.3.1",
+    "@pulselytics/api-client": "0.82.0",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

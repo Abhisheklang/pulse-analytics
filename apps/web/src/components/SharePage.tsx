@@ -1,0 +1,321 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Globe, Languages, Menu, Settings2 } from "lucide-react";
+import { Button, CustomSelect, DateRangePicker, Dialog, Logo, presetRange } from "@pulse/ui";
+import { api, BoardLayout, ShareLink } from "@/lib/api";
+import { BoardGrid } from "@/components/Boards";
+import { TrackedDetail } from "@/components/Tracked";
+import SessionProfile from "@/components/SessionProfile";
+import { OverviewView } from "@/components/website/OverviewView";
+import { EventsView } from "@/components/website/EventsView";
+import { SessionsView } from "@/components/website/SessionsView";
+import { RealtimeView } from "@/components/website/RealtimeView";
+import { CompareView } from "@/components/website/CompareView";
+import { BreakdownView } from "@/components/website/BreakdownView";
+import { GoalsView } from "@/components/website/GoalsView";
+import { FunnelsView } from "@/components/website/FunnelsView";
+import { JourneysView } from "@/components/website/JourneysView";
+import { RetentionView } from "@/components/website/RetentionView";
+import { UtmView } from "@/components/website/UtmView";
+import { RevenueView } from "@/components/website/RevenueView";
+import { AttributionView } from "@/components/website/AttributionView";
+import { PerformanceView } from "@/components/website/PerformanceView";
+
+type Entity = {
+  type: "website" | "link" | "pixel" | "board";
+  id: string; name: string; domain?: string | null; url?: string; slug?: string;
+  description?: string | null; boardType?: string; parameters?: BoardLayout;
+};
+
+const SECTIONS: { group: string; items: { path: string; label: string }[] }[] = [
+  { group: "Traffic", items: [
+    { path: "", label: "Overview" },
+    { path: "events", label: "Events" },
+    { path: "sessions", label: "Sessions" },
+    { path: "realtime", label: "Realtime" },
+    { path: "compare", label: "Compare" },
+    { path: "breakdown", label: "Breakdown" },
+  ] },
+  { group: "Behavior", items: [
+    { path: "goals", label: "Goals" },
+    { path: "funnels", label: "Funnels" },
+    { path: "journeys", label: "Journeys" },
+    { path: "retention", label: "Retention" },
+  ] },
+  { group: "Growth", items: [
+    { path: "utm", label: "UTM" },
+    { path: "revenue", label: "Revenue" },
+    { path: "attribution", label: "Attribution" },
+  ] },
+  { group: "Monitoring", items: [
+    { path: "performance", label: "Performance" },
+  ] },
+];
+
+const ALLOWED = new Set(SECTIONS.flatMap((s) => s.items.map((i) => i.path)));
+
+export default function SharePage({ slug, path }: { slug: string; path: string[] }) {
+  const router = useRouter();
+  const [share, setShare] = useState<ShareLink | null>(null);
+  const [entity, setEntity] = useState<Entity | null>(null);
+  const [token, setToken] = useState("");
+  const [error, setError] = useState("");
+  const [navOpen, setNavOpen] = useState(false);
+  const [theme, setTheme] = useState("system");
+  const [language, setLanguage] = useState("en");
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [timezone, setTimezone] = useState("local");
+  const [range, setRange] = useState(() => presetRange("30d"));
+  const section = path[0] || "";
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const result = await fetch("/api/share", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ slug }),
+        }).then(async (res) => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data?.error?.message || "Share link not found");
+          return data as { token: string; share: ShareLink; entity: Entity };
+        });
+        if (cancelled) return;
+        window.sessionStorage.setItem("pulse_share_token", result.token);
+        window.sessionStorage.setItem("pulse_share_slug", slug);
+        setToken(result.token);
+        setShare(result.share);
+        setEntity(result.entity);
+        const pinned = result.share.parameters?.theme;
+        const savedTheme = window.localStorage.getItem("pulse_theme") || "system";
+        setTheme(pinned && pinned !== "system" ? pinned : savedTheme);
+        setLanguage(window.localStorage.getItem("pulse_language") || "en");
+        setTimezone(window.localStorage.getItem("pulse_timezone") || "local");
+      } catch (err) {
+        window.sessionStorage.removeItem("pulse_share_token");
+        window.sessionStorage.removeItem("pulse_share_slug");
+        if (!cancelled) setError(err instanceof Error ? err.message : "Share link not found");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [slug]);
+
+  useEffect(() => {
+    if (theme === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme;
+    return () => { delete document.documentElement.dataset.theme; };
+  }, [theme]);
+
+  // Disallowed sub-paths bounce back to the share root.
+  useEffect(() => {
+    if (!entity) return;
+    if (entity.type !== "website" && path.length) router.replace(`/share/${slug}`);
+    else if (entity.type === "website" && section && !ALLOWED.has(section)) {
+      router.replace(`/share/${slug}`);
+    }
+  }, [entity, path.length, section, slug, router]);
+
+
+
+  if (error) {
+    return (
+      <div className="login-wrap">
+        <div className="login-card" style={{ textAlign: "center" }}>
+          <Logo size={40} />
+          <h1 style={{ fontSize: 22 }}>This share link is not available</h1>
+          <p className="muted">
+            {error.toLowerCase().includes("expired")
+              ? "This link has expired. Ask whoever sent it for a new one."
+              : "It may have been deleted, or the address may be wrong."}
+          </p>
+          <Link prefetch={false} className="btn primary" href="/login">Sign in to Pulse</Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!share || !entity || !token) {
+    return <div className="card empty" style={{ margin: 24 }}>Loading shared view</div>;
+  }
+
+  const allowFiltering = Boolean(share.parameters?.allowFiltering);
+  const pinnedTheme = share.parameters?.theme && share.parameters.theme !== "system"
+    ? share.parameters.theme : null;
+
+  const renderWebsiteSection = () => {
+    if (section === "sessions" && path[1]) {
+      return (
+        <>
+          <div className="page-header">
+            <div>
+              <h1>Visitor profile</h1>
+              <p>Everything recorded for this visitor on this website.</p>
+            </div>
+            <Link prefetch={false} className="btn outline" href={`/share/${slug}/sessions`}>
+              All sessions
+            </Link>
+          </div>
+          <SessionProfile websiteId={entity.id} sessionId={path[1]} />
+        </>
+      );
+    }
+    switch (section) {
+      case "events": return <EventsView websiteId={entity.id} />;
+      case "sessions": return <SessionsView websiteId={entity.id} />;
+      case "realtime": return <RealtimeView websiteId={entity.id} />;
+      case "compare": return <CompareView websiteId={entity.id} />;
+      case "breakdown": return <BreakdownView websiteId={entity.id} />;
+      case "goals": return <GoalsView websiteId={entity.id} />;
+      case "funnels": return <FunnelsView websiteId={entity.id} />;
+      case "journeys": return <JourneysView websiteId={entity.id} />;
+      case "retention": return <RetentionView websiteId={entity.id} />;
+      case "utm": return <UtmView websiteId={entity.id} />;
+      case "revenue": return <RevenueView websiteId={entity.id} />;
+      case "attribution": return <AttributionView websiteId={entity.id} />;
+      case "performance": return <PerformanceView websiteId={entity.id} />;
+      default: return <OverviewView websiteId={entity.id} />;
+    }
+  };
+
+  return (
+    <div className="share-shell">
+      <header className="share-topbar">
+        <button className="btn quiet sm hamburger" aria-label="Open navigation"
+          onClick={() => setNavOpen(!navOpen)} style={{ display: "inline-flex" }}>
+          <Menu size={18} />
+        </button>
+        <span style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 700 }}>
+          <Logo size={28} /> pulse
+        </span>
+        <span className="muted small">
+          Shared view · {entity.name}
+          {entity.domain ? ` · ${entity.domain}` : ""}
+        </span>
+        <span style={{ flex: 1 }} />
+        {!pinnedTheme && (
+          <CustomSelect label="Theme" value={theme}
+            onChange={(value) => { setTheme(value); window.localStorage.setItem("pulse_theme", value); }}
+            options={[
+              { value: "system", label: "Theme: system" },
+              { value: "light", label: "Theme: light" },
+              { value: "dark", label: "Theme: dark" },
+            ]} />
+        )}
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+          title="Your choice is saved on this device. The shared view itself is in English for now.">
+          <Languages size={16} />
+          <CustomSelect label="Language preference" value={language}
+            onChange={(value) => { setLanguage(value); window.localStorage.setItem("pulse_language", value); }}
+            options={[
+              { value: "en", label: "English" },
+              { value: "hi", label: "Hindi" },
+              { value: "de", label: "German" },
+              { value: "fr", label: "French" },
+            ]} />
+        </span>
+        <Button variant="outline" size="sm" onClick={() => setPrefsOpen(true)}>
+          <Settings2 size={14} /> Preferences
+        </Button>
+      </header>
+
+      <div className="share-body">
+        <aside className="share-nav" style={{ display: navOpen || entity.type === "website" ? undefined : "none" }}>
+          {entity.type === "website" ? SECTIONS.map((group) => (
+            <div key={group.group}>
+              <div className="nav-heading">{group.group}</div>
+              {group.items.map((item) => (
+                <Link prefetch={false} key={item.path || "overview"}
+                  href={item.path ? `/share/${slug}/${item.path}` : `/share/${slug}`}
+                  onClick={() => setNavOpen(false)}
+                  className={`nav-row ${section === item.path ? "active" : ""}`}>
+                  <Globe size={16} /> {item.label}
+                </Link>
+              ))}
+            </div>
+          )) : (
+            <>
+              <div className="nav-heading">Shared</div>
+              <span className="nav-row active"><Globe size={16} /> {entity.name}</span>
+              <p className="muted small" style={{ padding: "0 12px" }}>
+                This is a read-only shared view.
+              </p>
+            </>
+          )}
+        </aside>
+
+        <main className={`content share-content ${allowFiltering ? "" : "share-fixed"}`}
+          style={{ paddingTop: 0 }}>
+          {entity.type === "website" && renderWebsiteSection()}
+          {(entity.type === "link" || entity.type === "pixel") && (
+            <TrackedDetail kind={entity.type} id={entity.id} shareToken={token}
+              entity={{ name: entity.name, url: entity.url, slug: entity.slug }} />
+          )}
+          {entity.type === "board" && (
+            <>
+              <div className="page-header">
+                <div>
+                  <h1>{entity.name}</h1>
+                  <p>{entity.description || "Shared board"}</p>
+                </div>
+                {allowFiltering && <DateRangePicker value={range} onChange={setRange} />}
+              </div>
+              <BoardGrid layout={entity.parameters || { rows: [] }} range={range} shareToken={token} />
+            </>
+          )}
+          <footer className="muted small" style={{ padding: "24px 0", borderTop: "1px solid var(--border)", marginTop: 24 }}>
+            Shared with Pulse, privacy-first analytics. No cookies are set for visitors.
+          </footer>
+        </main>
+      </div>
+
+      {prefsOpen && (
+        <Dialog title="Preferences" onClose={() => setPrefsOpen(false)}>
+          <div className="field" style={{ marginBottom: 12 }}>
+            <label>Timezone</label>
+            <CustomSelect label="Timezone" value={timezone}
+              onChange={(value) => {
+                setTimezone(value);
+                if (value === "local") window.localStorage.removeItem("pulse_timezone");
+                else window.localStorage.setItem("pulse_timezone", value);
+              }}
+              options={[
+                { value: "local", label: "Your timezone" },
+                { value: "UTC", label: "UTC" },
+                { value: "Asia/Kolkata", label: "Asia/Kolkata" },
+                { value: "Europe/London", label: "Europe/London" },
+                { value: "America/New_York", label: "America/New_York" },
+              ]} />
+          </div>
+          <div className="field" style={{ marginBottom: 16 }}>
+            <label>Default date range</label>
+            <CustomSelect label="Default date range" value="30d"
+              onChange={(value) => {
+                const next = presetRange(value);
+                const params = new URLSearchParams(window.location.search);
+                params.set("startAt", String(next.start.getTime()));
+                params.set("endAt", String(next.end.getTime()));
+                params.set("rangeLabel", next.label);
+                window.location.search = params.toString();
+              }}
+              options={[
+                { value: "today", label: "Today" },
+                { value: "7d", label: "Last 7 days" },
+                { value: "30d", label: "Last 30 days" },
+                { value: "90d", label: "Last 90 days" },
+              ]} />
+          </div>
+          <p className="muted small">
+            Language choice is saved on this device. The shared view itself
+            is in English for now.
+          </p>
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <Button variant="primary" onClick={() => setPrefsOpen(false)}>Done</Button>
+          </div>
+        </Dialog>
+      )}
+    </div>
+  );
+}

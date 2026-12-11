@@ -1,0 +1,4516 @@
+[
+ {
+  "operationId": "createWebsite",
+  "method": "post",
+  "path": "/api/websites",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createWebsiteAnnotation",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/annotations",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createWebsiteFunnel",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/funnels",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createWebsiteGoal",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/goals",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createWebsiteSegment",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/segments",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createWebsiteShare",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/shares",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteWebsite",
+  "method": "delete",
+  "path": "/api/websites/{websiteId}",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deleteWebsiteAnnotation",
+  "method": "delete",
+  "path": "/api/websites/{websiteId}/annotations/{annotationId}",
+  "pathParams": [
+   "websiteId",
+   "annotationId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deleteWebsiteFunnel",
+  "method": "delete",
+  "path": "/api/websites/{websiteId}/funnels/{funnelId}",
+  "pathParams": [
+   "websiteId",
+   "funnelId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deleteWebsiteGoal",
+  "method": "delete",
+  "path": "/api/websites/{websiteId}/goals/{goalId}",
+  "pathParams": [
+   "websiteId",
+   "goalId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deleteWebsiteSegment",
+  "method": "delete",
+  "path": "/api/websites/{websiteId}/segments/{segmentId}",
+  "pathParams": [
+   "websiteId",
+   "segmentId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deleteWebsiteSession",
+  "method": "delete",
+  "path": "/api/websites/{websiteId}/sessions/{sessionId}",
+  "pathParams": [
+   "websiteId",
+   "sessionId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "exportWebsite",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/export",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "page",
+   "pageSize",
+   "maxResults"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventData",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataArraySeries",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data-pivot/array-series",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "eventName",
+   "propertyName",
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataById",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data/{eventId}",
+  "pathParams": [
+   "websiteId",
+   "eventId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataDateSeries",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data-pivot/date-series",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "eventName",
+   "propertyName",
+   "timezone",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataEvents",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data/events",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "event",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataFields",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data/fields",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "eventName",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataNumericSeries",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data-pivot/numeric-series",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "eventName",
+   "propertyName",
+   "metric",
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataNumericStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data-pivot/numeric-stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "eventName",
+   "propertyName",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataPivot",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data-pivot",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "eventName",
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataProperties",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data/properties",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataPropertySeries",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data-pivot/property-series",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "eventName",
+   "propertyName",
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getEventDataValues",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/event-data/values",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "eventName",
+   "propertyName",
+   "dataType",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSessionDataArraySeries",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/session-data/array-series",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "propertyName",
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSessionDataDateSeries",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/session-data/date-series",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "propertyName",
+   "timezone",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSessionDataNumericSeries",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/session-data/numeric-series",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "propertyName",
+   "metric",
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSessionDataNumericStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/session-data/numeric-stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "propertyName",
+   "timezone",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSessionDataPivot",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/session-data-pivot",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "propertyName",
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSessionDataProperties",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/session-data/properties",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "propertyName",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSessionDataPropertySeries",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/session-data/property-series",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "propertyName",
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSessionDataStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/session-data/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "propertyName",
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSessionDataValues",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/session-data/values",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "propertyName",
+   "dataType",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsite",
+  "method": "get",
+  "path": "/api/websites/{websiteId}",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteActive",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/active",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteAnnotation",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/annotations/{annotationId}",
+  "pathParams": [
+   "websiteId",
+   "annotationId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteAnnotations",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/annotations",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "search",
+   "page",
+   "pageSize",
+   "maxResults",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteAttribution",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/attribution",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit",
+   "model",
+   "type",
+   "step",
+   "currency"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteBreakdown",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/breakdown",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit",
+   "fields"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteDateRange",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/daterange",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteErrorEvent",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/errors/{issueId}/events/{eventId}",
+  "pathParams": [
+   "websiteId",
+   "issueId",
+   "eventId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteErrorEvents",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/errors/{issueId}/events",
+  "pathParams": [
+   "websiteId",
+   "issueId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "status",
+   "search",
+   "release",
+   "environment",
+   "browser",
+   "urlPath",
+   "page",
+   "pageSize"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteErrorIssue",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/errors/{issueId}",
+  "pathParams": [
+   "websiteId",
+   "issueId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "status",
+   "search",
+   "release",
+   "environment",
+   "browser",
+   "urlPath",
+   "page",
+   "pageSize"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteErrorIssueValues",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/errors/{issueId}/values",
+  "pathParams": [
+   "websiteId",
+   "issueId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "status",
+   "search",
+   "release",
+   "environment",
+   "browser",
+   "urlPath",
+   "type",
+   "value"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteErrors",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/errors",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "status",
+   "search",
+   "release",
+   "environment",
+   "browser",
+   "urlPath",
+   "page",
+   "pageSize"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteErrorStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/errors/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "status",
+   "search",
+   "release",
+   "environment",
+   "browser",
+   "urlPath",
+   "page",
+   "pageSize"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteErrorValues",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/errors/values",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "status",
+   "search",
+   "release",
+   "environment",
+   "browser",
+   "urlPath",
+   "type",
+   "value"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteEvents",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/events",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "period",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteEventSeries",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/events/series",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "unit",
+   "timezone",
+   "limit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteEventStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/events/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteExpandedMetrics",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/metrics/expanded",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "type",
+   "limit",
+   "offset",
+   "search",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteFunnel",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/funnels/{funnelId}",
+  "pathParams": [
+   "websiteId",
+   "funnelId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteFunnels",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/funnels",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteFunnelStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/funnels/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit",
+   "window",
+   "steps"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteGoal",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/goals/{goalId}",
+  "pathParams": [
+   "websiteId",
+   "goalId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteGoals",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/goals",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteGoalStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/goals/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit",
+   "type",
+   "value"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteHeatmaps",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/heatmaps",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit",
+   "urlPath",
+   "mode"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteJourneys",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/journeys",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit",
+   "steps",
+   "startStep",
+   "endStep"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteMetrics",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/metrics",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "period",
+   "type",
+   "limit",
+   "offset",
+   "search",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsitePageviews",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/pageviews",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "period",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsitePerformanceChart",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/performance/chart",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit",
+   "metric"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsitePerformanceMetrics",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/performance/metrics",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit",
+   "metric",
+   "type",
+   "limit"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsitePerformanceStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/performance/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteRecorderConfig",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/recorder",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteReplay",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/replays/{replayId}",
+  "pathParams": [
+   "websiteId",
+   "replayId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteReplays",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/replays",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "minDuration",
+   "page",
+   "pageSize",
+   "maxResults",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteReplaySaved",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/replays/saved/{replayId}",
+  "pathParams": [
+   "websiteId",
+   "replayId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteRetention",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/retention",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteRevenueChart",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/revenue/chart",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "currency",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteRevenueMetrics",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/revenue/metrics",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "type",
+   "currency",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteRevenueSessions",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/revenue/sessions",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "currency",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteRevenueStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/revenue/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "currency",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSavedFunnelStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/funnels/{funnelId}/stats",
+  "pathParams": [
+   "websiteId",
+   "funnelId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSavedGoalStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/goals/{goalId}/stats",
+  "pathParams": [
+   "websiteId",
+   "goalId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSavedReplays",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/replays/saved",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsitesCharts",
+  "method": "get",
+  "path": "/api/websites/charts",
+  "pathParams": [],
+  "queryParams": [
+   "ids",
+   "startAt",
+   "endAt",
+   "timezone",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSegment",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/segments/{segmentId}",
+  "pathParams": [
+   "websiteId",
+   "segmentId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSegments",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/segments",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "type",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSession",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/sessions/{sessionId}",
+  "pathParams": [
+   "websiteId",
+   "sessionId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSessionActivity",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/sessions/{sessionId}/activity",
+  "pathParams": [
+   "websiteId",
+   "sessionId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "distinctId",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSessionProperties",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/sessions/{sessionId}/properties",
+  "pathParams": [
+   "websiteId",
+   "sessionId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSessionReplays",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/sessions/{sessionId}/replays",
+  "pathParams": [
+   "websiteId",
+   "sessionId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "page",
+   "pageSize",
+   "maxResults",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSessions",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/sessions",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "period",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSessionStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/sessions/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSessionsWeekly",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/sessions/weekly",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "timezone",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "period"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteShares",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/shares",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteStats",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "period",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteUtmMetrics",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/utm/metrics",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "segment",
+   "cohort",
+   "eventType",
+   "excludeBounce",
+   "match",
+   "startAt",
+   "endAt",
+   "timezone",
+   "unit",
+   "type"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteValues",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/values",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "startAt",
+   "endAt",
+   "startDate",
+   "endDate",
+   "timezone",
+   "unit",
+   "compare",
+   "type",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "listWebsites",
+  "method": "get",
+  "path": "/api/websites",
+  "pathParams": [],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search",
+   "orderBy",
+   "sortDescending",
+   "includeTeams"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "resetWebsite",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/reset",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "saveWebsiteReplay",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/replays/saved/{replayId}",
+  "pathParams": [
+   "websiteId",
+   "replayId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "transferWebsite",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/transfer",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "updateWebsite",
+  "method": "post",
+  "path": "/api/websites/{websiteId}",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "updateWebsiteAnnotation",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/annotations/{annotationId}",
+  "pathParams": [
+   "websiteId",
+   "annotationId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "updateWebsiteErrorIssue",
+  "method": "patch",
+  "path": "/api/websites/{websiteId}/errors/{issueId}",
+  "pathParams": [
+   "websiteId",
+   "issueId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "updateWebsiteFunnel",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/funnels/{funnelId}",
+  "pathParams": [
+   "websiteId",
+   "funnelId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "updateWebsiteGoal",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/goals/{goalId}",
+  "pathParams": [
+   "websiteId",
+   "goalId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "updateWebsiteSegment",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/segments/{segmentId}",
+  "pathParams": [
+   "websiteId",
+   "segmentId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePulseDashboardsDashboardId",
+  "method": "delete",
+  "path": "/api/pulse/dashboards/{dashboardId}",
+  "pathParams": [
+   "dashboardId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdAlertsRuleId",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/alerts/{ruleId}",
+  "pathParams": [
+   "websiteId",
+   "ruleId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdExperimentsExperimentId",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/experiments/{experimentId}",
+  "pathParams": [
+   "websiteId",
+   "experimentId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdExportsJobId",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/exports/{jobId}",
+  "pathParams": [
+   "websiteId",
+   "jobId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdPrivacyVisitor",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/privacy/visitor",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdReports",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/reports",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdWebhooks",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/webhooks",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseAudit",
+  "method": "get",
+  "path": "/api/pulse/audit",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseBadgeWebsiteId",
+  "method": "get",
+  "path": "/api/pulse/badge/{websiteId}",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseDashboards",
+  "method": "get",
+  "path": "/api/pulse/dashboards",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseDashboardsDashboardId",
+  "method": "get",
+  "path": "/api/pulse/dashboards/{dashboardId}",
+  "pathParams": [
+   "dashboardId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseDashboardsDashboardIdData",
+  "method": "get",
+  "path": "/api/pulse/dashboards/{dashboardId}/data",
+  "pathParams": [
+   "dashboardId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseExperimentsConfig",
+  "method": "get",
+  "path": "/api/pulse/experiments/config",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseOnboarding",
+  "method": "get",
+  "path": "/api/pulse/onboarding",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseRollup",
+  "method": "get",
+  "path": "/api/pulse/rollup",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseScheduler",
+  "method": "get",
+  "path": "/api/pulse/scheduler",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseSettings",
+  "method": "get",
+  "path": "/api/pulse/settings",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdAlerts",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/alerts",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdAsk",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/ask",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdEventsLive",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/events/live",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdExperiments",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/experiments",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdExperimentsExperimentId",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/experiments/{experimentId}",
+  "pathParams": [
+   "websiteId",
+   "experimentId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdExports",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/exports",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdImport",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/import",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdInsights",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/insights",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdPrivacy",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/privacy",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdPrivacyAudit",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/privacy/audit",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdPrivacyExport",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/privacy/export",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdPrivacyVisitor",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/privacy/visitor",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdQuality",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/quality",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdReports",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/reports",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdRevenue",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/revenue",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdUptime",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/uptime",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdVitals",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/vitals",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdWebhooks",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/webhooks",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseCronAlerts",
+  "method": "post",
+  "path": "/api/pulse/cron/alerts",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseCronReports",
+  "method": "post",
+  "path": "/api/pulse/cron/reports",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseCronUptime",
+  "method": "post",
+  "path": "/api/pulse/cron/uptime",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseDashboards",
+  "method": "post",
+  "path": "/api/pulse/dashboards",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseScheduler",
+  "method": "post",
+  "path": "/api/pulse/scheduler",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseSettingsTestEmail",
+  "method": "post",
+  "path": "/api/pulse/settings/test-email",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdAlerts",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/alerts",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdAsk",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/ask",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdExperiments",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/experiments",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdExports",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/exports",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdExportsJobIdRun",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/exports/{jobId}/run",
+  "pathParams": [
+   "websiteId",
+   "jobId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdImport",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/import",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdPrivacyCleanup",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/privacy/cleanup",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdReports",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/reports",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdReportsScheduleIdSend",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/reports/{scheduleId}/send",
+  "pathParams": [
+   "websiteId",
+   "scheduleId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "putPulseDashboardsDashboardId",
+  "method": "put",
+  "path": "/api/pulse/dashboards/{dashboardId}",
+  "pathParams": [
+   "dashboardId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseOnboarding",
+  "method": "put",
+  "path": "/api/pulse/onboarding",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseScheduler",
+  "method": "put",
+  "path": "/api/pulse/scheduler",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseSettings",
+  "method": "put",
+  "path": "/api/pulse/settings",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdAlerts",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/alerts",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdExperimentsExperimentId",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/experiments/{experimentId}",
+  "pathParams": [
+   "websiteId",
+   "experimentId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdExportsJobId",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/exports/{jobId}",
+  "pathParams": [
+   "websiteId",
+   "jobId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdPrivacy",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/privacy",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdRevenue",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/revenue",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdUptime",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/uptime",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdWebhooks",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/webhooks",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createTeam",
+  "method": "post",
+  "path": "/api/teams",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createTeamUser",
+  "method": "post",
+  "path": "/api/teams/{teamId}/users",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteTeam",
+  "method": "delete",
+  "path": "/api/teams/{teamId}",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "deleteTeamUser",
+  "method": "delete",
+  "path": "/api/teams/{teamId}/users/{userId}",
+  "pathParams": [
+   "teamId",
+   "userId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getTeam",
+  "method": "get",
+  "path": "/api/teams/{teamId}",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getTeamBoards",
+  "method": "get",
+  "path": "/api/teams/{teamId}/boards",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getTeamLinks",
+  "method": "get",
+  "path": "/api/teams/{teamId}/links",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getTeamPixels",
+  "method": "get",
+  "path": "/api/teams/{teamId}/pixels",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getTeams",
+  "method": "get",
+  "path": "/api/teams",
+  "pathParams": [],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getTeamUser",
+  "method": "get",
+  "path": "/api/teams/{teamId}/users/{userId}",
+  "pathParams": [
+   "teamId",
+   "userId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getTeamUsers",
+  "method": "get",
+  "path": "/api/teams/{teamId}/users",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getTeamWebsites",
+  "method": "get",
+  "path": "/api/teams/{teamId}/websites",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "joinTeam",
+  "method": "post",
+  "path": "/api/teams/join",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "updateTeam",
+  "method": "post",
+  "path": "/api/teams/{teamId}",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "updateTeamUser",
+  "method": "post",
+  "path": "/api/teams/{teamId}/users/{userId}",
+  "pathParams": [
+   "teamId",
+   "userId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "cloneBoard",
+  "method": "post",
+  "path": "/api/boards/{boardId}/clone",
+  "pathParams": [
+   "boardId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createBoard",
+  "method": "post",
+  "path": "/api/boards",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createBoardShare",
+  "method": "post",
+  "path": "/api/boards/{boardId}/shares",
+  "pathParams": [
+   "boardId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteBoard",
+  "method": "delete",
+  "path": "/api/boards/{boardId}",
+  "pathParams": [
+   "boardId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getBoard",
+  "method": "get",
+  "path": "/api/boards/{boardId}",
+  "pathParams": [
+   "boardId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getBoards",
+  "method": "get",
+  "path": "/api/boards",
+  "pathParams": [],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getBoardShares",
+  "method": "get",
+  "path": "/api/boards/{boardId}/shares",
+  "pathParams": [
+   "boardId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "updateBoard",
+  "method": "post",
+  "path": "/api/boards/{boardId}",
+  "pathParams": [
+   "boardId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createLink",
+  "method": "post",
+  "path": "/api/links",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createLinkShare",
+  "method": "post",
+  "path": "/api/links/{linkId}/shares",
+  "pathParams": [
+   "linkId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteLink",
+  "method": "delete",
+  "path": "/api/links/{linkId}",
+  "pathParams": [
+   "linkId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getLink",
+  "method": "get",
+  "path": "/api/links/{linkId}",
+  "pathParams": [
+   "linkId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getLinks",
+  "method": "get",
+  "path": "/api/links",
+  "pathParams": [],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getLinksCharts",
+  "method": "get",
+  "path": "/api/links/charts",
+  "pathParams": [],
+  "queryParams": [
+   "ids",
+   "startAt",
+   "endAt",
+   "timezone"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getLinkShares",
+  "method": "get",
+  "path": "/api/links/{linkId}/shares",
+  "pathParams": [
+   "linkId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "updateLink",
+  "method": "post",
+  "path": "/api/links/{linkId}",
+  "pathParams": [
+   "linkId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createPixel",
+  "method": "post",
+  "path": "/api/pixels",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createPixelShare",
+  "method": "post",
+  "path": "/api/pixels/{pixelId}/shares",
+  "pathParams": [
+   "pixelId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePixel",
+  "method": "delete",
+  "path": "/api/pixels/{pixelId}",
+  "pathParams": [
+   "pixelId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPixel",
+  "method": "get",
+  "path": "/api/pixels/{pixelId}",
+  "pathParams": [
+   "pixelId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPixels",
+  "method": "get",
+  "path": "/api/pixels",
+  "pathParams": [],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPixelsCharts",
+  "method": "get",
+  "path": "/api/pixels/charts",
+  "pathParams": [],
+  "queryParams": [
+   "ids",
+   "startAt",
+   "endAt",
+   "timezone"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPixelShares",
+  "method": "get",
+  "path": "/api/pixels/{pixelId}/shares",
+  "pathParams": [
+   "pixelId"
+  ],
+  "queryParams": [
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match",
+   "page",
+   "pageSize",
+   "maxResults"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "updatePixel",
+  "method": "post",
+  "path": "/api/pixels/{pixelId}",
+  "pathParams": [
+   "pixelId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createMyApiKey",
+  "method": "post",
+  "path": "/api/me/api-keys",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteMyApiKey",
+  "method": "delete",
+  "path": "/api/me/api-keys/{keyId}",
+  "pathParams": [
+   "keyId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getMe",
+  "method": "get",
+  "path": "/api/me",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getMyApiKeys",
+  "method": "get",
+  "path": "/api/me/api-keys",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getMyTeams",
+  "method": "get",
+  "path": "/api/me/teams",
+  "pathParams": [],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getMyWebsites",
+  "method": "get",
+  "path": "/api/me/websites",
+  "pathParams": [],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "orderBy",
+   "sortDescending",
+   "includeTeams"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "updateMyPassword",
+  "method": "post",
+  "path": "/api/me/password",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "cancelTwoFactorSetup",
+  "method": "post",
+  "path": "/api/2fa/setup/cancel",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "confirmTwoFactorSetup",
+  "method": "post",
+  "path": "/api/2fa/setup/confirm",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "disableTwoFactor",
+  "method": "post",
+  "path": "/api/2fa/disable",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getTwoFactorStatus",
+  "method": "get",
+  "path": "/api/2fa/status",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "initiateTwoFactorSetup",
+  "method": "post",
+  "path": "/api/2fa/setup/initiate",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "verifyTwoFactor",
+  "method": "post",
+  "path": "/api/2fa/verify",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createUser",
+  "method": "post",
+  "path": "/api/users",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteUser",
+  "method": "delete",
+  "path": "/api/users/{userId}",
+  "pathParams": [
+   "userId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getUser",
+  "method": "get",
+  "path": "/api/users/{userId}",
+  "pathParams": [
+   "userId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getUserTeams",
+  "method": "get",
+  "path": "/api/users/{userId}/teams",
+  "pathParams": [
+   "userId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "orderBy",
+   "sortDescending"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getUserWebsites",
+  "method": "get",
+  "path": "/api/users/{userId}/websites",
+  "pathParams": [
+   "userId"
+  ],
+  "queryParams": [
+   "page",
+   "pageSize",
+   "maxResults",
+   "search",
+   "orderBy",
+   "sortDescending",
+   "includeTeams"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "updateUser",
+  "method": "post",
+  "path": "/api/users/{userId}",
+  "pathParams": [
+   "userId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "createShare",
+  "method": "post",
+  "path": "/api/share",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteShare",
+  "method": "delete",
+  "path": "/api/share/id/{shareId}",
+  "pathParams": [
+   "shareId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getShare",
+  "method": "get",
+  "path": "/api/share/id/{shareId}",
+  "pathParams": [
+   "shareId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getShareBySlug",
+  "method": "get",
+  "path": "/api/share/{slug}",
+  "pathParams": [
+   "slug"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "updateShare",
+  "method": "post",
+  "path": "/api/share/id/{shareId}",
+  "pathParams": [
+   "shareId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getSubscription",
+  "method": "get",
+  "path": "/api/auth/subscription",
+  "pathParams": [],
+  "queryParams": [
+   "teamId"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "login",
+  "method": "post",
+  "path": "/api/auth/login",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "logout",
+  "method": "post",
+  "path": "/api/auth/logout",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "sso",
+  "method": "post",
+  "path": "/api/auth/sso",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "verify",
+  "method": "post",
+  "path": "/api/auth/verify",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "batch",
+  "method": "post",
+  "path": "/api/batch",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getRealtime",
+  "method": "get",
+  "path": "/api/realtime/{websiteId}",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "timezone",
+   "unit",
+   "path",
+   "referrer",
+   "title",
+   "query",
+   "os",
+   "browser",
+   "device",
+   "country",
+   "region",
+   "city",
+   "tag",
+   "hostname",
+   "distinctId",
+   "language",
+   "event",
+   "utmSource",
+   "utmMedium",
+   "utmCampaign",
+   "utmContent",
+   "utmTerm",
+   "excludeBounce",
+   "segment",
+   "cohort",
+   "eventType",
+   "match"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "record",
+  "method": "post",
+  "path": "/api/record",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "send",
+  "method": "post",
+  "path": "/api/send",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdReports",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/reports",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdReportsScheduleIdPreview",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/reports/{scheduleId}/preview",
+  "pathParams": [
+   "websiteId",
+   "scheduleId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdAnomaly",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/anomaly",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdExportsJobIdDownload",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/exports/{jobId}/download",
+  "pathParams": [
+   "websiteId",
+   "jobId"
+  ],
+  "queryParams": [
+   "file"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseCronExports",
+  "method": "post",
+  "path": "/api/pulse/cron/exports",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdBrokenPages",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/broken-pages",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdCampaignLinks",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/campaign-links",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdCampaignLinks",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/campaign-links",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdCampaignLinksLinkId",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/campaign-links/{linkId}",
+  "pathParams": [
+   "websiteId",
+   "linkId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseCompareWebsites",
+  "method": "get",
+  "path": "/api/pulse/compare-websites",
+  "pathParams": [],
+  "queryParams": [
+   "a",
+   "b",
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdBotFilter",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/bot-filter",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdBotFilter",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/bot-filter",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdDeployToken",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/deploy-token",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdDeployToken",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/deploy-token",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdDeployToken",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/deploy-token",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdDeployAnnotation",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/deploy-annotation",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdReportsScheduleIdPdf",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/reports/{scheduleId}/pdf",
+  "pathParams": [
+   "websiteId",
+   "scheduleId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdSearchKeywords",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/search-keywords",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdEngagement",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/engagement",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdMonthlyCohorts",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/monthly-cohorts",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "months"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "patchMyApiKey",
+  "method": "patch",
+  "path": "/api/me/api-keys/{keyId}",
+  "pathParams": [
+   "keyId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdStatusPage",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/status-page",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "putPulseWebsitesWebsiteIdStatusPage",
+  "method": "put",
+  "path": "/api/pulse/websites/{websiteId}/status-page",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ }
+]

@@ -1,0 +1,33 @@
+{
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "@pulse/ui": "0.1.0",
+    "@pulselytics/api-client": "0.82.0",
+    "@pulselytics/mcp": "0.2.1",
+    "jose": "6.1.0",
+    "lucide-react": "0.544.0",
+    "next": "15.5.9",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "24.7.0",
+    "@types/react": "19.1.16",
+    "@types/react-dom": "19.1.9",
+    "prisma": "6.19.0",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  },
+  "name": "@pulse/web",
+  "private": true,
+  "scripts": {
+    "build": "prisma generate && next build",
+    "db:deploy": "prisma migrate deploy",
+    "db:migrate": "prisma migrate dev",
+    "dev": "next dev -p 3000",
+    "seed": "tsx prisma/seed.ts",
+    "start": "next start -p 3000"
+  },
+  "version": "0.1.0"
+}

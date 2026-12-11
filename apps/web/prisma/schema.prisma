@@ -1,0 +1,918 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                     String                 @id @default(uuid()) @db.Uuid
+  username               String                 @unique
+  passwordHash           String                 @map("password_hash")
+  role                   String                 @default("user")
+  displayName            String?                @map("display_name")
+  logoUrl                String?                @map("logo_url")
+  twoFactorRequired      Boolean                @default(false) @map("two_factor_required")
+  passwordChangeRequired Boolean                @default(false) @map("password_change_required")
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+  deletedAt              DateTime?              @map("deleted_at")
+  websites               Website[]
+  links                  Link[]
+  pixels                 Pixel[]
+  boards                 Board[]
+  teamMemberships        TeamUser[]
+  dashboard              PulseDashboard?
+  annotations            Annotation[]
+  reports                Report[]
+  apiKeys                ApiKey[]
+  onboarding             PulseOnboarding?
+  customDashboards       PulseCustomDashboard[]
+  twoFactor              TwoFactorAuth?
+  twoFactorBackupCodes   TwoFactorBackupCode[]
+  twoFactorOtpUsed       TwoFactorOtpUsed[]
+  twoFactorRateLimit     TwoFactorRateLimit?
+
+  @@map("user")
+}
+
+model ApiKey {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  scope      String    @default("write")
+  keyHash    String    @unique @map("key_hash")
+  keyPrefix  String    @map("key_prefix")
+  lastUsedAt DateTime? @map("last_used_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("api_key")
+}
+
+model Website {
+  id              String                @id @default(uuid()) @db.Uuid
+  name            String
+  domain          String?
+  userId          String?               @map("user_id") @db.Uuid
+  user            User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  teamId          String?               @map("team_id") @db.Uuid
+  team            Team?                 @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdBy       String?               @map("created_by") @db.Uuid
+  resetAt         DateTime?             @map("reset_at")
+  recorderEnabled Boolean               @default(false) @map("recorder_enabled")
+  replayConfig    Json?                 @map("replay_config")
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+  deletedAt       DateTime?             @map("deleted_at")
+  sessions        Session[]
+  events          WebsiteEvent[]
+  segments        Segment[]
+  annotations     Annotation[]
+  reports         Report[]
+  replays         SessionReplay[]
+  savedReplays    SessionReplaySaved[]
+  heatmapEvents   HeatmapEvent[]
+  errorIssues     ErrorIssue[]
+  errorEvents     ErrorEvent[]
+  siteSetting     PulseSiteSetting?
+  exportJobs      PulseExportJob[]
+  importLogs      PulseImportLog[]
+  alertRules      PulseAlertRule[]
+  reportSchedules PulseReportSchedule[]
+  webhookConfig   PulseWebhookConfig?
+  uptimeMonitor   PulseUptimeMonitor?
+  experiments     PulseExperiment[]
+  campaignLinks   PulseCampaignLink[]
+
+  @@index([userId])
+  @@index([teamId])
+  @@map("website")
+}
+
+model Session {
+  id         String         @id @db.Uuid
+  websiteId  String?        @map("website_id") @db.Uuid
+  website    Website?       @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  linkId     String?        @map("link_id") @db.Uuid
+  link       Link?          @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  pixelId    String?        @map("pixel_id") @db.Uuid
+  pixel      Pixel?         @relation(fields: [pixelId], references: [id], onDelete: Cascade)
+  browser    String?
+  os         String?
+  device     String?
+  screen     String?
+  language   String?
+  country    String?
+  region     String?
+  city       String?
+  distinctId String?        @map("distinct_id")
+  isBot      Boolean        @default(false) @map("is_bot")
+  createdAt  DateTime       @default(now()) @map("created_at")
+  events     WebsiteEvent[]
+  data       SessionData[]
+
+  @@index([websiteId, distinctId])
+  @@index([websiteId, createdAt])
+  @@index([linkId, createdAt])
+  @@index([pixelId, createdAt])
+  @@map("session")
+}
+
+model SessionLink {
+  websiteId  String   @map("website_id") @db.Uuid
+  sessionId  String   @map("session_id") @db.Uuid
+  distinctId String   @map("distinct_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@id([websiteId, sessionId, distinctId])
+  @@map("session_link")
+}
+
+model WebsiteEvent {
+  id             String      @id @default(uuid()) @db.Uuid
+  websiteId      String?     @map("website_id") @db.Uuid
+  website        Website?    @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  linkId         String?     @map("link_id") @db.Uuid
+  link           Link?       @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  pixelId        String?     @map("pixel_id") @db.Uuid
+  pixel          Pixel?      @relation(fields: [pixelId], references: [id], onDelete: Cascade)
+  sessionId      String      @map("session_id") @db.Uuid
+  session        Session     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitId        String      @map("visit_id") @db.Uuid
+  urlPath        String?     @map("url_path")
+  urlQuery       String?     @map("url_query")
+  utmSource      String?     @map("utm_source")
+  utmMedium      String?     @map("utm_medium")
+  utmCampaign    String?     @map("utm_campaign")
+  utmTerm        String?     @map("utm_term")
+  utmContent     String?     @map("utm_content")
+  referrerPath   String?     @map("referrer_path")
+  referrerQuery  String?     @map("referrer_query")
+  referrerDomain String?     @map("referrer_domain")
+  pageTitle      String?     @map("page_title")
+  gclid          String?
+  fbclid         String?
+  msclkid        String?
+  ttclid         String?
+  liFatId        String?     @map("li_fat_id")
+  twclid         String?
+  eventType      Int         @default(1) @map("event_type")
+  eventName      String?     @map("event_name")
+  tag            String?
+  hostname       String?
+  statusCode     Int?     @map("status_code")
+  lcp            Float?
+  inp            Float?
+  cls            Float?
+  fcp            Float?
+  ttfb           Float?
+  createdAt      DateTime    @default(now()) @map("created_at")
+  data           EventData[]
+  revenue        Revenue[]
+
+  @@index([websiteId, createdAt])
+  @@index([websiteId, sessionId, createdAt])
+  @@index([websiteId, visitId])
+  @@index([websiteId, eventType, createdAt])
+  @@index([websiteId, eventName])
+  @@index([websiteId, urlPath])
+  @@index([linkId, createdAt])
+  @@index([pixelId, createdAt])
+  @@map("website_event")
+}
+
+model EventData {
+  id             String       @id @default(uuid()) @db.Uuid
+  websiteId      String       @map("website_id") @db.Uuid
+  websiteEventId String       @map("website_event_id") @db.Uuid
+  event          WebsiteEvent @relation(fields: [websiteEventId], references: [id], onDelete: Cascade)
+  dataKey        String       @map("data_key")
+  stringValue    String?      @map("string_value")
+  numberValue    Float?       @map("number_value")
+  dateValue      DateTime?    @map("date_value")
+  dataType       Int          @default(1) @map("data_type")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@index([websiteId, dataKey])
+  @@index([websiteEventId])
+  @@map("event_data")
+}
+
+model SessionData {
+  id          String    @id @default(uuid()) @db.Uuid
+  websiteId   String    @map("website_id") @db.Uuid
+  sessionId   String    @map("session_id") @db.Uuid
+  session     Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  dataKey     String    @map("data_key")
+  stringValue String?   @map("string_value")
+  numberValue Float?    @map("number_value")
+  dateValue   DateTime? @map("date_value")
+  dataType    Int       @default(1) @map("data_type")
+  distinctId  String?   @map("distinct_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@unique([websiteId, sessionId, dataKey])
+  @@index([websiteId, dataKey])
+  @@map("session_data")
+}
+
+model Revenue {
+  id        String       @id @default(uuid()) @db.Uuid
+  websiteId String       @map("website_id") @db.Uuid
+  sessionId String       @map("session_id") @db.Uuid
+  eventId   String       @map("event_id") @db.Uuid
+  event     WebsiteEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventName String?      @map("event_name")
+  currency  String       @default("USD")
+  revenue   Float
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@index([websiteId, createdAt])
+  @@map("revenue")
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("app_setting")
+}
+
+model PulseOnboarding {
+  userId           String  @id @map("user_id") @db.Uuid
+  user             User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dismissed        Boolean @default(false)
+  passwordChanged  Boolean @default(false) @map("password_changed")
+  snippetConfirmed Boolean @default(false) @map("snippet_confirmed")
+
+  @@map("pulse_onboarding")
+}
+
+model Segment {
+  id         String   @id @default(uuid()) @db.Uuid
+  websiteId  String   @map("website_id") @db.Uuid
+  website    Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  type       String   @default("segment")
+  name       String
+  parameters Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([websiteId, type])
+  @@map("segment")
+}
+
+model Annotation {
+  id        String   @id @default(uuid()) @db.Uuid
+  websiteId String   @map("website_id") @db.Uuid
+  website   Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  userId    String?  @map("user_id") @db.Uuid
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  date      DateTime
+  allDay    Boolean  @default(true) @map("all_day")
+  note      String
+  source    String   @default("manual")
+  externalId String? @map("external_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([websiteId, externalId])
+  @@index([websiteId, date])
+  @@map("annotation")
+}
+
+model Report {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  websiteId   String   @map("website_id") @db.Uuid
+  website     Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  type        String
+  name        String
+  description String?
+  parameters  Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([websiteId, type])
+  @@map("report")
+}
+
+model Team {
+  id                String     @id @default(uuid()) @db.Uuid
+  name              String
+  accessCode        String?    @unique @map("access_code")
+  logoUrl           String?    @map("logo_url")
+  twoFactorRequired Boolean    @default(false) @map("two_factor_required")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+  deletedAt         DateTime?  @map("deleted_at")
+  members           TeamUser[]
+  websites          Website[]
+  links             Link[]
+  pixels            Pixel[]
+  boards            Board[]
+
+  @@map("team")
+}
+
+model TeamUser {
+  teamId    String   @map("team_id") @db.Uuid
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   @default("team-member")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@id([teamId, userId])
+  @@index([userId])
+  @@map("team_user")
+}
+
+model Link {
+  id        String         @id @default(uuid()) @db.Uuid
+  name      String
+  url       String
+  slug      String         @unique
+  userId    String?        @map("user_id") @db.Uuid
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  teamId    String?        @map("team_id") @db.Uuid
+  team      Team?          @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdBy String?        @map("created_by") @db.Uuid
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  deletedAt DateTime?      @map("deleted_at")
+  sessions  Session[]
+  events    WebsiteEvent[]
+
+  @@index([userId])
+  @@index([teamId])
+  @@map("link")
+}
+
+model Pixel {
+  id        String         @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String         @unique
+  userId    String?        @map("user_id") @db.Uuid
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  teamId    String?        @map("team_id") @db.Uuid
+  team      Team?          @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdBy String?        @map("created_by") @db.Uuid
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  deletedAt DateTime?      @map("deleted_at")
+  sessions  Session[]
+  events    WebsiteEvent[]
+
+  @@index([userId])
+  @@index([teamId])
+  @@map("pixel")
+}
+
+model Board {
+  id          String    @id @default(uuid()) @db.Uuid
+  type        String    @default("mixed")
+  name        String
+  description String?
+  parameters  Json      @default("{}")
+  userId      String?   @map("user_id") @db.Uuid
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  teamId      String?   @map("team_id") @db.Uuid
+  team        Team?     @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  createdBy   String?   @map("created_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@index([userId])
+  @@index([teamId])
+  @@map("board")
+}
+
+model Share {
+  id         String   @id @default(uuid()) @db.Uuid
+  entityId   String   @map("entity_id") @db.Uuid
+  name       String
+  shareType  Int      @map("share_type")
+  slug       String   @unique
+  parameters Json     @default("{}")
+  expiresAt  DateTime? @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([entityId, shareType])
+  @@map("share")
+}
+
+model PulseDashboard {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String   @default("Dashboard")
+  layout    Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("pulse_dashboard")
+}
+
+model SessionReplay {
+  id         String   @id @default(uuid()) @db.Uuid
+  websiteId  String   @map("website_id") @db.Uuid
+  website    Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  sessionId  String   @map("session_id") @db.Uuid
+  visitId    String   @map("visit_id") @db.Uuid
+  chunkIndex Int      @default(0) @map("chunk_index")
+  events     Json     @default("[]")
+  eventCount Int      @default(0) @map("event_count")
+  urlPath    String?  @map("url_path")
+  startedAt  DateTime @map("started_at")
+  endedAt    DateTime @map("ended_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([websiteId, visitId, chunkIndex])
+  @@index([websiteId, startedAt])
+  @@index([websiteId, sessionId])
+  @@map("session_replay")
+}
+
+model SessionReplaySaved {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  websiteId String   @map("website_id") @db.Uuid
+  website   Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  visitId   String   @map("visit_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([websiteId, visitId])
+  @@map("session_replay_saved")
+}
+
+model HeatmapEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  websiteId      String   @map("website_id") @db.Uuid
+  website        Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  sessionId      String   @map("session_id") @db.Uuid
+  visitId        String   @map("visit_id") @db.Uuid
+  urlPath        String   @map("url_path")
+  eventType      Int      @map("event_type")
+  x              Float?
+  y              Float?
+  pageWidth      Int?     @map("page_width")
+  pageHeight     Int?     @map("page_height")
+  viewportWidth  Int?     @map("viewport_width")
+  viewportHeight Int?     @map("viewport_height")
+  scrollPct      Float?   @map("scroll_pct")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([websiteId, urlPath, createdAt])
+  @@index([websiteId, eventType, createdAt])
+  @@map("heatmap_event")
+}
+
+model ErrorIssue {
+  id              String       @id @default(uuid()) @db.Uuid
+  websiteId       String       @map("website_id") @db.Uuid
+  website         Website      @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  fingerprint     String
+  groupingVersion Int          @default(1) @map("grouping_version")
+  title           String
+  status          String       @default("unresolved")
+  firstSeenAt     DateTime     @map("first_seen_at")
+  lastSeenAt      DateTime     @map("last_seen_at")
+  resolvedAt      DateTime?    @map("resolved_at")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  events          ErrorEvent[]
+
+  @@unique([websiteId, fingerprint])
+  @@index([websiteId, status, lastSeenAt])
+  @@map("error_issue")
+}
+
+model ErrorEvent {
+  id          String     @id @default(uuid()) @db.Uuid
+  websiteId   String     @map("website_id") @db.Uuid
+  website     Website    @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  issueId     String     @map("issue_id") @db.Uuid
+  issue       ErrorIssue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  sessionId   String?    @map("session_id") @db.Uuid
+  visitId     String?    @map("visit_id") @db.Uuid
+  name        String
+  message     String
+  stack       String?
+  frames      Json?
+  tags        Json?
+  handled     Boolean    @default(false)
+  urlPath     String?    @map("url_path")
+  release     String?
+  environment String?
+  browser     String?
+  os          String?
+  device      String?
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  @@index([websiteId, createdAt])
+  @@index([issueId, createdAt])
+  @@map("error_event")
+}
+
+model ErrorRateLimit {
+  websiteId String   @id @map("website_id") @db.Uuid
+  bucket    String
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("error_rate_limit")
+}
+
+model PulseSiteSetting {
+  websiteId       String   @id @map("website_id") @db.Uuid
+  website         Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  retentionDays   Int      @default(0) @map("retention_days")
+  retentionAutoDelete Boolean @default(true) @map("retention_auto_delete")
+  badgeEnabled    Boolean  @default(false) @map("badge_enabled")
+  badgeToken      String?  @map("badge_token")
+  statusEnabled   Boolean  @default(false) @map("status_enabled")
+  statusSlug      String?  @unique @map("status_slug")
+  revenueCurrency String   @default("USD") @map("revenue_currency")
+  filterBots      Boolean  @default(true) @map("filter_bots")
+  deployTokenHash String?  @map("deploy_token_hash")
+  deployTokenCreatedAt DateTime? @map("deploy_token_created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("pulse_site_setting")
+}
+
+model PulseCampaignLink {
+  id         String   @id @default(uuid()) @db.Uuid
+  websiteId  String   @map("website_id") @db.Uuid
+  website    Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  name       String
+  url        String
+  source     String
+  medium     String
+  campaign   String
+  term       String?
+  content    String?
+  createdBy  String?  @map("created_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([websiteId, createdAt])
+  @@map("pulse_campaign_link")
+}
+
+model PulseExportJob {
+  id          String           @id @default(uuid()) @db.Uuid
+  websiteId   String           @map("website_id") @db.Uuid
+  website     Website          @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  name        String
+  destination String           @default("local")
+  format      String           @default("ndjson")
+  config      Json             @default("{}")
+  enabled     Boolean          @default(true)
+  lastRunAt   DateTime?        @map("last_run_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  logs        PulseExportLog[]
+
+  @@index([websiteId])
+  @@map("pulse_export_job")
+}
+
+model PulseExportLog {
+  id           String         @id @default(uuid()) @db.Uuid
+  jobId        String         @map("job_id") @db.Uuid
+  job          PulseExportJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  websiteId    String         @map("website_id") @db.Uuid
+  destination  String
+  format       String
+  rowsExported Int            @default(0) @map("rows_exported")
+  bytes        Int            @default(0)
+  status       String
+  error        String?
+  fileName     String?        @map("file_name")
+  createdAt    DateTime       @default(now()) @map("created_at")
+
+  @@index([websiteId, createdAt])
+  @@map("pulse_export_log")
+}
+
+model PulseImportLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  websiteId    String   @map("website_id") @db.Uuid
+  website      Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  source       String
+  fileHash     String?  @map("file_hash")
+  rowsImported Int      @default(0) @map("rows_imported")
+  rowsSkipped  Int      @default(0) @map("rows_skipped")
+  errors       Json     @default("[]")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([websiteId, createdAt])
+  @@index([websiteId, fileHash])
+  @@map("pulse_import_log")
+}
+
+model PulseAuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  username  String
+  action    String
+  websiteId String?  @map("website_id") @db.Uuid
+  details   Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([websiteId, createdAt])
+  @@map("pulse_audit_log")
+}
+
+model PulseCustomDashboard {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  layout    Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("pulse_custom_dashboard")
+}
+
+model PulseAlertRule {
+  id            String          @id @default(uuid()) @db.Uuid
+  websiteId     String          @map("website_id") @db.Uuid
+  website       Website         @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  name          String
+  metric        String          @default("pageviews")
+  condition     String          @default("spike")
+  threshold     Float           @default(50)
+  windowHours   Int             @default(24) @map("window_hours")
+  channel       String          @default("webhook")
+  channelTarget String          @map("channel_target")
+  channelSecret String?         @map("channel_secret")
+  enabled       Boolean         @default(true)
+  cooldownMinutes Int           @default(1440) @map("cooldown_minutes")
+  lastFiredAt   DateTime?       @map("last_fired_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+  logs          PulseAlertLog[]
+
+  @@index([websiteId, enabled])
+  @@map("pulse_alert_rule")
+}
+
+model PulseAlertLog {
+  id             String         @id @default(uuid()) @db.Uuid
+  ruleId         String         @map("rule_id") @db.Uuid
+  rule           PulseAlertRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  websiteId      String         @map("website_id") @db.Uuid
+  fired          Boolean        @default(false)
+  message        String
+  currentValue   Float          @default(0) @map("current_value")
+  baselineValue  Float          @default(0) @map("baseline_value")
+  delivered      Boolean        @default(false)
+  channel        String
+  deliveryStatus String         @default("not-sent") @map("delivery_status")
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  @@index([websiteId, createdAt])
+  @@index([ruleId, createdAt])
+  @@map("pulse_alert_log")
+}
+
+model PulseReportSchedule {
+  id            String           @id @default(uuid()) @db.Uuid
+  websiteId     String           @map("website_id") @db.Uuid
+  website       Website          @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  name          String
+  frequency     String           @default("weekly")
+  channel       String           @default("email")
+  channelTarget String           @map("channel_target")
+  channelSecret String?          @map("channel_secret")
+  enabled       Boolean          @default(true)
+  sendWeekday   Int              @default(1) @map("send_weekday")
+  sendDayOfMonth Int             @default(1) @map("send_day_of_month")
+  format        String           @default("text")
+  sendHour      Int              @default(9) @map("send_hour")
+  timezone      String           @default("UTC")
+  lastSentAt    DateTime?        @map("last_sent_at")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  logs          PulseReportLog[]
+
+  @@index([websiteId, enabled])
+  @@map("pulse_report_schedule")
+}
+
+model PulseReportLog {
+  id             String              @id @default(uuid()) @db.Uuid
+  scheduleId     String              @map("schedule_id") @db.Uuid
+  schedule       PulseReportSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  websiteId      String              @map("website_id") @db.Uuid
+  summary        Json                @default("{}")
+  csv            String              @default("")
+  delivered      Boolean             @default(false)
+  channel        String
+  deliveryStatus String              @default("not-sent") @map("delivery_status")
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  @@index([websiteId, createdAt])
+  @@index([scheduleId, createdAt])
+  @@map("pulse_report_log")
+}
+
+model PulseWebhookConfig {
+  websiteId String   @id @map("website_id") @db.Uuid
+  website   Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  url       String
+  events    String   @default("pageview,event")
+  secret    String?
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("pulse_webhook_config")
+}
+
+model PulseWebhookDelivery {
+  id        String   @id @default(uuid()) @db.Uuid
+  websiteId String   @map("website_id") @db.Uuid
+  eventType Int      @map("event_type")
+  eventName String?  @map("event_name")
+  urlPath   String?  @map("url_path")
+  ok        Boolean  @default(false)
+  status    Int?
+  error     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([websiteId, createdAt])
+  @@map("pulse_webhook_delivery")
+}
+
+model PulseUptimeMonitor {
+  id               String                @id @default(uuid()) @db.Uuid
+  websiteId        String                @unique @map("website_id") @db.Uuid
+  website          Website               @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  enabled          Boolean               @default(true)
+  url              String
+  intervalMinutes  Int                   @default(5) @map("interval_minutes")
+  notifyWebhookUrl String?               @map("notify_webhook_url")
+  lastCheckedAt    DateTime?             @map("last_checked_at")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+  checks           PulseUptimeCheck[]
+  incidents        PulseUptimeIncident[]
+
+  @@map("pulse_uptime_monitor")
+}
+
+model PulseUptimeCheck {
+  id         String             @id @default(uuid()) @db.Uuid
+  monitorId  String             @map("monitor_id") @db.Uuid
+  monitor    PulseUptimeMonitor @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  websiteId  String             @map("website_id") @db.Uuid
+  up         Boolean
+  status     Int?
+  responseMs Int?               @map("response_ms")
+  error      String?
+  createdAt  DateTime           @default(now()) @map("created_at")
+
+  @@index([websiteId, createdAt])
+  @@index([monitorId, createdAt])
+  @@map("pulse_uptime_check")
+}
+
+model PulseUptimeIncident {
+  id        String             @id @default(uuid()) @db.Uuid
+  monitorId String             @map("monitor_id") @db.Uuid
+  monitor   PulseUptimeMonitor @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  websiteId String             @map("website_id") @db.Uuid
+  startedAt DateTime           @map("started_at")
+  endedAt   DateTime?          @map("ended_at")
+  notified  Boolean            @default(false)
+
+  @@index([websiteId, startedAt])
+  @@map("pulse_uptime_incident")
+}
+
+model PulseExperiment {
+  id              String   @id @default(uuid()) @db.Uuid
+  websiteId       String   @map("website_id") @db.Uuid
+  website         Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  name            String
+  key             String
+  status          String   @default("draft")
+  conversionEvent String   @map("conversion_event")
+  variants        Json     @default("[]")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@unique([websiteId, key])
+  @@index([websiteId, status])
+  @@map("pulse_experiment")
+}
+
+model PulseSettings {
+  id           Int      @id @default(1)
+  smtpHost     String?  @map("smtp_host")
+  smtpPort     Int      @default(587) @map("smtp_port")
+  smtpSecure   Boolean  @default(false) @map("smtp_secure")
+  smtpUser     String?  @map("smtp_user")
+  smtpPassword String?  @map("smtp_password")
+  fromName     String?  @map("from_name")
+  fromEmail    String?  @map("from_email")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("pulse_settings")
+}
+
+model PulseSchedulerConfig {
+  id                       Int      @id @default(1)
+  enabled                  Boolean  @default(true)
+  alertsIntervalMinutes    Int      @default(15) @map("alerts_interval_minutes")
+  reportsIntervalMinutes   Int      @default(60) @map("reports_interval_minutes")
+  uptimeIntervalMinutes    Int      @default(5) @map("uptime_interval_minutes")
+  retentionIntervalMinutes Int      @default(1440) @map("retention_interval_minutes")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  @@map("pulse_scheduler_config")
+}
+
+model PulseSchedulerState {
+  job            String    @id
+  lastRunAt      DateTime? @map("last_run_at")
+  nextDueAt      DateTime? @map("next_due_at")
+  lastResult     String?   @map("last_result")
+  leaseOwner     String?   @map("lease_owner")
+  leaseExpiresAt DateTime? @map("lease_expires_at")
+
+  @@map("pulse_scheduler_state")
+}
+
+model PulseSchedulerLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  job       String
+  ok        Boolean  @default(true)
+  items     Int      @default(0)
+  detail    String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([job, createdAt])
+  @@map("pulse_scheduler_log")
+}
+
+model TwoFactorAuth {
+  userId                 String    @id @map("user_id") @db.Uuid
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secretEncrypted        String?   @map("secret_encrypted")
+  pendingSecretEncrypted String?   @map("pending_secret_encrypted")
+  enabled                Boolean   @default(false)
+  confirmedAt            DateTime? @map("confirmed_at")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+
+  @@map("two_factor_auth")
+}
+
+model TwoFactorBackupCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @map("code_hash")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, usedAt])
+  @@map("two_factor_backup_code")
+}
+
+model TwoFactorOtpUsed {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  counter   BigInt
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, counter])
+  @@map("two_factor_otp_used")
+}
+
+model TwoFactorRateLimit {
+  userId      String    @id @map("user_id") @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  failures    Int       @default(0)
+  lockedUntil DateTime? @map("locked_until")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("two_factor_rate_limit")
+}
