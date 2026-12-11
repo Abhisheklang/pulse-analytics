@@ -1,6 +1,6 @@
 {
   "name": "@pulselytics/mcp",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Read-only Model Context Protocol server for Pulse analytics.",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.3.1",
-    "@pulselytics/api-client": "0.82.0",
+    "@pulselytics/api-client": "0.83.0",
     "zod": "^4.6.6"
   },
   "devDependencies": {
