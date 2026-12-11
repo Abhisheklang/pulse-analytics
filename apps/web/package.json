@@ -25,9 +25,9 @@
     "build": "prisma generate && next build",
     "db:deploy": "prisma migrate deploy",
     "db:migrate": "prisma migrate dev",
-    "dev": "next dev -p 3000",
+    "dev": "node scripts/run.mjs dev",
     "seed": "tsx prisma/seed.ts",
-    "start": "next start -p 3000"
+    "start": "node scripts/run.mjs start"
   },
   "version": "0.1.0"
 }

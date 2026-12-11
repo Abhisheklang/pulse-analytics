@@ -42,6 +42,22 @@ export function parseUserAgent(ua: string) {
 
 const BOT_PATTERN = /bot|crawler|spider|headless|pingdom|uptime|monitor/i;
 
+// Traffic from a local hostname is a developer testing their own site,
+// often in a headless browser. It is never flagged as a bot, so local
+// pageviews show in reports the same way production traffic does.
+export function isLocalHostname(hostname: string | null | undefined) {
+  if (!hostname) return false;
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "").split(":")[0];
+  return host === "localhost" || host.endsWith(".localhost")
+    || host === "127.0.0.1" || host.startsWith("127.")
+    || host === "::1" || host === "0.0.0.0";
+}
+
+function payloadHostname(payload: Record<string, unknown>) {
+  if (payload.hostname) return String(payload.hostname);
+  try { return new URL(String(payload.url || "")).hostname; } catch { return null; }
+}
+
 // Forwarded address and location headers are only believed when the
 // operator says a trusted proxy sets them. Otherwise any caller could
 // spoof a visitor identity or a country.
@@ -190,7 +206,7 @@ export async function handleSend(req: Request, body: SendBody) {
   if (!website) throw notFound("Website not found");
 
   const ua = req.headers.get("user-agent") || "";
-  const isBot = BOT_PATTERN.test(ua);
+  const isBot = BOT_PATTERN.test(ua) && !isLocalHostname(payloadHostname(payload));
 
   const distinctId = payload.id ? String(payload.id) : payload.distinctId ? String(payload.distinctId) : null;
   const cached = readCache(typeof payload.cache === "string" ? payload.cache : req.headers.get("x-pulse-cache") || undefined);
@@ -222,7 +238,7 @@ export async function handleSend(req: Request, body: SendBody) {
       country: location.country, region: location.region, city: location.city,
       distinctId, isBot,
     },
-    update: { ...(distinctId ? { distinctId } : {}), ...(isBot ? { isBot: true } : {}) },
+    update: { ...(distinctId ? { distinctId } : {}), isBot },
   });
 
   if (type === "error" && isBot) {

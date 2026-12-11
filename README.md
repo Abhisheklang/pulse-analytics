@@ -132,7 +132,10 @@ overview, and an optional public status page.
 
 ## Tracking a site
 
-Add the snippet from the add website dialog to the head of your site:
+Add the snippet from the add website dialog to the head of your site.
+Traffic is counted by website id, whatever hostname the page runs on, so
+testing from localhost shows in the reports. Local traffic is not flagged
+as bot traffic.
 
 ```html
 <script defer src="https://your-pulse-host/script.js" data-website-id="YOUR-WEBSITE-ID"></script>
@@ -182,7 +185,8 @@ npm run seed
 npm run dev
 ```
 
-Open http://localhost:3000 and sign in as `demo` with password
+The server listens on `PORT` from `apps/web/.env`, or 3000 when it is not
+set. Open http://localhost:3000 and sign in as `demo` with password
 `demo-password` to see the seeded sites, team, links, pixels and boards.
 The seed also creates an `admin` account with password `change-me-now`,
 which asks for a new password on first sign-in. Change both passwords before

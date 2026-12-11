@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/server/db";
 import { getAuthUser, getShareFromRequest, getWebsiteForUser, SHARE_TYPES, shareCanViewWebsite } from "@/server/auth";
 import { errorResponse, notFound, unauthorized } from "@/server/errors";
+import { filterBotsFor } from "@/server/pulse";
 type Ctx = { params: Promise<{ websiteId: string }> };
 export async function GET(req: Request, ctx: Ctx) {
   try {
@@ -19,53 +20,58 @@ export async function GET(req: Request, ctx: Ctx) {
     // Board shares see aggregates, not the per-visitor activity log.
     const hideLog = !user && share?.shareType === SHARE_TYPES.board;
     const since = new Date(Date.now() - 30 * 60 * 1000);
+    // Same bot rule as the reports, so realtime and overview agree.
+    const botClause = (await filterBotsFor(websiteId)) ? "AND s.is_bot = false" : "";
     const dimension = (column: string) => prisma.$queryRawUnsafe<{ x: string; y: bigint }[]>(
         `SELECT COALESCE(s.${column}, 'Unknown') AS x, COUNT(DISTINCT e.session_id)::bigint AS y
          FROM website_event e JOIN session s ON s.id = e.session_id
-         WHERE e.website_id = $1::uuid AND e.created_at >= $2
+         WHERE e.website_id = $1::uuid AND e.created_at >= $2 ${botClause}
          GROUP BY x ORDER BY y DESC LIMIT 10`, websiteId, since);
     const [totals, series, pages, referrers, countries, browsers, devices, systems, eventNames, events] = await Promise.all([
       prisma.$queryRawUnsafe<Record<string, bigint>[]>(
-        `SELECT COUNT(*) FILTER (WHERE event_type = 1)::bigint AS pageviews,
-                COUNT(DISTINCT session_id)::bigint AS visitors,
-                COUNT(DISTINCT visit_id)::bigint AS visits,
-                COUNT(*) FILTER (WHERE event_type = 2)::bigint AS events
-         FROM website_event WHERE website_id = $1::uuid AND created_at >= $2`, websiteId, since),
+        `SELECT COUNT(*) FILTER (WHERE e.event_type = 1)::bigint AS pageviews,
+                COUNT(DISTINCT e.session_id)::bigint AS visitors,
+                COUNT(DISTINCT e.visit_id)::bigint AS visits,
+                COUNT(*) FILTER (WHERE e.event_type = 2)::bigint AS events
+         FROM website_event e JOIN session s ON s.id = e.session_id
+         WHERE e.website_id = $1::uuid AND e.created_at >= $2 ${botClause}`, websiteId, since),
       prisma.$queryRawUnsafe<{ bucket: Date; pageviews: bigint; visitors: bigint }[]>(
-        `SELECT date_trunc('minute', created_at) AS bucket,
-                COUNT(*) FILTER (WHERE event_type = 1)::bigint AS pageviews,
-                COUNT(DISTINCT session_id)::bigint AS visitors
-         FROM website_event WHERE website_id = $1::uuid AND created_at >= $2
+        `SELECT date_trunc('minute', e.created_at) AS bucket,
+                COUNT(*) FILTER (WHERE e.event_type = 1)::bigint AS pageviews,
+                COUNT(DISTINCT e.session_id)::bigint AS visitors
+         FROM website_event e JOIN session s ON s.id = e.session_id
+         WHERE e.website_id = $1::uuid AND e.created_at >= $2 ${botClause}
          GROUP BY bucket ORDER BY bucket`, websiteId, since),
       prisma.$queryRawUnsafe<{ x: string; y: bigint }[]>(
-        `SELECT COALESCE(url_path, '/') AS x, COUNT(*)::bigint AS y FROM website_event
-         WHERE website_id = $1::uuid AND created_at >= $2 AND event_type = 1
+        `SELECT COALESCE(e.url_path, '/') AS x, COUNT(*)::bigint AS y FROM website_event e JOIN session s ON s.id = e.session_id
+         WHERE e.website_id = $1::uuid AND e.created_at >= $2 AND e.event_type = 1 ${botClause}
          GROUP BY x ORDER BY y DESC LIMIT 10`, websiteId, since),
       prisma.$queryRawUnsafe<{ x: string; y: bigint }[]>(
-        `SELECT COALESCE(referrer_domain, 'Direct') AS x, COUNT(*)::bigint AS y FROM website_event
-         WHERE website_id = $1::uuid AND created_at >= $2 AND event_type = 1
+        `SELECT COALESCE(e.referrer_domain, 'Direct') AS x, COUNT(*)::bigint AS y FROM website_event e JOIN session s ON s.id = e.session_id
+         WHERE e.website_id = $1::uuid AND e.created_at >= $2 AND e.event_type = 1 ${botClause}
          GROUP BY x ORDER BY y DESC LIMIT 10`, websiteId, since),
       prisma.$queryRawUnsafe<{ x: string; y: bigint }[]>(
         `SELECT COALESCE(s.country, 'Unknown') AS x, COUNT(DISTINCT e.session_id)::bigint AS y
          FROM website_event e JOIN session s ON s.id = e.session_id
-         WHERE e.website_id = $1::uuid AND e.created_at >= $2
+         WHERE e.website_id = $1::uuid AND e.created_at >= $2 ${botClause}
          GROUP BY x ORDER BY y DESC LIMIT 10`, websiteId, since),
       dimension("browser"),
       dimension("device"),
       dimension("os"),
       prisma.$queryRawUnsafe<{ x: string; y: bigint }[]>(
-        `SELECT event_name AS x, COUNT(*)::bigint AS y FROM website_event
-         WHERE website_id = $1::uuid AND created_at >= $2 AND event_type = 2 AND event_name IS NOT NULL
+        `SELECT e.event_name AS x, COUNT(*)::bigint AS y FROM website_event e JOIN session s ON s.id = e.session_id
+         WHERE e.website_id = $1::uuid AND e.created_at >= $2 AND e.event_type = 2 AND e.event_name IS NOT NULL ${botClause}
          GROUP BY x ORDER BY y DESC LIMIT 10`, websiteId, since),
       prisma.websiteEvent.findMany({
-        where: { websiteId, createdAt: { gte: since } },
+        where: { websiteId, createdAt: { gte: since }, ...(botClause ? { session: { isBot: false } } : {}) },
         orderBy: { createdAt: "desc" }, take: 50,
         include: { session: { select: { country: true, city: true, browser: true, os: true, device: true, distinctId: true } } },
       }),
     ]);
     const activeRows = await prisma.$queryRawUnsafe<{ visitors: bigint }[]>(
-      `SELECT COUNT(DISTINCT session_id)::bigint AS visitors FROM website_event
-       WHERE website_id = $1::uuid AND created_at >= NOW() - INTERVAL '5 minutes'`, websiteId);
+      `SELECT COUNT(DISTINCT e.session_id)::bigint AS visitors FROM website_event e
+       JOIN session s ON s.id = e.session_id
+       WHERE e.website_id = $1::uuid AND e.created_at >= NOW() - INTERVAL '5 minutes' ${botClause}`, websiteId);
     return NextResponse.json({
       active: Number(activeRows[0].visitors),
       totals: {
