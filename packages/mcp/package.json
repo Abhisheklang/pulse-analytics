@@ -1,6 +1,7 @@
 {
   "name": "@pulselytics/mcp",
   "version": "0.3.0",
+  "license": "MIT",
   "description": "Read-only Model Context Protocol server for Pulse analytics.",
   "type": "module",
   "main": "./dist/cjs/index.js",

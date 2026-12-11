@@ -256,3 +256,7 @@ reason, and recognises rows it has already imported.
 **What do I need to run it?**
 Node.js 20 or newer and PostgreSQL. Nothing else phones home: the only
 external calls are the delivery endpoints you configure yourself.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

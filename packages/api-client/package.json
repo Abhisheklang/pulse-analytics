@@ -1,6 +1,7 @@
 {
   "name": "@pulselytics/api-client",
   "version": "0.83.0",
+  "license": "MIT",
   "description": "Typed client for the Pulse analytics API.",
   "type": "module",
   "main": "./dist/cjs/index.js",
