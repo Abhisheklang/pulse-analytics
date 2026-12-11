@@ -27,11 +27,11 @@ jobs:
       - run: npm ci
       - name: Generate Prisma client
         run: npx prisma generate --schema apps/web/prisma/schema.prisma
-      - name: Typecheck
-        run: npx tsc --noEmit -p apps/web/tsconfig.json
       - name: Package tests
         run: |
           npm test --workspace=@pulselytics/api-client
           npm test --workspace=@pulselytics/mcp
       - name: Production build
         run: npm run build
+      - name: Typecheck
+        run: npx tsc --noEmit -p apps/web/tsconfig.json
