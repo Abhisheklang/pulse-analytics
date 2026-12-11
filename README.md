@@ -5,9 +5,9 @@
 <h1 align="center">Pulse</h1>
 
 <p align="center">
-  Web analytics you run on your own server. Add one small script to a site and
-  Pulse records pageviews and custom events, then shows visitors, pages,
-  sources, countries and devices in a clean dashboard. The tracker sets no
+  Web analytics that runs on your own server. A script tag on a site
+  records pageviews and custom events. The dashboard shows visitors, pages,
+  sources, countries and devices. The tracker sets no
   cookies and no IP address is stored.
 </p>
 
@@ -28,10 +28,10 @@
 ### Core analytics
 
 **Website overview** - headline stats, a traffic chart with dated annotation
-markers, and breakdowns for pages, sources, location and environment. One
-filter builder works on every traffic screen, and clicking a breakdown row
-adds it as a filter. A one-line note appears when the last 24 hours look
-unusual against the week before.
+markers, and breakdowns for pages, sources, location and environment. Filters are set in a filter builder
+that is present on the traffic screens. Clicking a breakdown row adds
+that row as a filter. The overview also shows a note comparing the last
+24 hours with the week before.
 
 ![Website overview](docs/screenshots/overview.png)
 
@@ -40,13 +40,13 @@ unusual against the week before.
 - Revenue tracking, with a value per goal conversion next to tracked revenue
 - Campaign (UTM) panels, first and last click attribution, and a campaign
   link builder that saves tagged links and shows the visits they brought in
-- Segments and cohorts you can apply from the filter builder anywhere
+- Segments and cohorts, applied from the filter builder
 - Compare a period against the previous one or the same period last year,
-  or put two of your websites side by side
+  or compare two websites in one view
 
 ### Realtime and sessions
 
-**Realtime** - the last 30 minutes, refreshed as visitors arrive, with page,
+**Realtime** - the last 30 minutes, refreshed every 10 seconds, with page,
 referrer, country, browser, device and event breakdowns and a searchable
 activity log.
 
@@ -65,8 +65,8 @@ profile with the full activity timeline.
 
 ### Engagement and performance
 
-**Performance** - Core Web Vitals from real visits, with the slowest pages
-ranked by LCP so you know where to look first.
+**Performance** - Core Web Vitals from recorded visits. Pages are listed
+in order of LCP, slowest first.
 
 ![Performance](docs/screenshots/performance.png)
 
@@ -75,23 +75,23 @@ ranked by LCP so you know where to look first.
 - Form field names and values are never read or stored, only the form name,
   action path, method and field count
 - A broken pages report for not-found pages visitors reached, and a search
-  keywords report built from referrer data, honest about how much the
-  search engines strip out
-- A/B experiments with weighted variants and a conversion verdict
+  keywords report built from referrer data. It shows the share of visits
+  where the search engine sent no keyword
+- A/B experiments with weighted variants and conversion counts per variant
 - Bot traffic flagged by user agent, with a filter toggle on the data
   quality screen
 
 ### Dashboards, boards and sharing
 
 **Custom dashboards** - widgets for metrics, charts, goals, funnels, revenue
-and campaigns, arranged in rows you can resize.
+and campaigns, arranged in rows with resize controls.
 
 ![Custom dashboards](docs/screenshots/dashboards.png)
 
 - Boards and a personal dashboard from the same widget system
 - A roll-up across every website you can access
 - Public share links for websites, boards, links and pixels. Read-only, with
-  optional expiry, and deleting a link stops access straight away.
+  optional expiry. Deleting a link revokes access.
 - Tracked links and tracking pixels, each with their own analytics screen
 - Teams with owner, manager, member and view-only roles
 
@@ -103,17 +103,17 @@ overview, and an optional public status page.
 ![Uptime](docs/screenshots/uptime.png)
 
 - Alert rules for traffic spikes, drops and silence, delivered by webhook,
-  Slack, Discord, Telegram or email, with a cooldown so one long spike
-  sends one message
+  Slack, Discord, Telegram or email, with a cooldown period between
+  messages for the same rule
 - Daily and weekly digests, and a monthly PDF report by email
-- Ask Pulse: plain-language questions about totals, rankings, bounce rate
-  and revenue, answered with the plan that ran shown under each answer
+- Ask Pulse: questions in plain language about totals, rankings, bounce
+  rate and revenue. Each answer shows the query plan that produced it
 - A live event debugger, deploy annotations from your deploy step, and
   event webhooks with a delivery log
-- CSV import with a preview before anything is written, and importing the
-  same file twice does not double the numbers
+- CSV import with a preview step before rows are written. Rows already
+  imported are recognised and skipped
 - Warehouse export to a server folder, an S3 compatible bucket or a
-  BigQuery table, on a schedule if you want
+  BigQuery table, run manually or on a schedule
 
 ### Privacy and admin
 
@@ -123,8 +123,8 @@ overview, and an optional public status page.
   of old raw events, and an audit log of exports, imports and cleanup
 - Two-factor sign-in with an authenticator app and one-time backup codes.
   Admins can require it for a user, a team or everyone.
-- Personal API keys, shown once and stored hashed, with read-only or read
-  and write scope. New keys are read-only unless you choose otherwise.
+- Personal API keys, shown once at creation and stored hashed, with
+  read-only or read and write scope. The default scope is read-only.
 - An admin area for users, websites and teams, outgoing mail settings and
   the background scheduler
 - Optional single sign-on through a signed token from your identity
@@ -185,8 +185,8 @@ npm run dev
 Open http://localhost:3000 and sign in as `demo` with password
 `demo-password` to see the seeded sites, team, links, pixels and boards.
 The seed also creates an `admin` account with password `change-me-now`,
-which asks for a new password on first sign-in. Change both before putting
-Pulse anywhere real.
+which asks for a new password on first sign-in. Change both passwords before
+using the install for a real site.
 
 For a production-style run:
 
@@ -205,7 +205,7 @@ Pulse directly, since those headers can be spoofed.
 | Package | Version | What it does |
 | --- | --- | --- |
 | [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 0.83.0 | Typed client for the Pulse API |
-| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 0.3.0 | Read-only tools for asking questions about your data |
+| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 0.3.0 | MCP server package, read-only |
 
 ```bash
 npm install @pulselytics/api-client
@@ -224,14 +224,14 @@ The app can also serve the MCP tools over HTTP at `/mcp`. Set
 - `packages/mcp` defines the read-only question tools published on npm.
 
 PostgreSQL stores accounts, websites, visitor sessions and events.
-Aggregation for stats, charts and breakdowns runs in SQL, so filters and
-date ranges stay consistent across screens. A scheduler inside the server
+Aggregation for stats, charts and breakdowns runs in SQL. The same
+filter and date range logic is used on each screen. A scheduler inside the server
 runs alert checks, digests, uptime probes and retention cleanup.
 
 ## Limits, plainly
 
-- Search Console and Google Ads are not connected. Those screens say so
-  instead of showing invented numbers.
+- Search Console and Google Ads are not connected. Those screens state
+  that no account is connected.
 - The country map is a tile grid, one tile per country shaded by
   pageviews, not a geographic outline.
 - The interface text is English. The language choice in preferences is
@@ -254,8 +254,8 @@ Yes. The CSV importer previews rows before writing, skips bad rows with a
 reason, and recognises rows it has already imported.
 
 **What do I need to run it?**
-Node.js 20 or newer and PostgreSQL. Nothing else phones home: the only
-external calls are the delivery endpoints you configure yourself.
+Node.js 20 or newer and PostgreSQL. External calls go only to the
+delivery endpoints configured in the app.
 
 ## License
 
