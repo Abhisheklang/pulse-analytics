@@ -2,8 +2,8 @@
   "dependencies": {
     "@prisma/client": "6.19.0",
     "@pulse/ui": "0.1.0",
-    "@pulselytics/api-client": "0.82.0",
-    "@pulselytics/mcp": "0.2.1",
+    "@pulselytics/api-client": "0.83.0",
+    "@pulselytics/mcp": "0.3.0",
     "jose": "6.1.0",
     "lucide-react": "0.544.0",
     "next": "15.5.9",
