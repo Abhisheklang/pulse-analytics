@@ -119,7 +119,12 @@ export function PrivacyView({ websiteId }: { websiteId: string }) {
       const link = document.createElement("a");
       link.href = url; link.download = name; link.click();
       URL.revokeObjectURL(url);
-      setNotice(`Export downloaded as ${name}.`);
+      const truncated = res.headers.get("x-pulse-export-truncated") === "true";
+      const rowsExported = res.headers.get("x-pulse-export-rows");
+      const total = res.headers.get("x-pulse-export-total");
+      setNotice(truncated
+        ? `Export downloaded as ${name}. It is truncated: ${rowsExported} of ${total} events in range. Export a shorter date range for the rest.`
+        : `Export downloaded as ${name}.`);
       load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed");

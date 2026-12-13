@@ -211,6 +211,29 @@ export async function exportRows(websiteId: string, start: Date, end: Date, limi
   }));
 }
 
+// Export truncation record. A capped export must say so in the file
+// itself, so totals taken from it are never trusted by mistake.
+export async function exportTotal(websiteId: string, start: Date, end: Date) {
+  return prisma.websiteEvent.count({
+    where: { websiteId, createdAt: { gte: start, lte: end } },
+  });
+}
+
+export function exportMeta(rowsExported: number, total: number) {
+  return { rowsExported, total, truncated: total > rowsExported };
+}
+
+export function exportFileName(
+  siteName: string, start: Date, end: Date,
+  rowsExported: number, total: number, format: string,
+) {
+  const name = siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "website";
+  const from = start.toISOString().slice(0, 10);
+  const to = end.toISOString().slice(0, 10);
+  const capped = total > rowsExported ? "-truncated" : "";
+  return `${name}-events-${from}-to-${to}-${rowsExported}-of-${total}${capped}.${format}`;
+}
+
 export function rowsToCsv(rows: Record<string, unknown>[]) {
   const lines = [EXPORT_COLUMNS.join(",")];
   for (const row of rows) lines.push(EXPORT_COLUMNS.map((col) => csvCell(row[col])).join(","));
