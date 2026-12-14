@@ -29,7 +29,7 @@ export const GET = websiteRoute(async ({ websiteId, website, query }) => {
     select: { id: true, browser: true, os: true, device: true, country: true, city: true, distinctId: true },
   });
   const sessionById = new Map(sessions.map((s) => [s.id, s]));
-  const saved = await prisma.sessionReplaySaved.findMany({ where: { websiteId } });
+  const saved = await prisma.sessionReplaySaved.findMany({ where: { websiteId }, take: 500 });
   const savedByVisit = new Map(saved.map((s) => [s.visitId, s]));
   let rows = [...byVisit.entries()].map(([visitId, list]) => {
     const startedAt = new Date(Math.min(...list.map((c) => c.startedAt.getTime())));

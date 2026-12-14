@@ -23,6 +23,7 @@ export async function GET(req: Request) {
   try {
     const user = await requireUser(req, { sessionOnly: true });
     const keys = await prisma.apiKey.findMany({
+      take: 1000,
       where: { userId: user.id }, orderBy: { createdAt: "asc" },
     });
     return NextResponse.json(keys.map(shape));

@@ -14,6 +14,7 @@ export async function GET(req: Request) {
     const search = params.get("search") || "";
     const teamId = params.get("teamId");
     const rows = await prisma.board.findMany({
+      take: 1000,
       where: {
         deletedAt: null,
         ...(await accessibleWhere(user)),

@@ -5,6 +5,7 @@ import { ApiError, badRequest } from "@/server/errors";
 
 export const GET = websiteRoute(async ({ websiteId }) => {
   return prisma.sessionReplaySaved.findMany({
+      take: 500,
     where: { websiteId }, orderBy: { createdAt: "desc" },
   });
 }, { share: false });

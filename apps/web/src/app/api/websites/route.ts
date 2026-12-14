@@ -11,6 +11,7 @@ export async function GET(req: Request) {
     const search = params.get("search") || "";
     const teamId = params.get("teamId");
     const websites = await prisma.website.findMany({
+      take: 1000,
       where: {
         deletedAt: null,
         ...(await accessibleWhere(user)),

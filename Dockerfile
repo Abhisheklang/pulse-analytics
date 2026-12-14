@@ -13,9 +13,15 @@ COPY packages/mcp/package.json packages/mcp/package.json
 RUN npm ci
 COPY apps apps
 COPY packages packages
+COPY scripts scripts
 ENV DATABASE_URL=postgresql://pulse:pulse@localhost:5432/pulse
 ENV APP_SECRET=build-only-not-a-real-secret
 RUN npm run build
+# The entrypoint runs prisma migrate deploy, and the Prisma CLI is not
+# part of the traced standalone server. Collect the CLI and its
+# dependency closure from the install above into its own folder, so
+# the runtime image carries that and nothing else from dev tooling.
+RUN node scripts/collect-prisma-cli.mjs /migrate/node_modules
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
@@ -25,7 +31,13 @@ ENV HOSTNAME=0.0.0.0
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
-COPY --from=build --chown=node:node /app ./
+# Standalone output only: the traced server and the node_modules it
+# actually loads. No webpack cache, no devDependencies, no sources.
+COPY --from=build --chown=node:node /app/apps/web/.next/standalone ./
+COPY --from=build --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build --chown=node:node /app/apps/web/public ./apps/web/public
+COPY --from=build --chown=node:node /app/apps/web/prisma ./apps/web/prisma
+COPY --from=build --chown=node:node /migrate/node_modules ./migrate/node_modules
 COPY --chown=node:node docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
 USER node

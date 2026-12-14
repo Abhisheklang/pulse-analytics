@@ -7,6 +7,7 @@ export async function GET(req: Request) {
   try {
     await requireAdminUser(req);
     const teams = await prisma.team.findMany({
+      take: 1000,
       where: { deletedAt: null }, orderBy: { createdAt: "asc" },
       include: {
         members: { include: { user: { select: { username: true } } } },

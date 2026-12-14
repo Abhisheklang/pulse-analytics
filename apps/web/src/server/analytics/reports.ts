@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "../db";
 import { badRequest, notFound } from "../errors";
+import { mapChunked } from "../parallel";
 import { buildWhere, bucketSeries, METRIC_COLUMNS, parsePaging, parseRange, Range } from "./index";
 
 // Saved reports (goals and funnels) plus the computed report reads:
@@ -63,7 +64,7 @@ function shapeReport(row: {
 
 async function listReports(websiteId: string, type: string) {
   const rows = await prisma.report.findMany({
-    where: { websiteId, type }, orderBy: { createdAt: "asc" },
+    where: { websiteId, type }, orderBy: { createdAt: "asc" }, take: 1000,
   });
   return rows.map(shapeReport);
 }
@@ -326,11 +327,9 @@ export async function goalStats(website: WebsiteRef, id: string, params: URLSear
 
 export async function allGoalStats(website: WebsiteRef, params: URLSearchParams) {
   const goals = await prisma.report.findMany({
-    where: { websiteId: website.id, type: "goal" }, orderBy: { createdAt: "asc" },
+    where: { websiteId: website.id, type: "goal" }, orderBy: { createdAt: "asc" }, take: 1000,
   });
-  const out = [];
-  for (const goal of goals) out.push(await goalStatsFor(website, goal, params));
-  return out;
+  return mapChunked(goals, 10, (goal) => goalStatsFor(website, goal, params));
 }
 
 async function funnelStatsFor(
@@ -420,11 +419,9 @@ export async function allFunnelStats(website: WebsiteRef, params: URLSearchParam
     return { ...result, windowMinutes };
   }
   const funnels = await prisma.report.findMany({
-    where: { websiteId: website.id, type: "funnel" }, orderBy: { createdAt: "asc" },
+    where: { websiteId: website.id, type: "funnel" }, orderBy: { createdAt: "asc" }, take: 1000,
   });
-  const out = [];
-  for (const funnel of funnels) out.push(await funnelStatsFor(website, funnel, params));
-  return out;
+  return mapChunked(funnels, 10, (funnel) => funnelStatsFor(website, funnel, params));
 }
 
 export async function journeys(website: WebsiteRef, params: URLSearchParams) {
@@ -1018,7 +1015,7 @@ export async function listAnnotations(websiteId: string, params: URLSearchParams
     const range = parseRange(params);
     where.date = { gte: range.start, lte: range.end };
   }
-  const rows = await prisma.annotation.findMany({ where, orderBy: { date: "asc" } });
+  const rows = await prisma.annotation.findMany({ where, orderBy: { date: "asc" }, take: 1000 });
   return rows.map(shapeAnnotation);
 }
 

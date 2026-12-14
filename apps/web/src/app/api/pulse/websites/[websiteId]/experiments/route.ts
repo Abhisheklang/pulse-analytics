@@ -6,6 +6,7 @@ import { audit, experimentResults, parseVariants } from "@/server/pulse";
 
 export const GET = websiteRoute(async ({ websiteId }) => {
   const rows = await prisma.pulseExperiment.findMany({
+      take: 1000,
     where: { websiteId }, orderBy: { createdAt: "desc" },
   });
   const results = [];

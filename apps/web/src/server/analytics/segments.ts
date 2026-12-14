@@ -43,7 +43,7 @@ export async function listSegments(websiteId: string, query: URLSearchParams) {
   const type = query.get("type");
   return prisma.segment.findMany({
     where: { websiteId, ...(type ? { type } : {}) },
-    orderBy: { createdAt: "asc" },
+    orderBy: { createdAt: "asc" }, take: 1000,
   });
 }
 

@@ -10,6 +10,7 @@ export async function GET(req: Request, ctx: Ctx) {
     const { teamId } = await ctx.params;
     await requireTeamMember(user, teamId);
     const rows = await prisma.pixel.findMany({
+      take: 1000,
       where: { teamId, deletedAt: null }, orderBy: { createdAt: "asc" },
     });
     return NextResponse.json(rows);

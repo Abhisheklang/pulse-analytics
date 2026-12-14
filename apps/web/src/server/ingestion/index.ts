@@ -279,13 +279,19 @@ export async function handleSend(req: Request, body: SendBody) {
         update: {},
       });
     }
-    for (const [key, value] of Object.entries(data).slice(0, 50)) {
-      const typed = typedValue(value);
-      await prisma.sessionData.upsert({
-        where: { websiteId_sessionId_dataKey: { websiteId, sessionId, dataKey: key.slice(0, 100) } },
-        create: { websiteId, sessionId, dataKey: key.slice(0, 100), distinctId, ...typed },
-        update: { distinctId, ...typed },
-      });
+    // One transaction for the whole identify payload instead of a
+    // round trip per key. Keys are unique, so the upserts cannot
+    // conflict with each other.
+    const entries = Object.entries(data).slice(0, 50);
+    if (entries.length) {
+      await prisma.$transaction(entries.map(([key, value]) => {
+        const typed = typedValue(value);
+        return prisma.sessionData.upsert({
+          where: { websiteId_sessionId_dataKey: { websiteId, sessionId, dataKey: key.slice(0, 100) } },
+          create: { websiteId, sessionId, dataKey: key.slice(0, 100), distinctId, ...typed },
+          update: { distinctId, ...typed },
+        });
+      }));
     }
     return { cache: signCache({ websiteId, sessionId, visitId, iat: now }), sessionId, visitId };
   }

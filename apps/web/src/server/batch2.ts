@@ -1,5 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "./db";
+import { mapChunked } from "./parallel";
 import { badRequest, notFound, unauthorized } from "./errors";
 import { accessibleWhere } from "./auth";
 import { getMetrics, parseRange } from "./analytics";
@@ -129,8 +130,7 @@ export async function campaignLinks(websiteId: string) {
   const links = await prisma.pulseCampaignLink.findMany({
     where: { websiteId }, orderBy: { createdAt: "desc" }, take: 100,
   });
-  const results = [];
-  for (const link of links) {
+  const results = await mapChunked(links, 10, async (link) => {
     const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]> (
       `SELECT COUNT(*)::bigint AS pageviews,
               COUNT(DISTINCT session_id)::bigint AS visitors
@@ -139,14 +139,14 @@ export async function campaignLinks(websiteId: string) {
          AND utm_source = $2 AND utm_medium = $3 AND utm_campaign = $4`,
       websiteId, link.source, link.medium, link.campaign,
     );
-    results.push({
+    return {
       id: link.id, name: link.name, url: link.url,
       source: link.source, medium: link.medium, campaign: link.campaign,
       term: link.term, content: link.content,
       pageviews: Number(rows[0].pageviews), visitors: Number(rows[0].visitors),
       createdAt: link.createdAt.toISOString(),
-    });
-  }
+    };
+  });
   return { links: results };
 }
 

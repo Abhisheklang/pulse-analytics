@@ -9,6 +9,7 @@ export async function GET(req: Request) {
   try {
     const user = await requireUser(req);
     const rows = await prisma.pulseCustomDashboard.findMany({
+      take: 1000,
       where: { userId: user.id }, orderBy: { updatedAt: "desc" },
     });
     return NextResponse.json(rows.map(presentDashboard));

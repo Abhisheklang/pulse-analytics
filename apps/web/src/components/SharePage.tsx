@@ -5,23 +5,44 @@ import { useRouter } from "next/navigation";
 import { Globe, Languages, Menu, Settings2 } from "lucide-react";
 import { Button, CustomSelect, DateRangePicker, Dialog, Logo, presetRange } from "@pulse/ui";
 import { api, BoardLayout, ShareLink } from "@/lib/api";
-import { BoardGrid } from "@/components/Boards";
-import { TrackedDetail } from "@/components/Tracked";
-import SessionProfile from "@/components/SessionProfile";
+import dynamic from "next/dynamic";
 import { OverviewView } from "@/components/website/OverviewView";
-import { EventsView } from "@/components/website/EventsView";
-import { SessionsView } from "@/components/website/SessionsView";
-import { RealtimeView } from "@/components/website/RealtimeView";
-import { CompareView } from "@/components/website/CompareView";
-import { BreakdownView } from "@/components/website/BreakdownView";
-import { GoalsView } from "@/components/website/GoalsView";
-import { FunnelsView } from "@/components/website/FunnelsView";
-import { JourneysView } from "@/components/website/JourneysView";
-import { RetentionView } from "@/components/website/RetentionView";
-import { UtmView } from "@/components/website/UtmView";
-import { RevenueView } from "@/components/website/RevenueView";
-import { AttributionView } from "@/components/website/AttributionView";
-import { PerformanceView } from "@/components/website/PerformanceView";
+
+// Share and embed links are opened cold by people outside the app, and
+// only one section renders at a time. Overview is the landing section
+// so it ships up front; every other section loads on first visit
+// instead of riding in the initial bundle.
+const BoardGrid = dynamic(() =>
+  import("@/components/Boards").then((m) => m.BoardGrid));
+const TrackedDetail = dynamic(() =>
+  import("@/components/Tracked").then((m) => m.TrackedDetail));
+const SessionProfile = dynamic(() => import("@/components/SessionProfile"));
+const EventsView = dynamic(() =>
+  import("@/components/website/EventsView").then((m) => m.EventsView));
+const SessionsView = dynamic(() =>
+  import("@/components/website/SessionsView").then((m) => m.SessionsView));
+const RealtimeView = dynamic(() =>
+  import("@/components/website/RealtimeView").then((m) => m.RealtimeView));
+const CompareView = dynamic(() =>
+  import("@/components/website/CompareView").then((m) => m.CompareView));
+const BreakdownView = dynamic(() =>
+  import("@/components/website/BreakdownView").then((m) => m.BreakdownView));
+const GoalsView = dynamic(() =>
+  import("@/components/website/GoalsView").then((m) => m.GoalsView));
+const FunnelsView = dynamic(() =>
+  import("@/components/website/FunnelsView").then((m) => m.FunnelsView));
+const JourneysView = dynamic(() =>
+  import("@/components/website/JourneysView").then((m) => m.JourneysView));
+const RetentionView = dynamic(() =>
+  import("@/components/website/RetentionView").then((m) => m.RetentionView));
+const UtmView = dynamic(() =>
+  import("@/components/website/UtmView").then((m) => m.UtmView));
+const RevenueView = dynamic(() =>
+  import("@/components/website/RevenueView").then((m) => m.RevenueView));
+const AttributionView = dynamic(() =>
+  import("@/components/website/AttributionView").then((m) => m.AttributionView));
+const PerformanceView = dynamic(() =>
+  import("@/components/website/PerformanceView").then((m) => m.PerformanceView));
 
 type Entity = {
   type: "website" | "link" | "pixel" | "board";

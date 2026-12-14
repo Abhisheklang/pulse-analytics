@@ -1,6 +1,18 @@
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Standalone output traces only the files the server actually loads,
+  // so the Docker runtime image carries neither the webpack cache nor
+  // devDependencies. The tracing root is the workspace root so the
+  // standalone tree mirrors the monorepo layout (apps/web/server.js).
+  output: "standalone",
+  outputFileTracingRoot: join(here, "..", ".."),
+  compress: true,
   transpilePackages: ["@pulse/ui"],
   experimental: { cpus: 1 },
   async headers() {
@@ -11,6 +23,19 @@ const nextConfig = {
           { key: "X-Robots-Tag", value: "noindex" },
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "Cache-Control", value: "private, no-cache, no-store, max-age=0, must-revalidate" },
+        ],
+      },
+      {
+        // Tracker scripts load on every page view of every tracked
+        // site. An hour of freshness plus a day of
+        // stale-while-revalidate keeps repeat views off the network
+        // while updates still reach sites the same day.
+        source: "/:file(script.js|recorder.js|pulse-vitals.js|pulse-ab.js)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, stale-while-revalidate=86400",
+          },
         ],
       },
       {

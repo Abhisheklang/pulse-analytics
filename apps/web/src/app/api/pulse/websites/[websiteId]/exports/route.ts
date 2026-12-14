@@ -27,7 +27,8 @@ function present(job: {
 
 export const GET = websiteRoute(async ({ websiteId }) => {
   const [jobs, logs] = await Promise.all([
-    prisma.pulseExportJob.findMany({ where: { websiteId }, orderBy: { createdAt: "asc" } }),
+    prisma.pulseExportJob.findMany({
+      take: 1000, where: { websiteId }, orderBy: { createdAt: "asc" } }),
     prisma.pulseExportLog.findMany({
       where: { websiteId }, orderBy: { createdAt: "desc" }, take: 30,
     }),

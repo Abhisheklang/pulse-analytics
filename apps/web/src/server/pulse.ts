@@ -2,6 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import net from "net";
 import tls from "tls";
 import { prisma } from "./db";
+import { mapChunked } from "./parallel";
 import { badRequest, forbidden, notFound, unauthorized } from "./errors";
 import { accessibleWhere, getAuthUser } from "./auth";
 import { getMetrics, getPageviews, getStats, parseRange } from "./analytics";
@@ -391,14 +392,13 @@ export async function rollup(user: { id: string; role: string }, query: URLSearc
     orderBy: { name: "asc" },
     select: { id: true, name: true, domain: true },
   });
-  const sites = [];
-  for (const site of websites) {
+  const sites = await mapChunked(websites, 10, async (site) => {
     const [current, previous] = await Promise.all([
       siteTotals(site.id, start, end),
       siteTotals(site.id, prevStart, start),
     ]);
-    sites.push({ ...site, ...current, previous });
-  }
+    return { ...site, ...current, previous };
+  });
   const totals = sites.reduce(
     (acc, site) => ({
       pageviews: acc.pageviews + site.pageviews,

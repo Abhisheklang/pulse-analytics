@@ -6,7 +6,8 @@ import { audit, presentReportSchedule, validTimezone, validateChannelInput } fro
 
 export const GET = websiteRoute(async ({ websiteId }) => {
   const [schedules, logs] = await Promise.all([
-    prisma.pulseReportSchedule.findMany({ where: { websiteId }, orderBy: { createdAt: "asc" } }),
+    prisma.pulseReportSchedule.findMany({
+      take: 1000, where: { websiteId }, orderBy: { createdAt: "asc" } }),
     prisma.pulseReportLog.findMany({
       where: { websiteId }, orderBy: { createdAt: "desc" }, take: 30,
     }),

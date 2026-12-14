@@ -3,6 +3,7 @@ import { websiteRoute } from "@/server/route";
 
 export const GET = websiteRoute(async ({ websiteId, params }) => {
   const chunks = await prisma.sessionReplay.findMany({
+      take: 1000,
     where: { websiteId, sessionId: params.sessionId },
     orderBy: { startedAt: "desc" },
     select: { visitId: true, eventCount: true, startedAt: true, endedAt: true, urlPath: true },

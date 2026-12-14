@@ -1,5 +1,6 @@
 #!/bin/sh
 set -e
-cd /app/apps/web
-../../node_modules/.bin/prisma migrate deploy
-exec node scripts/run.mjs start
+cd /app
+node migrate/node_modules/prisma/build/index.js migrate deploy \
+  --schema apps/web/prisma/schema.prisma
+exec node apps/web/server.js

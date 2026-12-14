@@ -93,7 +93,7 @@ export function shareShape(share: {
 
 export async function listShares(entityId: string, shareType: number) {
   const shares = await prisma.share.findMany({
-    where: { entityId, shareType }, orderBy: { createdAt: "asc" },
+    where: { entityId, shareType }, orderBy: { createdAt: "asc" }, take: 1000,
   });
   return shares.map(shareShape);
 }
@@ -229,7 +229,7 @@ export async function trackedAnalytics(kind: TrackedKind, id: string, params: UR
     language: "s.language",
   };
   const metrics: Record<string, { x: string; y: number }[]> = {};
-  for (const [type, column] of Object.entries(dimensions)) {
+  await Promise.all(Object.entries(dimensions).map(async ([type, column]) => {
     const rows = await prisma.$queryRawUnsafe<{ x: string; y: bigint }[]>(
       `SELECT COALESCE(${column}, '') AS x, COUNT(*)::bigint AS y
        FROM website_event e JOIN session s ON s.id = e.session_id
@@ -239,7 +239,7 @@ export async function trackedAnalytics(kind: TrackedKind, id: string, params: UR
       id, eventType(kind), range.start, range.end,
     );
     metrics[type] = rows.map((r) => ({ x: String(r.x || "(none)"), y: Number(r.y) }));
-  }
+  }));
 
   return {
     stats: { views: shape("views"), visitors: shape("visitors"), visits: shape("visits") },
@@ -251,7 +251,10 @@ export async function trackedAnalytics(kind: TrackedKind, id: string, params: UR
 export async function trackedCharts(kind: TrackedKind, ids: string[]) {
   const since = new Date(Date.now() - 30 * 86400000);
   const result: Record<string, { visitors: number; views: number; series: number[] }> = {};
-  for (const id of ids) {
+  // Ten charts at a time: parallel enough to hide round trips, bounded
+  // enough not to flood the connection pool on a long list.
+  for (let i = 0; i < ids.length; i += 10) {
+    await Promise.all(ids.slice(i, i + 10).map(async (id) => {
     const rows = await prisma.$queryRawUnsafe<{ day: Date; visitors: bigint; views: bigint }[]>(
       `SELECT date_trunc('day', created_at) AS day,
               COUNT(DISTINCT session_id)::bigint AS visitors,
@@ -265,12 +268,13 @@ export async function trackedCharts(kind: TrackedKind, ids: string[]) {
     const series: number[] = [];
     let visitors = 0;
     let views = 0;
-    for (let i = 29; i >= 0; i--) {
-      const row = byDay.get(new Date(Date.now() - i * 86400000).toDateString());
+    for (let d = 29; d >= 0; d--) {
+      const row = byDay.get(new Date(Date.now() - d * 86400000).toDateString());
       series.push(row ? Number(row.visitors) : 0);
       if (row) { visitors += Number(row.visitors); views += Number(row.views); }
     }
     result[id] = { visitors, views, series };
+    }));
   }
   return result;
 }

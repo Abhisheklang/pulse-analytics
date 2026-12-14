@@ -6,6 +6,7 @@ export async function GET(req: Request) {
   try {
     const user = await requireUser(req);
     const memberships = await prisma.teamUser.findMany({
+      take: 1000,
       where: { userId: user.id, team: { deletedAt: null } },
       include: { team: true }, orderBy: { createdAt: "asc" },
     });

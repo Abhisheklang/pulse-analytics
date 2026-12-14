@@ -4,6 +4,7 @@ import { notFound } from "@/server/errors";
 
 export const GET = websiteRoute(async ({ websiteId, params }) => {
   const chunks = await prisma.sessionReplay.findMany({
+      take: 10000,
     where: { websiteId, visitId: params.visitId },
     orderBy: { chunkIndex: "asc" },
   });

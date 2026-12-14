@@ -11,6 +11,7 @@ export async function GET(req: Request, ctx: Ctx) {
     const user = await prisma.user.findFirst({ where: { id: userId, deletedAt: null } });
     if (!user) throw notFound("User not found");
     const sites = await prisma.website.findMany({
+      take: 1000,
       where: { userId, deletedAt: null }, orderBy: { createdAt: "asc" },
       select: { id: true, name: true, domain: true, createdAt: true },
     });

@@ -6,7 +6,8 @@ import { audit, presentAlertRule, validateChannelInput } from "@/server/pulse";
 
 export const GET = websiteRoute(async ({ websiteId }) => {
   const [rules, logs] = await Promise.all([
-    prisma.pulseAlertRule.findMany({ where: { websiteId }, orderBy: { createdAt: "asc" } }),
+    prisma.pulseAlertRule.findMany({
+      take: 1000, where: { websiteId }, orderBy: { createdAt: "asc" } }),
     prisma.pulseAlertLog.findMany({
       where: { websiteId }, orderBy: { createdAt: "desc" }, take: 40,
     }),
