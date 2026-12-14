@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import { z } from "zod";
 import { prisma } from "./db";
 import { ApiError, badRequest, notFound } from "./errors";
-import { canUpdateEntity, SHARE_TYPES } from "./auth";
+import { canUpdateEntity, hashPassword, SHARE_TYPES } from "./auth";
 import { bucketSeries, parseRange, Range } from "./analytics";
 import { clientIp, geoHeaders, parseUserAgent, saltWindow, uuidFromHash } from "./ingestion";
 
@@ -51,11 +51,15 @@ export const shareExpirySchema = z.string().datetime({ offset: true }).nullable(
     return at > Date.now() && at <= Date.now() + 5 * 365 * 86400000;
   }, "Expiry must be in the future, within five years");
 
+export const sharePasswordSchema = z.string().min(8).max(200).nullable().optional();
+
 export const shareCreateSchema = z.object({
   name: z.string().min(1).max(100),
   parameters: shareParametersSchema.optional(),
   slug: z.string().min(3).max(60).optional(),
   expiresAt: shareExpirySchema,
+  password: sharePasswordSchema,
+  embeddable: z.boolean().optional(),
 });
 
 export function shareExpired(share: { expiresAt: Date | null }) {
@@ -70,13 +74,20 @@ export function assertShareLive(share: { expiresAt: Date | null }) {
 
 export function shareShape(share: {
   id: string; entityId: string; name: string; shareType: number; slug: string;
-  parameters: unknown; expiresAt: Date | null; createdAt: Date; updatedAt: Date;
+  parameters: unknown; passwordHash?: string | null; embeddable?: boolean;
+  expiresAt: Date | null; createdAt: Date; updatedAt: Date;
 }) {
+  // The password hash never leaves the server. Callers only learn whether
+  // a password is set, and whether the share may be embedded.
+  const { passwordHash, ...rest } = share;
   return {
-    ...share,
+    ...rest,
+    hasPassword: Boolean(passwordHash),
+    embeddable: Boolean(share.embeddable),
     expiresAt: share.expiresAt?.toISOString() ?? null,
     expired: shareExpired(share),
     url: `/share/${share.slug}`,
+    embedUrl: `/embed/${share.slug}`,
   };
 }
 
@@ -95,6 +106,8 @@ export async function createShare(entityId: string, shareType: number, body: unk
     data: {
       entityId, shareType, slug, name: parsed.data.name.trim(),
       parameters: (parsed.data.parameters || {}) as object,
+      passwordHash: parsed.data.password ? hashPassword(parsed.data.password) : null,
+      embeddable: Boolean(parsed.data.embeddable),
       expiresAt: parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null,
     },
   });

@@ -34,6 +34,9 @@ model User {
   twoFactorBackupCodes   TwoFactorBackupCode[]
   twoFactorOtpUsed       TwoFactorOtpUsed[]
   twoFactorRateLimit     TwoFactorRateLimit?
+  invitesSent            TeamInvite[]           @relation("InviteSender")
+  invitesAccepted        TeamInvite[]           @relation("InviteAcceptor")
+  websiteGuestAccess     WebsiteGuest[]
 
   @@map("user")
 }
@@ -87,6 +90,8 @@ model Website {
   uptimeMonitor   PulseUptimeMonitor?
   experiments     PulseExperiment[]
   campaignLinks   PulseCampaignLink[]
+  invites         TeamInvite[]
+  guests          WebsiteGuest[]
 
   @@index([userId])
   @@index([teamId])
@@ -314,6 +319,7 @@ model Team {
   updatedAt         DateTime   @updatedAt @map("updated_at")
   deletedAt         DateTime?  @map("deleted_at")
   members           TeamUser[]
+  invites           TeamInvite[]
   websites          Website[]
   links             Link[]
   pixels            Pixel[]
@@ -404,6 +410,8 @@ model Share {
   shareType  Int      @map("share_type")
   slug       String   @unique
   parameters Json     @default("{}")
+  passwordHash String? @map("password_hash")
+  embeddable Boolean  @default(false)
   expiresAt  DateTime? @map("expires_at")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
@@ -915,4 +923,75 @@ model TwoFactorRateLimit {
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
   @@map("two_factor_rate_limit")
+}
+
+// Batch B: email invitations. Only the SHA-256 hash of the invite token is
+// stored. Role is a team role, or "guest" for website-scoped view access
+// (see WebsiteGuest). Email is the delivery address; Pulse accounts have no
+// email field, so holding the token is what proves the invitation.
+model TeamInvite {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String
+  tokenHash    String    @unique @map("token_hash")
+  role         String    @default("team-member")
+  teamId       String?   @map("team_id") @db.Uuid
+  team         Team?     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  websiteId    String?   @map("website_id") @db.Uuid
+  website      Website?  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  invitedById  String?   @map("invited_by_id") @db.Uuid
+  invitedBy    User?     @relation("InviteSender", fields: [invitedById], references: [id], onDelete: SetNull)
+  acceptedById String?   @map("accepted_by_id") @db.Uuid
+  acceptedBy   User?     @relation("InviteAcceptor", fields: [acceptedById], references: [id], onDelete: SetNull)
+  expiresAt    DateTime  @map("expires_at")
+  acceptedAt   DateTime? @map("accepted_at")
+  revokedAt    DateTime? @map("revoked_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@index([teamId, acceptedAt])
+  @@index([websiteId, acceptedAt])
+  @@index([email])
+  @@map("team_invite")
+}
+
+// Website-scoped guest view access, granted by accepting a guest invite.
+// Deliberately separate from TeamUser: a guest sees only this website and
+// gets no team membership, so other team websites stay hidden.
+model WebsiteGuest {
+  websiteId String   @map("website_id") @db.Uuid
+  website   Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([websiteId, userId])
+  @@index([userId])
+  @@map("website_guest")
+}
+
+// One row per attempted outgoing email (sent, failed or suppressed).
+// Subjects only, never message bodies, so invite links stay out of the log.
+model EmailLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  to        String
+  subject   String
+  kind      String   @default("general")
+  status    String
+  error     String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([to, createdAt])
+  @@index([status, createdAt])
+  @@map("email_log")
+}
+
+// Addresses Pulse must not email. Checked before every logged send.
+model EmailSuppression {
+  id          String   @id @default(uuid()) @db.Uuid
+  email       String   @unique
+  reason      String?
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("email_suppression")
 }

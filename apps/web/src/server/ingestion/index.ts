@@ -3,6 +3,7 @@ import { prisma } from "../db";
 import { badRequest, notFound } from "../errors";
 import { recordError } from "../wave5";
 import { forwardEvent } from "../pulse";
+import { isShielded } from "../shields";
 
 export const CORS_HEADERS: Record<string, string> = {
   "access-control-allow-origin": "*",
@@ -208,6 +209,23 @@ export async function handleSend(req: Request, body: SendBody) {
   const ua = req.headers.get("user-agent") || "";
   const isBot = BOT_PATTERN.test(ua) && !isLocalHostname(payloadHostname(payload));
 
+  // Shields: the owner's own traffic is dropped before anything is
+  // stored, session included. The address is compared in memory only
+  // and never persisted. A shield lookup failure lets the event through
+  // rather than losing real traffic to a settings hiccup.
+  let shieldPath = "/";
+  try {
+    const parsed = new URL(String(payload.url || "/"), "https://example.com");
+    shieldPath = parsed.pathname + (parsed.hash.startsWith("#/") ? parsed.hash : "");
+  } catch { /* keep the root path */ }
+  const shielded = await isShielded(websiteId, {
+    ip: clientIp(req),
+    hostname: payloadHostname(payload),
+    country: geoHeaders(req).country,
+    path: shieldPath,
+  }).catch(() => false);
+  if (shielded) return { ok: true, dropped: "shield" };
+
   const distinctId = payload.id ? String(payload.id) : payload.distinctId ? String(payload.distinctId) : null;
   const cached = readCache(typeof payload.cache === "string" ? payload.cache : req.headers.get("x-pulse-cache") || undefined);
   let sessionId: string;
@@ -286,7 +304,12 @@ export async function handleSend(req: Request, body: SendBody) {
   const event = await prisma.websiteEvent.create({
     data: {
       websiteId, sessionId, visitId,
-      urlPath: url ? url.pathname.slice(0, 500) : "/",
+      // Hash routed apps put the route after #/, so keep that part in
+      // the path or every screen would report as the same page. Plain
+      // in-page anchors are still dropped.
+      urlPath: url
+        ? (url.pathname + (url.hash.startsWith("#/") ? url.hash : "")).slice(0, 500)
+        : "/",
       urlQuery: url && url.search ? url.search.slice(1, 500) : null,
       utmSource: query.get("utm_source"),
       utmMedium: query.get("utm_medium"),

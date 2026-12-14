@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import { PageHead, Notice, fmtDate } from "./pulse-shared";
 import { LoadError } from "./Reports";
 import { Toggle } from "./Shares";
+import { EmailLogAdmin } from "./EmailLogAdmin";
 
 export type AdminUser = {
   id: string; username: string; role: string; displayName: string | null;
@@ -721,6 +722,11 @@ export function AdminSecurityView() {
               )} />
           </div>
         )) : <div className="empty">No teams yet.</div>}
+      </section>
+
+      <section className="card" aria-label="Email log" style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}>Email log and suppression</h2>
+        <EmailLogAdmin />
       </section>
 
       <section className="card" aria-label="Account policy">

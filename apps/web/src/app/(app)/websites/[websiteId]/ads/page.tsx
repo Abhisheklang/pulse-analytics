@@ -1,7 +1,7 @@
 "use client";
 import { use } from "react";
-import { ConnectedView } from "@/components/website/ConnectedView";
+import { GoogleAdsPanel } from "@/components/website/GoogleAdsPanel";
 export default function AdsPage({ params }: { params: Promise<{ websiteId: string }> }) {
   const { websiteId } = use(params);
-  return <ConnectedView websiteId={websiteId} kind="ads" />;
+  return <GoogleAdsPanel websiteId={websiteId} />;
 }

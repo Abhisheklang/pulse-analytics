@@ -121,8 +121,23 @@ export async function deliver(
       return { delivered: result.ok, status: `HTTP ${result.status}` };
     }
     if (channel === "email") {
-      await sendEmail(target, title, text, csv, pdf);
-      return { delivered: true, status: "sent" };
+      // Logged and suppression-checked. Dynamic import avoids a cycle:
+      // email-log builds on sendEmail above. A PDF attachment still goes
+      // direct, since the log wrapper carries text and CSV only.
+      if (pdf) {
+        await sendEmail(target, title, text, csv, pdf);
+        return { delivered: true, status: "sent" };
+      }
+      const { sendLoggedEmail } = await import("./email-log");
+      const result = await sendLoggedEmail({
+        to: target, subject: title, text, kind: "delivery", csv,
+      });
+      return {
+        delivered: result.delivered,
+        status: result.status === "sent" ? "sent"
+          : result.status === "suppressed" ? "suppressed"
+          : (result.error || "failed").slice(0, 200),
+      };
     }
     return { delivered: false, status: "Unknown channel" };
   } catch (error) {

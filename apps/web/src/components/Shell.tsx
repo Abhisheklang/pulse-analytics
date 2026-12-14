@@ -6,9 +6,12 @@ import { ArrowLeft, KeyRound, BadgeCheck, BarChart3, Bell, Bug, CircleDot, Cross
 import { Button, CustomSelect, Dialog, Logo } from "@pulse/ui";
 import { api, Me, Team, Website } from "@/lib/api";
 import { applyAppearance, TwoFactorSetupFlow } from "./AccountScreens";
+import { LanguagePicker, LanguageProvider, useT } from "@/i18n";
+import KeyboardShortcuts from "./KeyboardShortcuts";
 
-export default function Shell({ children }: { children: React.ReactNode }) {
+function ShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const t = useT();
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
   const [navOpen, setNavOpen] = useState(false);
@@ -94,12 +97,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         || (href.endsWith("/sessions") && pathname.startsWith(`${href}/`))
         || (href.endsWith("/replays") && pathname.startsWith(`${href}/`))
         || (href.endsWith("/errors") && pathname.startsWith(`${href}/`)) ? "active" : ""}`}>
-      <Icon size={16} /> {label}
+      <Icon size={16} /> {t(label)}
     </Link>
   );
 
   return (
     <div className="shell">
+      <KeyboardShortcuts />
       <header className="topbar">
         <button className="btn quiet sm hamburger" aria-label="Open navigation" onClick={() => setNavOpen(!navOpen)}>
           <Menu size={18} />
@@ -112,7 +116,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         )}
         <span className="spacer" />
         {me?.username === "demo" && <span className="small muted topbar-user">{me.displayName || me.username}</span>}
-        <Button variant="quiet" size="sm" onClick={logout}><LogOut size={16} /> Log out</Button>
+        <LanguagePicker />
+        <Button variant="quiet" size="sm" onClick={logout}><LogOut size={16} /> {t("Log out")}</Button>
       </header>
       <div className="body-grid">
         <aside className={`sidebar ${navOpen ? "open" : ""}`}>
@@ -272,4 +277,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       )}
     </div>
   );
+}
+
+export default function Shell({ children }: { children: React.ReactNode }) {
+  return <LanguageProvider><ShellInner>{children}</ShellInner></LanguageProvider>;
 }

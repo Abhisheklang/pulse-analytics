@@ -2,7 +2,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   // On public share pages the read-only share token rides along. It is never
   // sent from signed-in screens.
   const shareHeaders: Record<string, string> = {};
-  if (typeof window !== "undefined" && window.location.pathname.startsWith("/share/")) {
+  if (typeof window !== "undefined" && (window.location.pathname.startsWith("/share/") || window.location.pathname.startsWith("/embed/"))) {
     const token = window.sessionStorage.getItem("pulse_share_token");
     const slug = window.sessionStorage.getItem("pulse_share_slug");
     if (token) shareHeaders["x-pulse-share-token"] = token;
@@ -56,6 +56,7 @@ export type BoardLayout = { rows: BoardRow[] };
 export type ShareLink = {
   id: string; entityId: string; name: string; shareType: number; slug: string;
   parameters: { allowFiltering?: boolean; theme?: string }; url: string;
+  embedUrl?: string; hasPassword?: boolean; embeddable?: boolean;
   expiresAt: string | null; expired: boolean; createdAt: string;
 };
 export const TEAM_ROLE_OPTIONS = [

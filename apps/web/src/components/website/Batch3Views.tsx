@@ -133,9 +133,9 @@ export function SearchKeywordsView({ websiteId }: { websiteId: string }) {
                 </div>
               ) : <div className="empty">No search engine referrers in this period.</div>}
               <p className="muted small" style={{ marginBottom: 0 }}>
-                Search Console is not connected in this install, so there are no
-                impressions or positions here. This report uses only referrer
-                data Pulse already collected.
+                This report uses only referrer data Pulse already collected.
+                Impressions, positions and clicks that did not become a
+                visit are in the Search Console panel below.
               </p>
             </section>
           </div>

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db";
-import { requireUser } from "@/server/auth";
+import { hashPassword, requireUser } from "@/server/auth";
 import { ApiError, errorResponse, notFound, readJson } from "@/server/errors";
-import { requireShareUpdate, shareExpirySchema, shareParametersSchema, shareShape } from "@/server/entities";
+import { requireShareUpdate, shareExpirySchema, shareParametersSchema, sharePasswordSchema, shareShape } from "@/server/entities";
 type Ctx = { params: Promise<{ shareId: string }> };
 
 async function load(req: Request, shareId: string) {
@@ -29,6 +29,8 @@ export async function POST(req: Request, ctx: Ctx) {
       name: z.string().min(1).max(100).optional(),
       parameters: shareParametersSchema.optional(),
       expiresAt: shareExpirySchema,
+      password: sharePasswordSchema,
+      embeddable: z.boolean().optional(),
     }).parse(await readJson(req));
     const updated = await prisma.share.update({
       where: { id: share.id },
@@ -37,6 +39,10 @@ export async function POST(req: Request, ctx: Ctx) {
         ...(body.parameters !== undefined ? { parameters: body.parameters as object } : {}),
         ...(body.expiresAt !== undefined
           ? { expiresAt: body.expiresAt ? new Date(body.expiresAt) : null } : {}),
+        // password: a string sets it (hashed), null clears it, absent keeps it.
+        ...(body.password !== undefined
+          ? { passwordHash: body.password ? hashPassword(body.password) : null } : {}),
+        ...(body.embeddable !== undefined ? { embeddable: body.embeddable } : {}),
       },
     });
     return NextResponse.json(shareShape(updated));

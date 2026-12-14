@@ -91,9 +91,11 @@ and campaigns, arranged in rows with resize controls.
 - Boards and a personal dashboard from the same widget system
 - A roll-up across every website you can access
 - Public share links for websites, boards, links and pixels. Read-only, with
-  optional expiry. Deleting a link revokes access.
+  optional expiry and password. Deleting a link revokes access. Shares can
+  be embedded in another page with a copy-paste snippet.
 - Tracked links and tracking pixels, each with their own analytics screen
-- Teams with owner, manager, member and view-only roles
+- Teams with owner, manager, member and view-only roles, email invitations
+  for team members and single-site guests, and pinned sites in the list
 
 ### Monitoring and operator tools
 
@@ -111,7 +113,9 @@ overview, and an optional public status page.
 - A live event debugger, deploy annotations from your deploy step, and
   event webhooks with a delivery log
 - CSV import with a preview step before rows are written. Rows already
-  imported are recognised and skipped
+  imported are recognised and skipped. Google Analytics 4 history can be
+  imported through your own Google OAuth client, and Search Console and
+  Google Ads reports sit next to the traffic they explain
 - Warehouse export to a server folder, an S3 compatible bucket or a
   BigQuery table, run manually or on a schedule
 
@@ -127,8 +131,13 @@ overview, and an optional public status page.
   read-only or read and write scope. The default scope is read-only.
 - An admin area for users, websites and teams, outgoing mail settings and
   the background scheduler
-- Optional single sign-on through a signed token from your identity
-  provider
+- Single sign-on through a signed token, Google, OIDC or SAML, matched to
+  existing accounts. Shields drop your own traffic by IP, hostname, country
+  or page before it is stored. Installation checks confirm the snippet is
+  live, and a Google Tag Manager tag is generated for tag-manager installs
+- An OpenAPI spec at /api/openapi with a browsable explorer at /api-docs,
+  keyboard shortcuts (press ?), and interface language choices for the
+  shell in English, Hindi, Spanish, French, German, Portuguese and Japanese
 
 ## Tracking a site
 
@@ -259,12 +268,12 @@ runs alert checks, digests, uptime probes and retention cleanup.
 
 ## Limits, plainly
 
-- Search Console and Google Ads are not connected. Those screens state
-  that no account is connected.
+- Google features need your own Google OAuth client, and Google Ads also
+  needs a developer token. Setup steps are in docs/google-and-sso.md.
 - The country map is a tile grid, one tile per country shaded by
   pageviews, not a geographic outline.
-- The interface text is English. The language choice in preferences is
-  saved on the device but does not translate the screens yet.
+- Language choices translate the shell and navigation. Deeper screens are
+  English for now.
 - There is no hosted version and no Docker image. You run it from source
   on your own server.
 

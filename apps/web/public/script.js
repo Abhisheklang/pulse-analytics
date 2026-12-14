@@ -161,27 +161,33 @@
 
   if (autoPageview) pageview();
 
+  // One place decides whether a navigation counts. The address check is
+  // the dedupe: a hash change can also arrive through pushState or
+  // popstate, and it should still count once.
+  function onNavigate() {
+    if (location.href === lastUrl) return;
+    flushScroll();
+    lastUrl = location.href;
+    resetScroll();
+    if (autoPageview) pageview();
+  }
+
   ["pushState", "replaceState"].forEach(function (method) {
     var original = history[method];
     history[method] = function () {
       var result = original.apply(this, arguments);
-      if (location.href !== lastUrl) {
-        flushScroll();
-        lastUrl = location.href;
-        resetScroll();
-        if (autoPageview) pageview();
-      }
+      onNavigate();
       return result;
     };
   });
-  window.addEventListener("popstate", function () {
-    if (location.href !== lastUrl) {
-      flushScroll();
-      lastUrl = location.href;
-      resetScroll();
-      if (autoPageview) pageview();
-    }
-  });
+  window.addEventListener("popstate", onNavigate);
+
+  // Hash routed apps (routes like #/settings) opt in with
+  // data-hash-routing="true" on the tag. Off by default, because on a
+  // normal page a hash change is usually just jumping to a section.
+  if (script.getAttribute("data-hash-routing") === "true") {
+    window.addEventListener("hashchange", onNavigate);
+  }
 
   var DOWNLOAD_EXTENSIONS = /\.(pdf|zip|tar|gz|tgz|rar|7z|dmg|pkg|exe|msi|apk|csv|tsv|xls|xlsx|doc|docx|ppt|pptx|odt|ods|mp3|mp4|wav|mov|epub|iso)$/i;
 

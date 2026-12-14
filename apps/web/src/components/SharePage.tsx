@@ -56,12 +56,18 @@ const SECTIONS: { group: string; items: { path: string; label: string }[] }[] = 
 
 const ALLOWED = new Set(SECTIONS.flatMap((s) => s.items.map((i) => i.path)));
 
-export default function SharePage({ slug, path }: { slug: string; path: string[] }) {
+export default function SharePage({ slug, path, embed = false }: {
+  slug: string; path: string[]; embed?: boolean;
+}) {
   const router = useRouter();
   const [share, setShare] = useState<ShareLink | null>(null);
   const [entity, setEntity] = useState<Entity | null>(null);
   const [token, setToken] = useState("");
   const [error, setError] = useState("");
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [checking, setChecking] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [theme, setTheme] = useState("system");
   const [language, setLanguage] = useState("en");
@@ -77,10 +83,15 @@ export default function SharePage({ slug, path }: { slug: string; path: string[]
         const result = await fetch("/api/share", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ slug }),
+          body: JSON.stringify({ slug, embed }),
         }).then(async (res) => {
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(data?.error?.message || "Share link not found");
+          if (!res.ok) {
+            const failure = new Error(data?.error?.message || "Share link not found") as
+              Error & { code?: string };
+            failure.code = data?.error?.code;
+            throw failure;
+          }
           return data as { token: string; share: ShareLink; entity: Entity };
         });
         if (cancelled) return;
@@ -97,11 +108,16 @@ export default function SharePage({ slug, path }: { slug: string; path: string[]
       } catch (err) {
         window.sessionStorage.removeItem("pulse_share_token");
         window.sessionStorage.removeItem("pulse_share_slug");
-        if (!cancelled) setError(err instanceof Error ? err.message : "Share link not found");
+        if (cancelled) return;
+        if ((err as { code?: string })?.code === "share-password-required" && !embed) {
+          setNeedsPassword(true);
+        } else {
+          setError(err instanceof Error ? err.message : "Share link not found");
+        }
       }
     })();
     return () => { cancelled = true; };
-  }, [slug]);
+  }, [slug, embed]);
 
   useEffect(() => {
     if (theme === "system") delete document.documentElement.dataset.theme;
@@ -119,6 +135,53 @@ export default function SharePage({ slug, path }: { slug: string; path: string[]
   }, [entity, path.length, section, slug, router]);
 
 
+
+  const submitPassword = async () => {
+    setPasswordError(""); setChecking(true);
+    try {
+      const res = await fetch(`/api/share/${encodeURIComponent(slug)}/authenticate`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || "That password is not right");
+      window.sessionStorage.setItem("pulse_share_token", data.token);
+      window.sessionStorage.setItem("pulse_share_slug", slug);
+      setToken(data.token);
+      setShare(data.share);
+      setEntity(data.entity);
+      setNeedsPassword(false);
+      setPassword("");
+    } catch (err) {
+      setPasswordError(err instanceof Error ? err.message : "That password is not right");
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  if (needsPassword) {
+    return (
+      <div className="login-wrap">
+        <div className="login-card">
+          <Logo size={40} />
+          <h1 style={{ fontSize: 22 }}>This share link needs a password</h1>
+          <p className="muted">Enter the password from whoever sent you this link.</p>
+          {passwordError && <p className="error-text" role="alert">{passwordError}</p>}
+          <div className="field" style={{ marginBottom: 14 }}>
+            <label htmlFor="share-password">Password</label>
+            <input id="share-password" className="input" type="password" value={password}
+              autoComplete="current-password"
+              onChange={(event) => setPassword(event.target.value)}
+              onKeyDown={(event) => { if (event.key === "Enter") submitPassword(); }} />
+          </div>
+          <Button variant="primary" disabled={checking || !password} onClick={submitPassword}>
+            Open shared view
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (error) {
     return (
@@ -228,7 +291,7 @@ export default function SharePage({ slug, path }: { slug: string; path: string[]
               <div className="nav-heading">{group.group}</div>
               {group.items.map((item) => (
                 <Link prefetch={false} key={item.path || "overview"}
-                  href={item.path ? `/share/${slug}/${item.path}` : `/share/${slug}`}
+                  href={embed ? `/embed/${slug}` : item.path ? `/share/${slug}/${item.path}` : `/share/${slug}`}
                   onClick={() => setNavOpen(false)}
                   className={`nav-row ${section === item.path ? "active" : ""}`}>
                   <Globe size={16} /> {item.label}

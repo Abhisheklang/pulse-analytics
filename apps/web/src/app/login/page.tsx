@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Logo } from "@pulse/ui";
 import { api } from "@/lib/api";
@@ -9,6 +9,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [providers, setProviders] = useState<{
+    google: boolean; oidc: { label: string } | null; saml: { label: string } | null;
+  }>({ google: false, oidc: null, saml: null });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromRedirect = params.get("error");
+    if (fromRedirect) setError(fromRedirect);
+    api<{ google: boolean; oidc: { label: string } | null; saml: { label: string } | null }>("/api/auth/providers")
+      .then(setProviders).catch(() => undefined);
+  }, []);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(""); setBusy(true);
@@ -49,6 +59,28 @@ export default function LoginPage() {
         <Button variant="primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center", height: 40 }}>
           {busy ? "Signing in" : "Sign in"}
         </Button>
+        {(providers.google || providers.oidc || providers.saml) && (
+          <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
+            {providers.google && (
+              <a className="btn" href="/api/auth/google"
+                style={{ width: "100%", justifyContent: "center", height: 40 }}>
+                Sign in with Google
+              </a>
+            )}
+            {providers.saml && (
+              <a className="btn" href="/api/auth/saml/login"
+                style={{ width: "100%", justifyContent: "center", height: 40 }}>
+                {providers.saml.label}
+              </a>
+            )}
+            {providers.oidc && (
+              <a className="btn" href="/api/auth/oidc"
+                style={{ width: "100%", justifyContent: "center", height: 40 }}>
+                {providers.oidc.label}
+              </a>
+            )}
+          </div>
+        )}
       </form>
     </main>
   );

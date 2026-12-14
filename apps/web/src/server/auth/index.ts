@@ -3,6 +3,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { prisma } from "../db";
 import { forbidden, unauthorized } from "../errors";
 import { twoFactorStatus } from "../twofactor";
+import { sharePasswordFingerprint } from "../batch-b";
 
 const secret = () => {
   const value = process.env.APP_SECRET;
@@ -156,7 +157,7 @@ const READ_KEY_CLOSED = [
   /\/api\/admin(\/|$)/,
   /\/api\/pulse\/(settings|scheduler|audit)(\/|$)/,
   /\/api\/pulse\/websites\/[^/]+\/(privacy|import|exports|webhooks|deploy-token|alerts|reports|status-page)(\/|$)/,
-  /\/api\/websites\/[^/]+\/(export|shares)(\/|$)/,
+  /\/api\/websites\/[^/]+\/(export|shares|shields)(\/|$)/,
   /\/(links|pixels|boards)\/[^/]+\/shares(\/|$)/,
   /\/api\/users(\/|$)/,
 ];
@@ -206,7 +207,7 @@ export async function requireAdminUser(req: Request) {
   return user;
 }
 
-export type OwnedEntity = { userId: string | null; teamId: string | null };
+export type OwnedEntity = { id?: string; userId: string | null; teamId: string | null };
 
 export const TEAM_ROLES = ["team-owner", "team-manager", "team-member", "team-view-only"] as const;
 export const teamRank = (role: string | null | undefined) =>
@@ -233,12 +234,31 @@ export async function memberTeamIds(userId: string) {
 export async function accessibleWhere(user: { id: string; role: string }) {
   if (user.role === "admin") return {};
   const teamIds = await memberTeamIds(user.id);
-  return { OR: [{ userId: user.id }, ...(teamIds.length ? [{ teamId: { in: teamIds } }] : [])] };
+  // Guest access is website-scoped: matching on the row id means it can
+  // only ever surface that one website, never links, pixels or boards.
+  const guestRows = await prisma.websiteGuest.findMany({
+    where: { userId: user.id }, select: { websiteId: true },
+  });
+  const guestIds = guestRows.map((r) => r.websiteId);
+  return { OR: [
+    { userId: user.id },
+    ...(teamIds.length ? [{ teamId: { in: teamIds } }] : []),
+    ...(guestIds.length ? [{ id: { in: guestIds } }] : []),
+  ] };
 }
 
 export async function canViewEntity(user: { id: string; role: string }, entity: OwnedEntity) {
   if (user.role === "admin" || entity.userId === user.id) return true;
-  if (entity.teamId) return (await teamRoleOf(user.id, entity.teamId)) !== null;
+  if (entity.teamId && (await teamRoleOf(user.id, entity.teamId)) !== null) return true;
+  // Website guests view that one website only. The lookup keys on the
+  // website id, so a link, pixel or board id never matches a guest row.
+  if (entity.id) {
+    const guest = await prisma.websiteGuest.findUnique({
+      where: { websiteId_userId: { websiteId: entity.id, userId: user.id } },
+      select: { websiteId: true },
+    });
+    if (guest) return true;
+  }
   return false;
 }
 
@@ -280,11 +300,13 @@ export const SHARE_CONTEXT_HEADER = "x-pulse-share-context";
 
 export type ShareRecord = {
   id: string; entityId: string; name: string; shareType: number; slug: string;
-  parameters: unknown; expiresAt: Date | null; createdAt: Date; updatedAt: Date;
+  parameters: unknown; passwordHash: string | null; embeddable: boolean;
+  expiresAt: Date | null; createdAt: Date; updatedAt: Date;
 };
 
 export async function createShareToken(share: {
   id: string; entityId: string; shareType: number; expiresAt: Date | null;
+  passwordHash?: string | null;
 }) {
   // The token never outlives the link: expiry caps it below the usual
   // 30 days, and getShareFromRequest re-checks the stored expiry on every
@@ -292,7 +314,10 @@ export async function createShareToken(share: {
   const cap = Date.now() + 30 * 86400000;
   const expires = share.expiresAt
     ? Math.min(cap, share.expiresAt.getTime()) : cap;
-  return new SignJWT({ shareId: share.id, entityId: share.entityId, shareType: share.shareType, kind: "share" })
+  return new SignJWT({
+    shareId: share.id, entityId: share.entityId, shareType: share.shareType,
+    kind: "share", pwf: sharePasswordFingerprint(share.passwordHash),
+  })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(share.id)
     .setIssuedAt()
@@ -310,6 +335,10 @@ export async function getShareFromRequest(req: Request): Promise<ShareRecord | n
     if (!share) return null;
     if (share.expiresAt && share.expiresAt.getTime() <= Date.now()) return null;
     if (share.entityId !== payload.entityId || share.shareType !== payload.shareType) return null;
+    // A password-protected share only accepts tokens minted after the
+    // password check, and only while that password is still current.
+    if (share.passwordHash
+      && payload.pwf !== sharePasswordFingerprint(share.passwordHash)) return null;
     const context = req.headers.get(SHARE_CONTEXT_HEADER);
     if (context && context !== share.slug) return null;
     return share;
@@ -361,6 +390,48 @@ export async function shareCanViewEntity(
     return boardWidgetEntityIds(board.parameters)[kind].has(entityId);
   }
   return false;
+}
+
+// Share password cookie: set by the authenticate endpoint after a correct
+// password, checked when a share token is requested. Signed, httpOnly and
+// bound to the current password fingerprint.
+export const sharePasswordCookieName = (shareId: string) =>
+  `pulse_share_pw_${shareId.replace(/-/g, "").slice(0, 16)}`;
+
+export async function createSharePasswordCookie(share: {
+  id: string; passwordHash: string | null; expiresAt: Date | null;
+}) {
+  const cap = Date.now() + 7 * 86400000;
+  const expires = share.expiresAt ? Math.min(cap, share.expiresAt.getTime()) : cap;
+  return new SignJWT({
+    kind: "share-password", pwf: sharePasswordFingerprint(share.passwordHash),
+  })
+    .setProtectedHeader({ alg: "HS256" })
+    .setSubject(share.id)
+    .setIssuedAt()
+    .setExpirationTime(Math.floor(expires / 1000))
+    .sign(secret());
+}
+
+export async function hasSharePasswordCookie(
+  req: Request, share: { id: string; passwordHash: string | null },
+) {
+  if (!share.passwordHash) return true;
+  const cookie = req.headers.get("cookie") || "";
+  const name = sharePasswordCookieName(share.id);
+  let value: string | null = null;
+  for (const part of cookie.split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) value = decodeURIComponent(rest.join("="));
+  }
+  if (!value) return false;
+  try {
+    const { payload } = await jwtVerify(value, secret());
+    return payload.kind === "share-password" && payload.sub === share.id
+      && payload.pwf === sharePasswordFingerprint(share.passwordHash);
+  } catch {
+    return false;
+  }
 }
 
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();

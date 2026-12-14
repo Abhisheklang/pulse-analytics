@@ -8,6 +8,7 @@ import {
   api, Board, Team, TEAM_ROLE_OPTIONS, teamRoleLabel, TrackedLink, TrackedPixel, Website,
 } from "@/lib/api";
 import { Toggle } from "@/components/Shares";
+import { TeamInvites } from "@/components/TeamInvites";
 
 const rank = (role: string | null | undefined) =>
   role === "team-owner" ? 4 : role === "team-manager" ? 3 : role === "team-member" ? 2 : role === "team-view-only" ? 1 : 0;
@@ -224,6 +225,13 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
 
       {error && <p className="error-text" role="alert">{error}</p>}
       {saved && <p className="small" style={{ color: "#15803d" }}>{saved}</p>}
+
+      {canManage && (
+        <section className="card" style={{ marginBottom: 16 }}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}>Invitations</h2>
+          <TeamInvites teamId={teamId} websites={websites} />
+        </section>
+      )}
 
       <div className="grid-2" style={{ marginBottom: 16 }}>
         <section className="card">

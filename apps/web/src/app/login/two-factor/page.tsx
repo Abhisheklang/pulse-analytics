@@ -18,6 +18,15 @@ export default function TwoFactorLoginPage() {
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
+    // OAuth and SSO sign-ins hand the partial token over in the URL
+    // fragment. Move it into session storage and clear the fragment so
+    // it does not sit in the address bar or history.
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const partial = fragment.get("partial");
+    if (partial) {
+      window.sessionStorage.setItem("pulse_partial_token", partial);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     if (!window.sessionStorage.getItem("pulse_partial_token")) {
       router.replace("/login");
       return;

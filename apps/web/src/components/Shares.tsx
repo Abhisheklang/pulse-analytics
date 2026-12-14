@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Link2, Plus, Share2, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api, ShareLink } from "@/lib/api";
+import { ShareExtras } from "@/components/ShareExtras";
 
 const EXPIRY_OPTIONS = [
   { value: "never", label: "Link never expires" },
@@ -127,7 +128,8 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
       {loading ? <p className="muted">Loading share links</p>
         : !shares.length ? <p className="muted">No share links yet. Anyone with a share link can view this page without signing in.</p>
         : shares.map((share) => (
-          <div key={share.id} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
+          <div key={share.id}>
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
             <Link2 size={16} />
             <span style={{ flex: 1, minWidth: 180 }}>
               <strong style={{ display: "block" }}>{share.name}</strong>
@@ -135,6 +137,8 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
                 {share.parameters?.allowFiltering ? " · filtering allowed" : " · fixed view"}
                 {share.parameters?.theme && share.parameters.theme !== "system" ? ` · ${share.parameters.theme} theme` : ""}
                 {" · "}{expiryText(share)}
+                {share.hasPassword ? " · password required" : ""}
+                {share.embeddable ? " · embeddable" : ""}
               </span>
             </span>
             <Button variant="outline" size="sm" onClick={() => copy(share)}>
@@ -148,6 +152,8 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
             <Button variant="quiet" size="sm" onClick={() => remove(share)} aria-label={`Delete ${share.name}`}>
               <Trash2 size={14} />
             </Button>
+          </div>
+          <ShareExtras share={share} onChanged={load} />
           </div>
         ))}
 

@@ -5,6 +5,7 @@ import { LayoutGrid, List, Plus, Search } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api, formatNumber, Team, Website } from "@/lib/api";
 import { Sparkline } from "@/components/TrafficChart";
+import { PinnedSitesBar, sortPinnedFirst, usePinnedSites } from "@/components/PinnedSites";
 
 type ChartData = Record<string, { visitors: number; pageviews: number; series: number[] }>;
 
@@ -42,15 +43,16 @@ export default function WebsitesPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  const { pinned } = usePinnedSites();
   const visible = useMemo(() => {
     const filtered = websites.filter((site) =>
       `${site.name} ${site.domain || ""}`.toLowerCase().includes(search.toLowerCase()));
-    return [...filtered].sort((a, b) => {
+    return sortPinnedFirst([...filtered].sort((a, b) => {
       if (sort === "visitors") return (charts[b.id]?.visitors || 0) - (charts[a.id]?.visitors || 0);
       if (sort === "created") return b.createdAt.localeCompare(a.createdAt);
       return a.name.localeCompare(b.name);
-    });
-  }, [websites, charts, search, sort]);
+    }), pinned);
+  }, [websites, charts, search, sort, pinned]);
 
   const create = async () => {
     setError("");
@@ -82,6 +84,7 @@ export default function WebsitesPage() {
         </Button>
       </div>
 
+      <PinnedSitesBar websites={websites} />
       <div className="toolbar">
         <div className="grow" style={{ position: "relative" }}>
           <Search size={16} style={{ position: "absolute", left: 12, top: 11, color: "var(--muted)" }} />

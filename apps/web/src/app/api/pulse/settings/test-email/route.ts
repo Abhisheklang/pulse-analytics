@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { badRequest, errorResponse, readJson } from "@/server/errors";
-import { audit, requireAdmin, sendEmail } from "@/server/pulse";
+import { audit, requireAdmin } from "@/server/pulse";
+import { sendLoggedEmail } from "@/server/email-log";
 
 export async function POST(req: Request) {
   try {
@@ -10,8 +11,15 @@ export async function POST(req: Request) {
     if (!body.success || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.data.to)) {
       throw badRequest("Add the address the test should go to");
     }
-    await sendEmail(body.data.to, "Pulse test email",
-      "This is a test from Pulse. Mail delivery is working.");
+    const result = await sendLoggedEmail({
+      to: body.data.to, subject: "Pulse test email", kind: "test",
+      text: "This is a test from Pulse. Mail delivery is working.",
+    });
+    if (!result.delivered) {
+      throw new Error(result.status === "suppressed"
+        ? "That address is on the suppression list"
+        : result.error || "Email failed");
+    }
     await audit(user, "settings.test-email", null, { to: body.data.to });
     return NextResponse.json({ ok: true, to: body.data.to });
   } catch (error) {

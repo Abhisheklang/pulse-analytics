@@ -26,6 +26,17 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // Embeds are the one surface other sites may frame. The embed
+        // page itself only renders shares marked embeddable, without a
+        // password, so this header never exposes a private dashboard.
+        source: "/embed/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors *" },
+          { key: "X-Frame-Options", value: "ALLOWALL" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
     ];
   },
 };
