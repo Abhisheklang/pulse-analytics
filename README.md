@@ -286,17 +286,6 @@ Aggregation for stats, charts and breakdowns runs in SQL. The same
 filter and date range logic is used on each screen. A scheduler inside the server
 runs alert checks, digests, uptime probes and retention cleanup.
 
-## Limits, plainly
-
-- Google features need your own Google OAuth client, and Google Ads also
-  needs a developer token. Setup steps are in docs/google-and-sso.md.
-- The country map is a tile grid, one tile per country shaded by
-  pageviews, not a geographic outline.
-- Language choices translate the shell and navigation. Deeper screens are
-  English for now.
-- There is no hosted version. You run it on your own server, from source
-  or the published Docker image.
-
 ## FAQ
 
 **Does Pulse use cookies?**
