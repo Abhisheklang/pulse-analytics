@@ -17,6 +17,8 @@
   <img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg" alt="Node.js 20 or newer">
 </p>
 
+[![Watch a short walkthrough of the running app](docs/screenshots/overview.png)](docs/pulse-walkthrough.mp4)
+
 <p align="center">
   <a href="docs/pulse-walkthrough.mp4">Watch a short walkthrough of the running app</a>
 </p>
