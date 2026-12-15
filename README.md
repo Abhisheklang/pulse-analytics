@@ -17,10 +17,10 @@
   <img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg" alt="Node.js 20 or newer">
 </p>
 
-[![Watch a short walkthrough of the running app](docs/screenshots/overview.png)](docs/pulse-walkthrough.mp4)
+![Pulse walkthrough](docs/pulse-walkthrough.gif)
 
 <p align="center">
-  <a href="docs/pulse-walkthrough.mp4">Watch a short walkthrough of the running app</a>
+  <a href="docs/pulse-walkthrough.mp4">Watch the full walkthrough video</a>
 </p>
 
 ---
@@ -244,29 +244,11 @@ install for a real site. A prebuilt image is also published at
 
 | Package | Version | What it does |
 | --- | --- | --- |
-| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 0.84.0 | Typed client for the Pulse API |
-| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 0.4.0 | MCP server package, read-only |
+| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 0.83.0 | Typed client for the Pulse API |
+| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 0.3.0 | MCP server package, read-only |
 
 ```bash
 npm install @pulselytics/api-client
-```
-
-To use the MCP server from a client, point it at the package and set
-your Pulse address and API key:
-
-```json
-{
-  "mcpServers": {
-    "pulse": {
-      "command": "npx",
-      "args": ["-y", "@pulselytics/mcp"],
-      "env": {
-        "PULSE_URL": "https://analytics.example.com",
-        "PULSE_API_KEY": "your-api-key"
-      }
-    }
-  }
-}
 ```
 
 The app can also serve the MCP tools over HTTP at `/mcp`. Set
@@ -294,8 +276,8 @@ runs alert checks, digests, uptime probes and retention cleanup.
   pageviews, not a geographic outline.
 - Language choices translate the shell and navigation. Deeper screens are
   English for now.
-- There is no hosted version. You run it on your own server, from source
-  or the published Docker image.
+- There is no hosted version and no Docker image. You run it from source
+  on your own server.
 
 ## FAQ
 
