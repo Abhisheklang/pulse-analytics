@@ -42,7 +42,7 @@ export function CustomSelect({ value, options, onChange, label, align = "left", 
       <button type="button" className="picker-trigger" style={minWidth ? { minWidth } : undefined}
         aria-haspopup="listbox" aria-expanded={open} aria-label={label}
         onClick={() => { setHighlight(Math.max(0, options.findIndex((o) => o.value === value))); setOpen(!open); }}>
-        <span style={{ flex: 1, textAlign: "left", whiteSpace: "nowrap" }}>{current ? current.label : value}</span>
+        <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", textAlign: "left", whiteSpace: "nowrap" }}>{current ? current.label : value}</span>
         <ChevronDown size={16} />
       </button>
       {open && (
@@ -141,7 +141,7 @@ export function DateRangePicker({ value, onChange }: { value: DateRange; onChang
     <div className="picker date-range-picker" ref={ref}>
       <button type="button" className="picker-trigger" aria-haspopup="dialog" aria-expanded={open}
         onClick={() => { setOpen(!open); setCustom(false); }}>
-        <span style={{ flex: 1, textAlign: "left", whiteSpace: "nowrap" }}>{value.label}</span>
+        <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", textAlign: "left", whiteSpace: "nowrap" }}>{value.label}</span>
         <ChevronDown size={16} />
       </button>
       {open && !custom && (
@@ -157,7 +157,7 @@ export function DateRangePicker({ value, onChange }: { value: DateRange; onChang
         </div>
       )}
       {open && custom && (
-        <div className="picker-menu right" style={{ minWidth: 300, padding: 16 }} role="dialog" aria-label="Custom date range">
+        <div className="picker-menu right" style={{ minWidth: "min(300px, calc(100vw - 32px))", padding: 16 }} role="dialog" aria-label="Custom date range">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
             <button type="button" className="btn quiet sm" aria-label="Previous month"
               onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}><ChevronLeft size={16} /></button>

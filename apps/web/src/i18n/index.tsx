@@ -45,9 +45,9 @@ export function LanguagePicker() {
   const { locale, setLocale, t } = useLanguage();
   const [open, setOpen] = useState(false);
   return (
-    <span style={{ position: "relative" }}>
-      <button type="button" className="btn quiet sm" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {t("Language")}: {localeNames[locale]}
+    <span className="lang-picker" style={{ position: "relative" }}>
+      <button type="button" className="btn quiet sm" aria-haspopup="listbox" aria-expanded={open} aria-label={t("Language")} onClick={() => setOpen(!open)}>
+        <span className="lang-label">{t("Language")}: </span>{localeNames[locale]}
       </button>
       {open && (
         <span role="listbox" style={{ position: "absolute", right: 0, top: "110%", zIndex: 50, background: "var(--surface, #fff)", border: "1px solid #ccc", borderRadius: 8, padding: 4, display: "block", minWidth: 160 }}>

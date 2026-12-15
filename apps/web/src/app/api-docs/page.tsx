@@ -20,7 +20,7 @@ export default function ApiDocsPage() {
   }, []);
   const shown = useMemo(() => ops.filter((o) => `${o.method} ${o.path} ${o.operationId}`.toLowerCase().includes(query.toLowerCase())), [ops, query]);
   return (
-    <main style={{ maxWidth: 960, margin: "0 auto", padding: 24 }}>
+    <main style={{ maxWidth: 960, margin: "0 auto", padding: 24, overflowWrap: "anywhere" }}>
       <h1>Pulse API</h1>
       <p>Every REST operation Pulse exposes. The machine readable spec lives at <a href="/api/openapi">/api/openapi</a> and works with Swagger UI or any OpenAPI tool. Use a scoped API key in the x-api-key header.</p>
       <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search operations" aria-label="Search operations" style={{ width: "100%", boxSizing: "border-box", padding: 10, margin: "12px 0" }} />
@@ -29,7 +29,7 @@ export default function ApiDocsPage() {
       {shown.map((o) => (
         <div key={o.operationId} style={{ borderTop: "1px solid #ddd", padding: "10px 0" }}>
           <strong>{o.method.toUpperCase()}</strong> <code style={{ overflowWrap: "anywhere" }}>{o.path}</code>
-          <div>{o.operationId}{o.hasBody ? ", JSON body" : ""}{o.params.length ? `, params: ${o.params.join(", ")}` : ""}</div>
+          <div style={{ overflowWrap: "anywhere" }}>{o.operationId}{o.hasBody ? ", JSON body" : ""}{o.params.length ? `, params: ${o.params.join(", ")}` : ""}</div>
         </div>
       ))}
     </main>

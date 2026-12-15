@@ -117,8 +117,9 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         <span className="spacer" />
         {me?.username === "demo" && <span className="small muted topbar-user">{me.displayName || me.username}</span>}
         <LanguagePicker />
-        <Button variant="quiet" size="sm" onClick={logout}><LogOut size={16} /> {t("Log out")}</Button>
+        <Button variant="quiet" size="sm" onClick={logout} aria-label={t("Log out")}><LogOut size={16} /> <span className="logout-label">{t("Log out")}</span></Button>
       </header>
+      {navOpen && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setNavOpen(false)} />}
       <div className="body-grid">
         <aside className={`sidebar ${navOpen ? "open" : ""}`}>
           <div className="brand-row"><Logo /> pulse</div>
