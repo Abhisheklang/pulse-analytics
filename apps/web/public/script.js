@@ -453,6 +453,81 @@
       window.addEventListener("pagehide", flushScroll);
     }
 
+    // Time on page. Visible time only: the clock runs while the tab
+    // is in front of the visitor and pauses when it is hidden. A
+    // heartbeat every 15 seconds sends the cumulative seconds for
+    // this page view, and hiding or leaving the page sends the final
+    // reading, so the last page of a visit is measured too. The
+    // reading caps at one hour and the heartbeat stops there, so a
+    // forgotten tab sends nothing more. Switch it off with
+    // data-page-time="false" on the tracker tag. The opt-out check
+    // inside send() applies to every heartbeat like any other event.
+    var trackPageTime = script.getAttribute("data-page-time") !== "false";
+    var PAGE_TIME_CAP = 3600;
+    var pageTime = null;
+    function newPageViewId() {
+      return Math.random().toString(36).slice(2, 10)
+        + Date.now().toString(36);
+    }
+    function pageTimeSeconds() {
+      if (!pageTime) return 0;
+      var ms = pageTime.accumulatedMs;
+      if (pageTime.visibleSince) ms += Date.now() - pageTime.visibleSince;
+      return Math.min(PAGE_TIME_CAP, Math.floor(ms / 1000));
+    }
+    function sendPageTime() {
+      if (!trackPageTime || !autoPageview || !pageTime) return;
+      var seconds = pageTimeSeconds();
+      if (seconds < 1 || seconds <= pageTime.sentSeconds) return;
+      pageTime.sentSeconds = seconds;
+      send("event", {
+        name: "page-time",
+        data: { seconds: seconds, pageViewId: pageTime.id },
+        url: pageTime.url, title: document.title,
+        hostname: location.hostname, language: navigator.language,
+        screen: screen.width + "x" + screen.height,
+      });
+    }
+    function resetPageTime() {
+      pageTime = {
+        id: newPageViewId(),
+        url: location.href,
+        accumulatedMs: 0,
+        visibleSince: document.visibilityState === "hidden"
+          ? null : Date.now(),
+        sentSeconds: 0,
+      };
+    }
+    function flushPageTime() {
+      if (!pageTime) return;
+      if (pageTime.visibleSince) {
+        pageTime.accumulatedMs += Date.now() - pageTime.visibleSince;
+        pageTime.visibleSince = null;
+      }
+      sendPageTime();
+    }
+    if (trackPageTime && autoPageview) {
+      resetPageTime();
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") {
+          flushPageTime();
+        } else if (pageTime && !pageTime.visibleSince) {
+          pageTime.visibleSince = Date.now();
+        }
+      });
+      window.addEventListener("pagehide", flushPageTime);
+      if (typeof setInterval === "function") {
+        var pageTimeTimer = setInterval(function () {
+          if (document.visibilityState === "hidden") return;
+          sendPageTime();
+          if (pageTimeSeconds() >= PAGE_TIME_CAP
+            && typeof clearInterval === "function") {
+            clearInterval(pageTimeTimer);
+          }
+        }, 15000);
+      }
+    }
+
     if (autoPageview) pageview();
 
     // Timing phases land after the first pageview, so they ride a
@@ -487,8 +562,10 @@
     function onNavigate() {
       if (location.href === lastUrl) return;
       flushScroll();
+      flushPageTime();
       lastUrl = location.href;
       resetScroll();
+      if (trackPageTime && autoPageview) resetPageTime();
       if (!autoPageview) return;
       if (config.debounceMs > 0) {
         if (debounceTimer) clearTimeout(debounceTimer);

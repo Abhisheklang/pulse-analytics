@@ -166,6 +166,7 @@ export async function searchKeywordsReport(websiteId: string, query: URLSearchPa
 // ---------- Engagement: scroll, outbound, downloads, forms ----------
 
 export const ENGAGEMENT_EVENTS = {
+  pageTime: "page-time",
   scroll: "scroll-depth",
   outbound: "outbound-click",
   download: "file-download",
@@ -180,7 +181,7 @@ export async function engagementReport(websiteId: string, query: URLSearchParams
   const where = `WHERE e.website_id = $1::uuid AND e.event_type = 2
       AND e.created_at >= $2 AND e.created_at <= $3 ${clause}`;
 
-  const [pageviews, scroll, outbound, downloads, forms] = await Promise.all([
+  const [pageviews, scroll, outbound, downloads, forms, pageTime] = await Promise.all([
     prisma.$queryRawUnsafe<Record<string, unknown>[]>(
       `SELECT COUNT(*)::bigint AS pageviews,
               COUNT(DISTINCT e.visit_id)::bigint AS visits
@@ -255,6 +256,27 @@ export async function engagementReport(websiteId: string, query: URLSearchParams
        ORDER BY submissions DESC LIMIT 50`,
       websiteId, start, end,
     ),
+    // Time on page. Each heartbeat carries the cumulative visible
+    // seconds for one page view, so the reading for a page view is
+    // the largest value stored for it, never a sum of heartbeats.
+    prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      `SELECT url_path, COUNT(*)::bigint AS samples,
+              COUNT(DISTINCT session_id)::bigint AS visitors,
+              AVG(seconds) AS avg_seconds,
+              percentile_cont(0.5) WITHIN GROUP (ORDER BY seconds) AS median_seconds,
+              SUM(seconds) AS total_seconds
+       FROM (
+         SELECT e.url_path, e.session_id, MAX(sec.number_value) AS seconds
+         FROM website_event e JOIN session s ON s.id = e.session_id
+         JOIN event_data sec ON sec.website_event_id = e.id AND sec.data_key = 'seconds'
+         LEFT JOIN event_data pv ON pv.website_event_id = e.id AND pv.data_key = 'pageViewId'
+         ${where} AND e.event_name = 'page-time'
+         GROUP BY e.url_path, e.session_id, e.visit_id,
+                  COALESCE(pv.string_value, e.id::text)
+       ) per_page_view
+       GROUP BY url_path ORDER BY samples DESC LIMIT 50`,
+      websiteId, start, end,
+    ),
   ]);
 
   const totalPageviews = Number(pageviews[0].pageviews);
@@ -294,6 +316,19 @@ export async function engagementReport(websiteId: string, query: URLSearchParams
     exampleFrom: String(row.example_from || "/"),
   }));
 
+  const pageTimeRows = pageTime.map((row) => ({
+    path: String(row.url_path || "/"),
+    samples: Number(row.samples),
+    visitors: Number(row.visitors),
+    avgSeconds: Math.round(Number(row.avg_seconds || 0)),
+    medianSeconds: Math.round(Number(row.median_seconds || 0)),
+    totalSeconds: Math.round(Number(row.total_seconds || 0)),
+  }));
+  const pageTimeSamples = pageTimeRows.reduce(
+    (sum, row) => sum + row.samples, 0);
+  const pageTimeTotal = pageTimeRows.reduce(
+    (sum, row) => sum + row.totalSeconds, 0);
+
   return {
     days,
     totalPageviews,
@@ -304,12 +339,18 @@ export async function engagementReport(websiteId: string, query: URLSearchParams
       outboundClicks: outboundRows.reduce((sum, row) => sum + row.clicks, 0),
       downloads: downloadRows.reduce((sum, row) => sum + row.downloads, 0),
       formSubmissions: formRows.reduce((sum, row) => sum + row.submissions, 0),
+      pageTimeSamples,
+      pageTimeCoveragePct: pct(pageTimeSamples, totalPageviews),
+      avgPageSeconds: pageTimeSamples
+        ? Math.round(pageTimeTotal / pageTimeSamples) : 0,
     },
+    pageTime: pageTimeRows,
     scroll: scrollRows,
     outbound: outboundRows,
     downloads: downloadRows,
     forms: formRows,
     limits: [
+      "Time on page counts visible time only, from a heartbeat every 15 seconds and a final reading when the page is hidden or left. It caps at one hour per page view, and a browser that kills the page can lose the last seconds.",
       "Scroll depth is the furthest point reached on a page, sent when the visitor leaves or hides the page. A browser that kills the page first can lose it.",
       "Outbound and download destinations keep the domain and path only. Query strings are dropped because they can carry tokens.",
       "Form tracking records the form name, action path, method and field count. Field names and field values are never sent.",

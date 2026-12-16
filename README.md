@@ -38,7 +38,9 @@ that row as a filter. The overview also shows a note comparing the last
 ![Website overview](docs/screenshots/overview.png)
 
 - Pageviews, sessions, events and custom event data, in real time
-- Goals and funnels with editors, journeys, retention and monthly cohorts
+- Goals and funnels with editors, journeys, retention and monthly cohorts.
+  Identified users count once in retention across sessions and devices,
+  and a visit ends after 30 minutes without activity
 - Revenue tracking, with a value per goal conversion next to tracked revenue
 - Campaign (UTM) panels, first and last click attribution, and a campaign
   link builder that saves tagged links and shows the visits they brought in
@@ -72,8 +74,9 @@ in order of LCP, slowest first.
 
 ![Performance](docs/screenshots/performance.png)
 
-- Scroll depth per page, outbound link clicks, file downloads and form
-  submissions, each switchable off on the script tag
+- Time on page from visible time only, scroll depth per page, outbound
+  link clicks, file downloads and form submissions, each switchable off
+  on the script tag
 - Form field names and values are never read or stored, only the form name,
   action path, method and field count
 - A broken pages report for not-found pages visitors reached, and a search
@@ -278,8 +281,8 @@ install for a real site. A prebuilt image is also published at
 
 | Package | Version | What it does |
 | --- | --- | --- |
-| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 0.84.0 | Typed client for the Pulse API |
-| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 0.4.0 | MCP server package, read-only |
+| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 0.85.0 | Typed client for the Pulse API |
+| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 0.5.0 | MCP server package, read-only |
 
 ```bash
 npm install @pulselytics/api-client

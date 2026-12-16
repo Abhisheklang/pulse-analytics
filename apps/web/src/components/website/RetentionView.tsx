@@ -7,6 +7,7 @@ import { LoadError, ReportHeader, useReportQuery } from "@/components/Reports";
 
 type Retention = {
   unit: string;
+  identifiedVisitors?: number;
   cohorts: {
     period: string; size: number;
     values: { offset: number; visitors: number; rate: number }[];
@@ -41,7 +42,7 @@ export function RetentionView({ websiteId }: { websiteId: string }) {
   return (
     <>
       <ReportHeader websiteId={websiteId} title="Retention"
-        description="Visitors grouped by when they first arrived, and how many came back in each later period."
+        description="Visitors grouped by when they first arrived, and how many came back in each later period. Identified users count once across sessions and devices."
         range={range} setRange={setRange} filters={filters} setFilters={setFilters}
         actions={(
           <CustomSelect label="Cohort period" value={unit}
@@ -62,6 +63,11 @@ export function RetentionView({ websiteId }: { websiteId: string }) {
             hint: `${formatNumber(returned)} visitors returned`,
           },
           { label: "Cohorts", value: formatNumber(cohorts.length) },
+          {
+            label: "Identified visitors",
+            value: formatNumber(data.identifiedVisitors || 0),
+            hint: "Merged across sessions and devices",
+          },
         ]} />
       )}
 
@@ -111,6 +117,8 @@ export function RetentionView({ websiteId }: { websiteId: string }) {
         <p className="muted small" style={{ marginBottom: 0 }}>
           Each row is a group of first-time visitors. {label} 0 is their first {label.toLowerCase()};
           later columns show the share who visited again. Darker cells mean more came back.
+          A visitor identified with identify() is one person here even on another device;
+          anonymous visitors are counted by their visitor session.
         </p>
       </section>
     </>

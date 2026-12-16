@@ -27,7 +27,7 @@ The server speaks over stdio and takes no arguments. Tool call logs go to stderr
 
 ## What you can ask
 
-The tools cover the questions people usually ask of their analytics: which websites exist, when their data starts, headline totals and trends, ranked breakdowns by page, referrer, country, browser and campaign tags, visitors right now, individual events and their custom properties, visitor sessions and what one visitor did, annotations, saved segments and cohorts, and reports for funnels, goals, journeys, retention, attribution, revenue and page performance.
+The tools cover the questions people usually ask of their analytics: which websites exist, when their data starts, headline totals and trends, ranked breakdowns by page, referrer, country, browser and campaign tags, visitors right now, individual events and their custom properties, visitor sessions and what one visitor did, annotations, saved segments and cohorts, and reports for funnels, goals, journeys, retention, attribution, revenue, page performance and engagement, including time on page. Identified users count once in retention across sessions and devices.
 
 A typical exchange starts by listing websites to find the right ID, then asks for stats or a breakdown over a date range. Dates are ISO 8601, and the end of a range defaults to now. Most tools accept filters, for example only mobile visitors from one country, and long lists page rather than returning everything at once.
 

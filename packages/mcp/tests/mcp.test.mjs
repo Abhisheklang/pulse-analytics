@@ -30,12 +30,13 @@ function context(client) {
 
 test("catalogue holds core and report tools in order", () => {
   assert.equal(coreTools.length, 15);
-  assert.equal(reportTools.length, 8);
-  assert.equal(allTools.length, 23);
+  assert.equal(reportTools.length, 9);
+  assert.equal(allTools.length, 24);
   assert.equal(allTools[0].name, "list_websites");
   assert.equal(allTools[14].name, "list_segments");
   assert.equal(allTools[15].name, "list_funnels");
-  assert.equal(allTools[22].name, "get_performance");
+  assert.equal(allTools[20].name, "get_engagement");
+  assert.equal(allTools[23].name, "get_performance");
   for (const entry of allTools) {
     assert.ok(entry.title.length > 0, entry.name);
     assert.ok(entry.description.length > 20, entry.name);

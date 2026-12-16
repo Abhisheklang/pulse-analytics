@@ -100,6 +100,7 @@ const inputs = {
   get_goals: { websiteId: site.id, startAt: start },
   run_journey: { websiteId: site.id, startAt: start, steps: 3 },
   run_retention: { websiteId: site.id, startAt: start },
+  get_engagement: { websiteId: site.id, days: 30 },
   run_attribution: {
     websiteId: site.id,
     startAt: start,
@@ -179,7 +180,7 @@ check(
   JSON.stringify(initialised).slice(0, 200),
 );
 const listed = await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
-check("http tools/list returns every tool", listed.result?.tools?.length === 23);
+check("http tools/list returns every tool", listed.result?.tools?.length === 24);
 const called = await rpc({
   jsonrpc: "2.0",
   id: 3,
@@ -254,7 +255,7 @@ check(
 );
 check(
   "stdio bin lists every tool",
-  messages.some((message) => message.result?.tools?.length === 23),
+  messages.some((message) => message.result?.tools?.length === 24),
 );
 check(
   "stdio bin answers a tool call",

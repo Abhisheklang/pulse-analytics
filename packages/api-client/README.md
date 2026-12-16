@@ -38,6 +38,11 @@ const events = await client.getWebsiteEvents(
 );
 ```
 
+Engagement and retention read the same reports the dashboard shows:
+`getPulseWebsitesWebsiteIdEngagement` returns time on page per page
+(visible time only), and `getWebsiteRetention` counts identified
+users once across sessions and devices.
+
 If you do not know an operation name at compile time, `client.call("getWebsiteStats", input)` does the same thing by name. The exported `operations` table lists every operation with its method, path and parameters, so you can look the surface up at runtime.
 
 ## Credentials

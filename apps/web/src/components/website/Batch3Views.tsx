@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
-import { api, formatNumber } from "@/lib/api";
+import { api, formatDuration, formatNumber } from "@/lib/api";
 import { StatCells } from "@/components/AnalyticsControls";
 import { LoadError } from "@/components/Reports";
 import { Notice, PageHead, PeriodPicker } from "@/components/pulse-shared";
@@ -151,7 +151,13 @@ type EngagementData = {
   totals: {
     scrollSamples: number; scrollCoveragePct: number;
     outboundClicks: number; downloads: number; formSubmissions: number;
+    pageTimeSamples: number; pageTimeCoveragePct: number;
+    avgPageSeconds: number;
   };
+  pageTime: {
+    path: string; samples: number; visitors: number;
+    avgSeconds: number; medianSeconds: number; totalSeconds: number;
+  }[];
   scroll: {
     path: string; samples: number; visitors: number; avgDepth: number;
     medianDepth: number;
@@ -175,6 +181,7 @@ type EngagementData = {
 };
 
 const ENGAGEMENT_TABS = [
+  { value: "page-time", label: "Time on page" },
   { value: "scroll", label: "Scroll depth" },
   { value: "outbound", label: "Outbound links" },
   { value: "downloads", label: "Downloads" },
@@ -183,7 +190,7 @@ const ENGAGEMENT_TABS = [
 
 export function EngagementView({ websiteId }: { websiteId: string }) {
   const [days, setDays] = useState("30");
-  const [tab, setTab] = useState<string>("scroll");
+  const [tab, setTab] = useState<string>("page-time");
   const [data, setData] = useState<EngagementData | null>(null);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
@@ -198,13 +205,18 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
   return (
     <>
       <PageHead title="Engagement"
-        description="How far people read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded."
+        description="How long people stay on each page, how far they read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded."
         actions={<PeriodPicker value={days} onChange={setDays} />} />
       <LoadError error={error} onRetry={load} />
       {!data && !error && <div className="card empty">Loading engagement</div>}
       {data && (
         <>
           <StatCells cells={[
+            {
+              label: "Average time on page",
+              value: formatDuration(data.totals.avgPageSeconds),
+              hint: `${data.totals.pageTimeCoveragePct}% of pageviews measured`,
+            },
             {
               label: "Scroll samples", value: formatNumber(data.totals.scrollSamples),
               hint: `${data.totals.scrollCoveragePct}% of pageviews`,
@@ -224,6 +236,42 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
               </button>
             ))}
           </div>
+
+          {tab === "page-time" && (
+            <section className="card" aria-label="Time on page by page" style={{ marginBottom: 16 }}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}>Time on page</h2>
+              {data.pageTime.length ? (
+                <div className="table-wrap">
+                  <table className="data-table" style={{ minWidth: 0 }}>
+                    <thead>
+                      <tr>
+                        <th>Page</th><th className="num">Page views measured</th>
+                        <th className="num">Visitors</th>
+                        <th className="num">Average</th><th className="num">Median</th>
+                        <th className="num">Total time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.pageTime.map((row) => (
+                        <tr key={row.path}>
+                          <td>{row.path}</td>
+                          <td className="num">{formatNumber(row.samples)}</td>
+                          <td className="num">{formatNumber(row.visitors)}</td>
+                          <td className="num">{formatDuration(row.avgSeconds)}</td>
+                          <td className="num">{formatDuration(row.medianSeconds)}</td>
+                          <td className="num">{formatDuration(row.totalSeconds)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <div className="empty">No time on page recorded yet. It arrives while visitors keep pages open with the tracker on them.</div>}
+              <p className="muted small" style={{ marginBottom: 0 }}>
+                Visible time only, capped at one hour per page view.
+                Switch it off with <code>data-page-time=&quot;false&quot;</code> on the tracker tag.
+              </p>
+            </section>
+          )}
 
           {tab === "scroll" && (
             <section className="card" aria-label="Scroll depth by page" style={{ marginBottom: 16 }}>

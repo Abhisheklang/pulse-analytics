@@ -496,15 +496,71 @@ export async function retention(website: WebsiteRef, params: URLSearchParams) {
   const periodMs = unit === "day" ? 86400000 : 7 * 86400000;
   const maxOffset = unit === "day" ? 13 : 7;
   const sessionIds = await filteredSessionIds(website, range, params);
-  if (!sessionIds.length) return { unit, cohorts: [] };
+  if (!sessionIds.length) return { unit, cohorts: [], identifiedVisitors: 0 };
+
+  // Identified visitors are one person across sessions and devices:
+  // every session carrying the same distinct id, on the session row or
+  // through an identify link, merges into a single visitor. Anonymous
+  // visitors fall back to their session, the same rule monthly
+  // cohorts already use.
+  const sessionRows = await prisma.session.findMany({
+    where: { id: { in: sessionIds } },
+    select: { id: true, distinctId: true },
+  });
+  const distinctIds = [...new Set(sessionRows
+    .map((row) => row.distinctId).filter((id): id is string => Boolean(id)))];
+  const linkRows = await prisma.sessionLink.findMany({
+    where: {
+      websiteId: website.id,
+      OR: [
+        { sessionId: { in: sessionIds } },
+        ...(distinctIds.length ? [{ distinctId: { in: distinctIds } }] : []),
+      ],
+    },
+    select: { sessionId: true, distinctId: true },
+    take: 50000,
+  });
+  for (const link of linkRows) {
+    if (!distinctIds.includes(link.distinctId)) distinctIds.push(link.distinctId);
+  }
+  const mergedRows = distinctIds.length
+    ? await prisma.session.findMany({
+      where: { websiteId: website.id, distinctId: { in: distinctIds } },
+      select: { id: true, distinctId: true },
+      take: 50000,
+    })
+    : [];
+  const visitorOf = new Map<string, string>();
+  for (const row of [...sessionRows, ...mergedRows]) {
+    visitorOf.set(row.id, row.distinctId
+      ? `d:${row.distinctId}` : `s:${row.id}`);
+  }
+  for (const link of linkRows) {
+    visitorOf.set(link.sessionId, `d:${link.distinctId}`);
+  }
+  const allSessionIds = [...visitorOf.keys()];
+  const identifiedVisitors = new Set(
+    [...visitorOf.values()].filter((key) => key.startsWith("d:")),
+  ).size;
+
   // First seen is looked up over all stored history so a cohort is the
   // visitor's real first period, not just their first inside the range.
+  // For an identified visitor that is the first event on any of their
+  // sessions, whichever device it came from.
   const rows = await prisma.$queryRawUnsafe<{ session_id: string; first_at: Date }[]>(
     `SELECT session_id, MIN(created_at) AS first_at FROM website_event
      WHERE website_id = $1::uuid AND session_id = ANY($2::uuid[]) GROUP BY session_id`,
-    website.id, sessionIds,
+    website.id, allSessionIds,
   );
-  const firstSeen = new Map(rows.map((r) => [r.session_id, new Date(r.first_at).getTime()]));
+  const firstSeen = new Map<string, number>();
+  for (const row of rows) {
+    const visitor = visitorOf.get(row.session_id);
+    if (!visitor) continue;
+    const at = new Date(row.first_at).getTime();
+    if (!firstSeen.has(visitor) || at < (firstSeen.get(visitor) as number)) {
+      firstSeen.set(visitor, at);
+    }
+  }
   const periodStart = (time: number) => {
     const date = new Date(time);
     date.setHours(0, 0, 0, 0);
@@ -515,29 +571,32 @@ export async function retention(website: WebsiteRef, params: URLSearchParams) {
     return date.getTime();
   };
   const cohorts = new Map<number, { size: Set<string>; returns: Map<number, Set<string>> }>();
-  for (const [sessionId, first] of firstSeen) {
+  for (const [visitor, first] of firstSeen) {
     const cohort = periodStart(first);
     if (cohort < periodStart(range.start.getTime()) || cohort > range.end.getTime()) continue;
     if (!cohorts.has(cohort)) cohorts.set(cohort, { size: new Set(), returns: new Map() });
-    cohorts.get(cohort)?.size.add(sessionId);
+    cohorts.get(cohort)?.size.add(visitor);
   }
   const earliestCohort = cohorts.size ? Math.min(...cohorts.keys()) : range.start.getTime();
   const events = await eventsForSessions(
-    website.id, sessionIds, new Date(earliestCohort), range.end, [1, 2],
+    website.id, allSessionIds, new Date(earliestCohort), range.end, [1, 2],
   );
   for (const event of events) {
-    const first = firstSeen.get(event.session_id);
+    const visitor = visitorOf.get(event.session_id);
+    if (!visitor) continue;
+    const first = firstSeen.get(visitor);
     if (first === undefined) continue;
     const cohort = periodStart(first);
     const entry = cohorts.get(cohort);
-    if (!entry) continue;
+    if (!entry || !entry.size.has(visitor)) continue;
     const offset = Math.round((periodStart(new Date(event.created_at).getTime()) - cohort) / periodMs);
     if (offset < 0 || offset > maxOffset) continue;
     if (!entry.returns.has(offset)) entry.returns.set(offset, new Set());
-    entry.returns.get(offset)?.add(event.session_id);
+    entry.returns.get(offset)?.add(visitor);
   }
   return {
     unit,
+    identifiedVisitors,
     cohorts: [...cohorts.entries()].sort((a, b) => a[0] - b[0]).map(([cohort, entry]) => ({
       period: new Date(cohort).toISOString(),
       size: entry.size.size,

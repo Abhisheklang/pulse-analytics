@@ -367,7 +367,7 @@ const runRetention: ToolDefinition<
   name: "run_retention",
   title: "Visitor retention",
   description:
-    "Whether visitors come back. Each cohort row shows how many of the visitors first seen in that period returned later.",
+    "Whether visitors come back. Each cohort row shows how many of the visitors first seen in that period returned later. Identified users count once across sessions and devices.",
   inputSchema: z.object({
     ...rangeFields,
     timezone: timezoneSchema,
@@ -413,7 +413,11 @@ const runRetention: ToolDefinition<
         }
       }
     }
-    return { range: range.range, retention: rows };
+    return {
+      range: range.range,
+      identifiedVisitors: num(record.identifiedVisitors),
+      retention: rows,
+    };
   },
 };
 
@@ -674,12 +678,69 @@ const getPerformance: ToolDefinition<
   },
 };
 
+
+const getEngagement: ToolDefinition<
+  z.ZodObject<{
+    websiteId: typeof websiteIdSchema;
+    days: z.ZodOptional<z.ZodNumber>;
+  }>
+> = {
+  name: "get_engagement",
+  title: "Page engagement",
+  description:
+    "How long visitors stay on each page (visible time only), plus scroll depth, outbound clicks, downloads and form submissions.",
+  inputSchema: z.object({
+    websiteId: websiteIdSchema,
+    days: z.number().int().min(1).max(365).optional()
+      .describe("Look back this many days. Defaults to 30."),
+  }),
+  async handler(input, { client }) {
+    const result = await client.getPulseWebsitesWebsiteIdEngagement({
+      websiteId: input.websiteId,
+      ...(input.days ? { days: input.days } : {}),
+    });
+    const record = asRecord(result);
+    const totals = asRecord(record.totals);
+    return {
+      days: num(record.days),
+      totalPageviews: num(record.totalPageviews),
+      visits: num(record.visits),
+      averagePageSeconds: num(totals.avgPageSeconds),
+      pageTimeCoveragePct: num(totals.pageTimeCoveragePct),
+      timeOnPage: asArray(record.pageTime).map((row) => {
+        const entry = asRecord(row);
+        return {
+          path: str(entry.path),
+          pageViewsMeasured: num(entry.samples),
+          visitors: num(entry.visitors),
+          averageSeconds: num(entry.avgSeconds),
+          medianSeconds: num(entry.medianSeconds),
+          totalSeconds: num(entry.totalSeconds),
+        };
+      }),
+      scrollDepth: asArray(record.scroll).map((row) => {
+        const entry = asRecord(row);
+        return {
+          path: str(entry.path),
+          samples: num(entry.samples),
+          averageDepthPct: num(entry.avgDepth),
+          medianDepthPct: num(entry.medianDepth),
+        };
+      }),
+      outboundClicks: num(totals.outboundClicks),
+      downloads: num(totals.downloads),
+      formSubmissions: num(totals.formSubmissions),
+    };
+  },
+};
+
 export const reportTools: AnyToolDefinition[] = [
   listFunnels,
   runFunnel,
   getGoals,
   runJourney,
   runRetention,
+  getEngagement,
   runAttribution,
   getRevenue,
   getPerformance,
