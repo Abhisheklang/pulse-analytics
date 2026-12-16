@@ -11,6 +11,7 @@ import {
   type BotCategory, type BotConfig, type NetworkFields, type TrackerConfig,
 } from "../bots";
 import { classifyChannel } from "../channels";
+import { evaluateNotificationRules } from "../gaps";
 
 export const CORS_HEADERS: Record<string, string> = {
   "access-control-allow-origin": "*",
@@ -590,7 +591,7 @@ export async function handleSend(req: Request, body: SendBody) {
     screen: payload.screen ? String(payload.screen) : null,
     language: payload.language ? String(payload.language).slice(0, 35) : null,
     country: location.country, region: location.region, city: location.city,
-    distinctId, isBot,
+    distinctId: distinctId ?? undefined, isBot,
   };
   const sessionUpdate = {
     ...(distinctId ? { distinctId } : {}),
@@ -747,6 +748,11 @@ export async function handleSend(req: Request, body: SendBody) {
     websiteId, eventType, eventName,
     urlPath: event.urlPath, hostname: event.hostname, sessionId,
     data: Object.fromEntries(properties.slice(0, 20)),
+  }).catch(() => undefined);
+  if (!isBot) await evaluateNotificationRules(websiteId, {
+    eventName: eventName ?? "", path: event.urlPath ?? undefined,
+    distinctId: distinctId ?? undefined,
+    sessionId,
   }).catch(() => undefined);
   if (typeof data.revenue === "number" && eventType === 2) {
     await prisma.revenue.create({

@@ -14,6 +14,16 @@
 
   function now() { return Date.now() - startedAt; }
 
+  var maskSelectors = (script.getAttribute("data-mask-selectors") || "")
+    .split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  var blockSelectors = (script.getAttribute("data-block-selectors") || "")
+    .split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  function matchesAny(node, selectors) {
+    return selectors.some(function (selector) {
+      try { return node.closest(selector) !== null; } catch (e) { return false; }
+    });
+  }
+
   function snapshot() {
     var elements = [];
     var nodes = document.querySelectorAll("h1,h2,h3,p,button,a,input,textarea,select,label");
@@ -23,7 +33,10 @@
       if (!rect.width || !rect.height) return;
       var kind = node.tagName.toLowerCase();
       var isField = kind === "input" || kind === "textarea" || kind === "select";
-      var masked = isField || node.closest("[data-pulse-mask]") !== null;
+      if (node.closest("[data-pulse-block]") !== null
+        || matchesAny(node, blockSelectors)) return;
+      var masked = isField || node.closest("[data-pulse-mask]") !== null
+        || matchesAny(node, maskSelectors);
       elements.push({
         kind: isField ? "input" : kind === "button" || kind === "a" ? "button"
           : kind.charAt(0) === "h" ? "heading" : "text",
