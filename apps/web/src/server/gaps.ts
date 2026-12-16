@@ -1433,8 +1433,11 @@ async function transferWebsite(website: Website, user: User, body: Body) {
 
 const SENSITIVE = new Set([
   "notifications", "captcha", "imports", "api-keys", "transfer", "segments", "usage",
+  "org", "settings", "tracker", "replay", "sql",
 ]);
-const READ_ONLY_POSTS = new Set(["flags/evaluate", "groups/funnel", "groups/retention"]);
+const READ_ONLY_POSTS = new Set([
+  "flags/evaluate", "groups/funnel", "groups/retention", "sql", "sql/generate",
+]);
 
 export async function handleGapRoute(args: {
   method: string; path: string[]; website: Website; user: User;
@@ -1713,7 +1716,7 @@ export async function handleGapRoute(args: {
         }),
       };
     }
-    if (path.length >= 2) {
+    if (path.length >= 2 && path[1] !== "rules" && path[1] !== "history") {
       const rule = isUuid(path[1]) ? await prisma.pulseNotificationRule.findFirst({
         where: { websiteId, id: path[1] },
       }) : null;
@@ -1905,6 +1908,290 @@ export async function handleGapRoute(args: {
       });
       return row;
     }
+  }
+
+  // ---- UI-facing aliases and report endpoints
+  const settingRow = () => prisma.pulseSiteSetting.upsert({
+    where: { websiteId }, create: { websiteId }, update: {},
+  });
+  if (route === "bots/config" || route === "tracker" || route === "replay/config") {
+    const field = route === "bots/config" ? "botConfig" : "trackerConfig";
+    if (method === "GET") {
+      const row = await settingRow();
+      return cleanObj(row[field]);
+    }
+    if (method === "POST" || method === "PATCH") {
+      const row = await settingRow();
+      const merged = { ...cleanObj(row[field]), ...cleanObj(body) };
+      await prisma.pulseSiteSetting.update({
+        where: { websiteId }, data: { [field]: merged as object },
+      });
+      await audit(user, `gap-${route}.update`, websiteId, {});
+      return merged;
+    }
+  }
+  if (route === "bots/exclusions" && method === "POST") {
+    const kind = str(body.kind, 40);
+    const value = str(body.value, 300);
+    const map: Record<string, string> = {
+      cidr: "excludeIps", asn: "excludeAsns", userAgent: "excludeUserAgents",
+      queryParam: "excludeQueryParams", hostname: "excludeHostnames",
+      allowedOrigin: "allowedOrigins", trustedIp: "trustedIps",
+      path: "excludePaths", country: "excludeCountries",
+    };
+    if (!map[kind] || !value) throw badRequest("Pick a list and add a value");
+    const row = await settingRow();
+    const config = cleanObj(row.botConfig);
+    const list = asArr(config[map[kind]]).map(String);
+    if (!list.includes(value)) list.push(value);
+    config[map[kind]] = list.slice(0, 100);
+    await prisma.pulseSiteSetting.update({
+      where: { websiteId }, data: { botConfig: config as object },
+    });
+    return config;
+  }
+  if (route === "notifications/rules") {
+    if (method === "GET") {
+      const rules = await prisma.pulseNotificationRule.findMany({
+        where: { websiteId }, orderBy: { createdAt: "desc" }, take: 100,
+      });
+      return rules.map(presentRule);
+    }
+    if (method === "POST") {
+      const row = await prisma.pulseNotificationRule.create({
+        data: { websiteId, ...ruleInput(body) },
+      });
+      await audit(user, "gap-notification.create", websiteId, { ruleId: row.id });
+      return presentRule(row);
+    }
+  }
+  if (route === "notifications/history" && method === "GET") {
+    const logs = await prisma.pulseNotificationLog.findMany({
+      where: { websiteId }, orderBy: { createdAt: "desc" }, take: 100,
+    });
+    return logs.map((l) => ({
+      id: l.id, ruleId: l.ruleId, status: l.status, delivered: l.delivered,
+      message: l.message, createdAt: l.createdAt.toISOString(),
+    }));
+  }
+  if (route === "channels" && method === "GET") {
+    const since = new Date(Date.now() - days * 86400000);
+    const grouped = await prisma.session.groupBy({
+      by: ["channel"],
+      where: { websiteId, createdAt: { gte: since } },
+      _count: { _all: true },
+    });
+    return grouped.map((g) => ({
+      channel: g.channel || "Direct", name: g.channel || "Direct",
+      sessions: g._count._all, count: g._count._all,
+    })).sort((a, b) => b.count - a.count);
+  }
+  if (route === "network" && method === "GET") {
+    const since = new Date(Date.now() - days * 86400000);
+    const out: Record<string, unknown>[] = [];
+    for (const field of ["isp", "organization", "usageType", "connectionType"] as const) {
+      const grouped = await prisma.session.groupBy({
+        by: [field],
+        where: { websiteId, createdAt: { gte: since }, [field]: { not: null } },
+        _count: { _all: true },
+      });
+      for (const g of grouped) {
+        out.push({
+          kind: field, name: String(g[field]), value: String(g[field]),
+          sessions: g._count._all, count: g._count._all,
+        });
+      }
+    }
+    return out.sort((a, b) => Number(b.count) - Number(a.count));
+  }
+  if (route === "captcha/stats" && method === "GET") {
+    return captchaAnalytics(websiteId, days);
+  }
+  if (route === "captcha/config" && method === "POST") {
+    const existing = await prisma.pulseCaptchaProject.findFirst({
+      where: { websiteId }, orderBy: { createdAt: "desc" },
+    });
+    if (!existing) {
+      const siteKey = `pulse_captcha_${randomBytes(12).toString("hex")}`;
+      const secret = `pulse_captcha_secret_${randomBytes(24).toString("hex")}`;
+      const row = await prisma.pulseCaptchaProject.create({
+        data: {
+          websiteId, name: str(body.name, 120) || "CAPTCHA", siteKey,
+          secretHash: sha256(secret),
+          difficulty: clamp(Math.round(num(body.difficulty, 18)), 8, 28),
+          allowedOrigins: asArr(body.allowedOrigins).map((o) => str(o, 200)).filter(Boolean).slice(0, 20) as object,
+        },
+      });
+      return { ...presentCaptchaProject(row), secret };
+    }
+    const row = await prisma.pulseCaptchaProject.update({
+      where: { id: existing.id },
+      data: {
+        ...(body.enabled !== undefined ? { enabled: Boolean(body.enabled) } : {}),
+        ...(body.difficulty !== undefined
+          ? { difficulty: clamp(Math.round(num(body.difficulty, 18)), 8, 28) } : {}),
+        ...(body.allowedOrigins !== undefined
+          ? { allowedOrigins: asArr(body.allowedOrigins).map((o) => str(o, 200)).filter(Boolean).slice(0, 20) as object } : {}),
+      },
+    });
+    return presentCaptchaProject(row);
+  }
+  if (route === "ai/generations" && method === "GET") return aiStats(websiteId, days);
+  if (route === "ai/config" && method === "POST") {
+    // Provider keys are never stored here; only non-secret choices.
+    const row = await settingRow();
+    const config = { ...cleanObj(row.trackerConfig), aiProvider: str(body.provider, 60), aiModel: str(body.model, 120) };
+    await prisma.pulseSiteSetting.update({
+      where: { websiteId }, data: { trackerConfig: config as object },
+    });
+    return { ok: true, provider: config.aiProvider, model: config.aiModel };
+  }
+  if (route === "org/api-keys") {
+    if (method === "GET") {
+      const keys = await prisma.apiKey.findMany({
+        where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 100,
+        select: {
+          id: true, name: true, teamId: true, scopes: true, resource: true,
+          createdAt: true, lastUsedAt: true,
+        },
+      });
+      return keys.map((k) => ({
+        ...k, createdAt: k.createdAt.toISOString(),
+        lastUsedAt: k.lastUsedAt?.toISOString() || null,
+      }));
+    }
+    if (method === "POST") return createOrgApiKey(website, user, body);
+  }
+  if (route === "org/api-usage" && method === "GET") return apiUsage(websiteId);
+  if (route === "org/segments") {
+    const teamId = website.teamId;
+    if (method === "GET") {
+      const rows = await prisma.segment.findMany({
+        where: { OR: [{ websiteId }, ...(teamId ? [{ scope: "team", teamId }] : [])] },
+        orderBy: { createdAt: "desc" }, take: 200,
+      });
+      return rows.map((s) => ({
+        id: s.id, scope: s.scope, teamId: s.teamId, type: s.type,
+        name: s.name, parameters: cleanObj(s.parameters),
+      }));
+    }
+    if (method === "POST") {
+      const scopeRaw = str(body.scope, 30);
+      const scope = scopeRaw === "organisation" || scopeRaw === "team" ? "team" : "website";
+      if (scope === "team" && !teamId) {
+        throw badRequest("This website is not in a team, so it cannot hold a team segment");
+      }
+      const name = str(body.name, 120);
+      if (!name) throw badRequest("Name the segment");
+      const parameters = typeof body.filters === "string"
+        ? { filters: body.filters.slice(0, 2000) }
+        : cleanObj(body.parameters ?? body.filters);
+      const row = await prisma.segment.create({
+        data: {
+          websiteId, scope, teamId: scope === "team" ? teamId : null,
+          type: str(body.type, 40) || "segment", name,
+          parameters: parameters as object,
+        },
+      });
+      return { id: row.id, scope: row.scope, name: row.name, parameters };
+    }
+  }
+  if (route === "replay/rage-clicks" && method === "GET") {
+    const since = new Date(Date.now() - days * 86400000);
+    const rows = await prisma.websiteEvent.findMany({
+      where: {
+        websiteId, createdAt: { gte: since },
+        eventName: { contains: "rage", mode: "insensitive" },
+      },
+      orderBy: { createdAt: "desc" }, take: 200,
+      select: { id: true, urlPath: true, eventName: true, createdAt: true },
+    });
+    return rows.map((r) => ({
+      id: r.id, path: r.urlPath, name: r.eventName,
+      createdAt: r.createdAt.toISOString(),
+    }));
+  }
+  if (route === "performance/phases" && method === "GET") {
+    const since = new Date(Date.now() - days * 86400000);
+    const agg = await prisma.websiteEvent.aggregate({
+      where: { websiteId, createdAt: { gte: since } },
+      _avg: {
+        dnsMs: true, tlsMs: true, connectMs: true, responseMs: true,
+        renderMs: true, domLoadMs: true, fullLoadMs: true,
+      },
+      _count: { _all: true },
+    });
+    return Object.entries(agg._avg).map(([phase, value]) => ({
+      phase, name: phase, avgMs: value === null ? null : Math.round(value),
+      samples: agg._count._all,
+    }));
+  }
+  if (route === "groups/counters" && method === "POST") {
+    return adjustCounter(websiteId, body);
+  }
+  if (route === "imports/bulk" && method === "POST") {
+    return runImport(websiteId, { ...body, source: "bulk" }, user);
+  }
+  if (route === "settings") {
+    if (method === "GET") {
+      const row = await prisma.user.findUnique({
+        where: { id: user.id }, select: { timezone: true, hourFormat: true },
+      });
+      const setting = await settingRow();
+      return {
+        timezone: row?.timezone || "UTC", hourFormat: row?.hourFormat || 24,
+        tabLiveCount: Boolean(cleanObj(setting.trackerConfig).tabLiveCount),
+      };
+    }
+    if (method === "POST" || method === "PATCH") {
+      if (user.authVia !== "session") throw forbidden("Sign in with your account to change settings");
+      const timezone = str(body.timezone, 60) || "UTC";
+      try { new Intl.DateTimeFormat("en", { timeZone: timezone }); }
+      catch { throw badRequest("That timezone name is not recognised"); }
+      const hourFormat = num(body.hourFormat, 24) === 12 ? 12 : 24;
+      await prisma.user.update({
+        where: { id: user.id }, data: { timezone, hourFormat },
+      });
+      const setting = await settingRow();
+      const config = {
+        ...cleanObj(setting.trackerConfig),
+        tabLiveCount: Boolean(body.tabLiveCount),
+      };
+      await prisma.pulseSiteSetting.update({
+        where: { websiteId }, data: { trackerConfig: config as object },
+      });
+      return { timezone, hourFormat, tabLiveCount: config.tabLiveCount };
+    }
+  }
+  if (route === "sql/generate" && method === "POST") {
+    const ask = str(body.prompt || body.question, 500).toLowerCase();
+    const sql = ask.includes("referr")
+      ? "SELECT referrer_domain, count(*) AS views FROM pageviews GROUP BY referrer_domain ORDER BY views DESC LIMIT 20"
+      : ask.includes("country")
+        ? "SELECT country, count(*) AS sessions FROM sessions GROUP BY country ORDER BY sessions DESC LIMIT 20"
+        : ask.includes("event")
+          ? "SELECT event_name, count(*) AS events FROM events GROUP BY event_name ORDER BY events DESC LIMIT 20"
+          : "SELECT path, count(*) AS views FROM pageviews GROUP BY path ORDER BY views DESC LIMIT 20";
+    return { sql };
+  }
+  if (route === "sql" && method === "POST") {
+    const raw = str(body.sql, 2000).trim().replace(/;+\s*$/, "");
+    if (!/^select\s/i.test(raw) || /;|--|\/\*|\bunion\b|\bjoin\b|\(select/i.test(raw)) {
+      throw badRequest("Only a single read-only SELECT over pageviews, events or sessions runs here");
+    }
+    const from = raw.match(/\bfrom\s+(pageviews|events|sessions)\b/i);
+    if (!from) throw badRequest("Query pageviews, events or sessions");
+    const table = from[1].toLowerCase();
+    const source = table === "sessions"
+      ? `(SELECT country, region, city, browser, os, device, channel, isp, organization, created_at FROM session WHERE website_id = $1::uuid) sessions`
+      : `(SELECT url_path AS path, event_name, referrer_domain, hostname, created_at FROM website_event WHERE website_id = $1::uuid${table === "pageviews" ? " AND event_type = 1" : " AND event_type = 2"}) ${table}`;
+    let query = raw.replace(/\bfrom\s+(pageviews|events|sessions)\b/i, () => `FROM ${source}`);
+    if (!/\blimit\s+\d+/i.test(query)) query += " LIMIT 500";
+    query = query.replace(/\blimit\s+(\d+)/i, (_m, n) => `LIMIT ${Math.min(Number(n), 500)}`);
+    const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(query, websiteId);
+    return rows.map((row) => Object.fromEntries(
+      Object.entries(row).map(([k, v]) => [k, typeof v === "bigint" ? Number(v) : v]),
+    ));
   }
 
   throw notFound("That gaps endpoint does not exist");

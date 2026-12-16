@@ -246,8 +246,13 @@ export async function botFilterState(websiteId: string) {
        AND e.created_at >= $2 AND e.created_at <= $3`,
     websiteId, start, end,
   );
-  const botViews = Number(rows[0].bot_views);
-  const totalViews = Number(rows[0].total_views);
+  // Bot traffic detected at ingestion is stored apart from visitor
+  // events, so count it alongside any older flagged sessions.
+  const separateBots = await prisma.pulseBotEvent.count({
+    where: { websiteId, createdAt: { gte: start, lte: end } },
+  }).catch(() => 0);
+  const botViews = Number(rows[0].bot_views) + separateBots;
+  const totalViews = Number(rows[0].total_views) + separateBots;
   return {
     filterBots: setting.filterBots,
     botPageviews30d: botViews,

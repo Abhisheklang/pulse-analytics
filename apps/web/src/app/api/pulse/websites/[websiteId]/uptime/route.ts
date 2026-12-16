@@ -5,7 +5,7 @@ import { badRequest } from "@/server/errors";
 import { assertUrlShape, audit, probeMonitor, uptimeState } from "@/server/pulse";
 
 export const GET = websiteRoute(async ({ websiteId }) => uptimeState(websiteId),
-  { share: false });
+  { share: false, update: true });
 
 export const PUT = websiteRoute(async ({ websiteId, body, user }) => {
   const parsed = z.object({
