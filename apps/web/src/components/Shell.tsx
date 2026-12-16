@@ -8,6 +8,7 @@ import { api, Me, Team, Website } from "@/lib/api";
 import { applyAppearance, TwoFactorSetupFlow } from "./AccountScreens";
 import { LanguagePicker, LanguageProvider, useT } from "@/i18n";
 import KeyboardShortcuts from "./KeyboardShortcuts";
+import { CommandPalette, TabLiveCount } from "./website/GapViews";
 
 function ShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -79,7 +80,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     uptime: "Uptime", vitals: "Web vitals", quality: "Data quality",
     "broken-pages": "Broken pages", "campaign-links": "Campaign links",
     "badge-webhooks": "Badge, status and webhooks", searches: "Search keywords", ads: "Ads",
-    engagement: "Engagement", "monthly-cohorts": "Monthly cohorts",
+    engagement: "Engagement", "monthly-cohorts": "Monthly cohorts", gaps: "More tools",
   };
   const websiteSection = websiteId
     ? WEBSITE_SECTIONS[pathname.split("/")[3] || ""] || ""
@@ -104,6 +105,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   return (
     <div className="shell">
       <KeyboardShortcuts />
+      <CommandPalette websiteId={websiteId} />
+      {websiteId && <TabLiveCount websiteId={websiteId} />}
       <header className="topbar">
         <button className="btn quiet sm hamburger" aria-label="Open navigation" onClick={() => setNavOpen(!navOpen)}>
           <Menu size={18} />
@@ -196,6 +199,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 {navLink(`/websites/${websiteId}/import`, "CSV importer", FileUp)}
                 {navLink(`/websites/${websiteId}/badge-webhooks`, "Badge, status and webhooks", BadgeCheck)}
                 {navLink(`/websites/${websiteId}/exports`, "Warehouse export", Database)}
+                {navLink(`/websites/${websiteId}/gaps`, "More tools", LayoutGrid)}
                 {navLink(`/websites/${websiteId}/settings`, "Site settings", Settings)}
               </>
             ) : (

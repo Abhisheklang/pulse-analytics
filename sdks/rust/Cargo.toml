@@ -1,0 +1,10 @@
+[package]
+name = "pulse-analytics"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Rust SDK for Pulse analytics."
+
+[dependencies]
+serde_json = "1"
+ureq = { version = "2", features = ["json"] }

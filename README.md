@@ -80,8 +80,12 @@ in order of LCP, slowest first.
   keywords report built from referrer data. It shows the share of visits
   where the search engine sent no keyword
 - A/B experiments with weighted variants and conversion counts per variant
-- Bot traffic flagged by user agent, with a filter toggle on the data
-  quality screen
+- Bot traffic checked by user agent, headers, browser signals, network
+  and request rate, stored apart from visitor data with a blocked-traffic
+  report and exclusion lists for addresses, networks, paths and origins
+- Tracker controls for button clicks, form interactions, copied text and
+  input changes without reading field values, plus skip and mask path
+  patterns, hash routes, namespaces and a visitor opt-out
 
 ### Dashboards, boards and sharing
 
@@ -120,6 +124,36 @@ overview, and an optional public status page.
   Google Ads reports sit next to the traffic they explain
 - Warehouse export to a server folder, an S3 compatible bucket or a
   BigQuery table, run manually or on a schedule
+
+### More tools
+
+The More tools screen groups the rest of the site toolkit in one place.
+
+- Feature flags with percentage rollout, variants, targeting, remote
+  config, server-side evaluation and exposure counts
+- Groups for companies and teams, member assignment, profile counters
+  and heavy-user lists
+- A report builder with up to 26 series, formula series, histograms,
+  flow charts, per-tile date ranges, chart and table views, and a
+  read-only SQL explorer with row and time caps
+- Importers for Mixpanel, Amplitude, Simple Analytics and Fathom files,
+  plus a bulk event import with history and retry
+- Notification rules that fire on an event or a completed funnel, with
+  message templates, web push, a history feed and webhook transforms
+- Channel classification across 29 channels including AI referrals, ad
+  click-ID source recovery, and network breakdowns by provider and
+  connection type when the host supplies them
+- AI observability for LLM generations: tokens, cost, latency and
+  errors tied to the visitor and session
+- A proof-of-work CAPTCHA with a validation API and challenge analytics
+- A live visitor widget embed, wallboard mode, site transfer between
+  organisations, organisation API keys with scoped permissions, an API
+  usage page, rage-click markers, replay mask and block selectors,
+  error affected-visitor counts, load timing phases, timezone and hour
+  format settings, a command palette and drag-to-zoom charts
+- SDKs in the `sdks` folder for Node, Python, Ruby, Rust, Java, Swift,
+  Kotlin, React Native and Flutter, with Next.js, Nuxt, Astro, Remix and
+  Express wrappers. See [docs/sdks.md](docs/sdks.md).
 
 ### Privacy and admin
 

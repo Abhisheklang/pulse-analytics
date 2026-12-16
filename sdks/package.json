@@ -1,0 +1,1 @@
+{"description":"Pulse SDKs. JavaScript packages are npm workspaces; other languages live in their own folders.","name":"pulse-sdks","private":true,"scripts":{"test":"npm test --workspaces --if-present"},"version":"0.1.0","workspaces":["node","react-native","frameworks/nextjs","frameworks/nuxt","frameworks/astro","frameworks/remix","frameworks/express"]}
