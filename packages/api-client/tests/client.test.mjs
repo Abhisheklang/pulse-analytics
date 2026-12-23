@@ -25,14 +25,14 @@ function fakeFetch(response = { ok: true }) {
 
 test("operation table covers the full surface", () => {
   const ids = Object.keys(operations);
-  assert.equal(ids.length, 258);
+  assert.equal(ids.length, 348);
   const byMethod = {};
   for (const op of Object.values(operations)) {
     byMethod[op.method] = (byMethod[op.method] ?? 0) + 1;
     assert.equal(op.operationId.length > 0, true);
     assert.match(op.path, /^\/api\//);
   }
-  assert.deepEqual(byMethod, { get: 153, post: 66, delete: 23, put: 14, patch: 2 });
+  assert.deepEqual(byMethod, { get: 186, post: 109, delete: 29, put: 14, patch: 10 });
   assert.equal(API_VERSION, "3.5.0");
   assert.equal(DEFAULT_BASE_URL, "http://localhost:3000");
   assert.equal(API_KEY_HEADER, "x-pulse-api-key");
@@ -336,4 +336,54 @@ test("caller signal is forwarded when a timeout is set", async () => {
   const pending = client.listWebsites({}, { signal: controller.signal });
   controller.abort();
   await assert.rejects(pending, /Aborted/);
+});
+
+test("gaps operations cover the More tools routes", async () => {
+  const gaps = Object.values(operations).filter((op) => op.path.includes("/gaps"));
+  assert.equal(gaps.length, 90);
+  assert.equal(
+    gaps.filter((op) => op.path.startsWith("/api/pulse/websites/")).length,
+    79,
+  );
+  assert.equal(
+    gaps.filter((op) => op.path.startsWith("/api/public/gaps")).length,
+    11,
+  );
+  const { calls, fetchFn } = fakeFetch();
+  const client = new PulseClient({ fetch: fetchFn });
+  await client.getPulseWebsitesWebsiteIdGapsGroupsHeavyUsers({
+    websiteId: "w1",
+    days: 7,
+    limit: 5,
+  });
+  assert.equal(
+    calls[0].url,
+    "http://localhost:3000/pulse/websites/w1/gaps/groups/heavy-users?days=7&limit=5",
+  );
+  await client.postPulseWebsitesWebsiteIdGapsFlagsEvaluate({
+    websiteId: "w1",
+    subjectId: "user-1",
+    keys: ["new-checkout"],
+  });
+  assert.equal(calls[1].init.method, "POST");
+  assert.deepEqual(JSON.parse(calls[1].init.body), {
+    subjectId: "user-1",
+    keys: ["new-checkout"],
+  });
+  await client.deletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions({
+    websiteId: "w1",
+    ruleId: "r1",
+    endpoint: "https://push.example/sub",
+  });
+  assert.equal(calls[2].init.method, "DELETE");
+  assert.deepEqual(JSON.parse(calls[2].init.body), {
+    endpoint: "https://push.example/sub",
+  });
+  await client.getPublicGapsFlagsConfig({ websiteId: "w1", subjectId: "anon" });
+  assert.equal(
+    calls[3].url,
+    "http://localhost:3000/public/gaps/flags/config?websiteId=w1&subjectId=anon",
+  );
+  await client.getPublicGaps();
+  assert.equal(calls[4].url, "http://localhost:3000/public/gaps");
 });

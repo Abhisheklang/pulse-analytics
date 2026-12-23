@@ -27,7 +27,7 @@ for (const endpoint of [
   "bots?days=", "bots/config", "bots/exclusions", "tracker", "flags",
   "flags/evaluate", "groups", "groups/heavy-users", "groups/counters",
   "sql", "sql/generate", "imports", "imports/bulk", "notifications/rules",
-  "notifications/history", "channels?days=", "network?days=",
+  "notifications/history", "notifications/push-public-key", "channels?days=", "network?days=",
   "ai/generations?days=", "ai/config", "captcha/stats?days=", "captcha/config",
   "org/api-keys", "org/api-usage", "org/segments", "transfer",
   "replay/rage-clicks?days=", "replay/config", "performance/phases?days=",
@@ -67,6 +67,30 @@ check("custom pickers only", gaps.includes("CustomSelect")
   && !/<select[\s>]/.test(gaps) && !/type="(date|time|datetime-local)"/.test(gaps));
 check("no em dashes", !gaps.includes("\u2014") && !shell.includes("More tools\u2014"));
 check("no payment provider UI", !/stripe|paddle/i.test(gaps));
+check("notification channel uses server contract",
+  gaps.includes('value: "webpush"') && !gaps.includes("web-push")
+  && !gaps.includes('value: "feed"'));
+check("notification fields use server contract",
+  gaps.includes("eventName: trigger") && gaps.includes("funnelSteps")
+  && gaps.includes("channelTarget: form.target.trim()")
+  && gaps.includes("customHeaders") && gaps.includes("channelSecret"));
+check("template variables match the server",
+  gaps.includes("{{path}}") && gaps.includes("{{distinctId}}")
+  && !gaps.includes("{{url}}") && !gaps.includes("{{visitor}}")
+  && !gaps.includes("{{value}}"));
+check("web push subscribe flow present",
+  gaps.includes('navigator.serviceWorker.register("/pulse-push-sw.js"')
+  && gaps.includes("pushManager.subscribe")
+  && gaps.includes("applicationServerKey")
+  && gaps.includes("push-subscriptions")
+  && gaps.includes("Subscribe this device"));
+const sw = read("public/pulse-push-sw.js");
+check("service worker handles push and clicks",
+  sw.includes('addEventListener("push"')
+  && sw.includes("showNotification")
+  && sw.includes('addEventListener("notificationclick"')
+  && !sw.includes('addEventListener("fetch"'));
+check("no em dashes in service worker", !sw.includes("\u2014"));
 check("responsive grids", gaps.includes("grid-2") && gaps.includes("grid-3")
   && gaps.includes("flexWrap: \"wrap\""));
 

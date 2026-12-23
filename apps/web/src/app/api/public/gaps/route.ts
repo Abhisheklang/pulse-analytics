@@ -9,6 +9,7 @@ export async function GET() {
     endpoints: [
       "POST /api/public/gaps/flags/evaluate",
       "GET /api/public/gaps/flags/config?websiteId=...&subjectId=...",
+      "POST /api/public/gaps/flags/config",
       "POST /api/public/gaps/flags/convert",
       "POST /api/public/gaps/groups/identify",
       "POST /api/public/gaps/counters",

@@ -4,8 +4,14 @@
 // organisation keys, usage projection, team segments and preferences.
 // Usage: node tests/gap-b-server.mjs
 // Server needs PULSE_ALLOW_LOCAL_SINKS=true so the webhook rule can
-// deliver to the local sink below.
-import { createHash } from "crypto";
+// deliver to the local sink below. With PULSE_VAPID_PUBLIC_KEY and
+// PULSE_VAPID_PRIVATE_KEY also set, the web push checks below prove
+// the full send path against a local mock push service, including
+// payload decryption and dead subscription cleanup. Without VAPID
+// keys they check the honest not-configured report instead.
+import {
+  createDecipheriv, createECDH, createHash, hkdfSync, randomBytes,
+} from "crypto";
 import { createServer } from "http";
 
 const base = process.env.PULSE_BASE || "http://127.0.0.1:3000";
@@ -47,6 +53,23 @@ const sink = createServer((req, res) => {
 });
 await new Promise((resolve) => sink.listen(0, "127.0.0.1", resolve));
 const sinkUrl = `http://127.0.0.1:${sink.address().port}/hook`;
+
+// Local mock push service: /push-ok accepts, /push-gone and
+// /push-missing answer the dead-subscription statuses.
+const pushRequests = [];
+const pushService = createServer((req, res) => {
+  const chunks = [];
+  req.on("data", (chunk) => chunks.push(chunk));
+  req.on("end", () => {
+    pushRequests.push({
+      url: req.url, headers: req.headers, body: Buffer.concat(chunks),
+    });
+    res.writeHead(req.url === "/push-ok" ? 201 : req.url === "/push-gone" ? 410 : 404);
+    res.end();
+  });
+});
+await new Promise((resolve) => pushService.listen(0, "127.0.0.1", resolve));
+const pushBase = `http://127.0.0.1:${pushService.address().port}`;
 
 function leadingZeroBits(hex) {
   let bits = 0;
@@ -308,7 +331,24 @@ try {
     },
   });
   check("funnel webpush rule created", pushRule.status === 200, JSON.stringify(pushRule.data));
+  const ua = createECDH("prime256v1");
+  const uaPublic = ua.generateKeys();
+  const uaAuth = randomBytes(16);
+  const subscriptionFor = (path) => ({
+    endpoint: `${pushBase}${path}`,
+    expirationTime: null,
+    keys: {
+      p256dh: uaPublic.toString("base64url"),
+      auth: uaAuth.toString("base64url"),
+    },
+  });
   const subscribed = await call(`${gaps}/notifications/${pushRule.data.id}/push-subscriptions`, {
+    method: "POST", token: demo,
+    body: { subscription: subscriptionFor("/push-ok") },
+  });
+  check("push subscription stored", subscribed.data.pushSubscriptions === 1,
+    JSON.stringify(subscribed.data));
+  const badKeys = await call(`${gaps}/notifications/${pushRule.data.id}/push-subscriptions`, {
     method: "POST", token: demo,
     body: {
       subscription: {
@@ -317,8 +357,25 @@ try {
       },
     },
   });
-  check("push subscription stored", subscribed.data.pushSubscriptions === 1,
-    JSON.stringify(subscribed.data));
+  check("invalid push keys refused", badKeys.status === 400, String(badKeys.status));
+  const badEndpoint = await call(`${gaps}/notifications/${pushRule.data.id}/push-subscriptions`, {
+    method: "POST", token: demo,
+    body: {
+      subscription: {
+        ...subscriptionFor("/push-ok"),
+        endpoint: `https://push.example.com/${"a".repeat(2100)}`,
+      },
+    },
+  });
+  check("oversized push endpoint refused", badEndpoint.status === 400,
+    String(badEndpoint.status));
+  const publicKey = await call(`${gaps}/notifications/push-public-key`, { token: demo });
+  check("push public key endpoint answers",
+    publicKey.status === 200 && typeof publicKey.data.configured === "boolean"
+      && (publicKey.data.configured
+        ? Buffer.from(publicKey.data.publicKey, "base64url").length === 65
+        : publicKey.data.publicKey === null),
+    JSON.stringify(publicKey.data));
   const pushTest = await call(`${gaps}/notifications/${pushRule.data.id}/test`, {
     method: "POST", token: demo, body: {},
   });
@@ -326,6 +383,65 @@ try {
     pushTest.status === 200 && typeof pushTest.data.status === "string"
       && pushTest.data.status.length > 0,
     JSON.stringify(pushTest.data));
+  if (publicKey.data.configured) {
+    check("push delivered to mock service",
+      pushTest.data.delivered === true && pushRequests.length === 1,
+      JSON.stringify(pushTest.data));
+    const received = pushRequests[0];
+    check("push request carries VAPID and aes128gcm",
+      received.headers["content-encoding"] === "aes128gcm"
+        && String(received.headers.authorization || "")
+          .startsWith("vapid t=")
+        && String(received.headers.authorization || "")
+          .includes(`k=${publicKey.data.publicKey}`),
+      JSON.stringify(received.headers));
+    // Decrypt the record the way a browser would.
+    const record = received.body;
+    const salt = record.subarray(0, 16);
+    const asPublic = record.subarray(21, 21 + record[20]);
+    const encrypted = record.subarray(21 + record[20]);
+    const shared = ua.computeSecret(asPublic);
+    const keyInfo = Buffer.concat([
+      Buffer.from("WebPush: info\0"), uaPublic, asPublic,
+    ]);
+    const ikm = Buffer.from(hkdfSync("sha256", shared, uaAuth, keyInfo, 32));
+    const cek = Buffer.from(hkdfSync(
+      "sha256", ikm, salt, Buffer.from("Content-Encoding: aes128gcm\0"), 16));
+    const nonce = Buffer.from(hkdfSync(
+      "sha256", ikm, salt, Buffer.from("Content-Encoding: nonce\0"), 12));
+    const decipher = createDecipheriv("aes-128-gcm", cek, nonce);
+    decipher.setAuthTag(encrypted.subarray(encrypted.length - 16));
+    const plain = Buffer.concat([
+      decipher.update(encrypted.subarray(0, encrypted.length - 16)),
+      decipher.final(),
+    ]);
+    const payload = JSON.parse(
+      plain.subarray(0, plain.length - 1).toString("utf8"));
+    check("push payload decrypts to title and message",
+      payload.title === pushRule.data.name
+        && String(payload.body).includes("Funnel done"),
+      JSON.stringify(payload));
+    // Dead subscriptions are cleaned up on 410 and on 404.
+    for (const deadPath of ["/push-gone", "/push-missing"]) {
+      await call(`${gaps}/notifications/${pushRule.data.id}/push-subscriptions`, {
+        method: "POST", token: demo,
+        body: { subscription: subscriptionFor(deadPath) },
+      });
+      const deadTest = await call(
+        `${gaps}/notifications/${pushRule.data.id}/test`,
+        { method: "POST", token: demo, body: {} });
+      const rulesAfter = await call(`${gaps}/notifications/rules`, { token: demo });
+      const ruleAfter = rulesAfter.data.find((r) => r.id === pushRule.data.id);
+      check(`dead subscription removed after ${deadPath}`,
+        String(deadTest.data.status).includes("removed 1 dead subscription")
+          && ruleAfter?.pushSubscriptions === 1,
+        JSON.stringify(deadTest.data));
+    }
+  } else {
+    check("unconfigured push reports VAPID missing",
+      String(pushTest.data.status).includes("not configured"),
+      JSON.stringify(pushTest.data));
+  }
   const notifications = await call(`${gaps}/notifications`, { token: demo });
   check("notification history recorded", notifications.data.history?.length >= 2,
     JSON.stringify(notifications.data).slice(0, 200));
@@ -443,8 +559,24 @@ try {
   const bots = await call(`${gaps}/bots`, { token: demo });
   check("bots summary answers", bots.status === 200 && "byCategory" in bots.data,
     JSON.stringify(bots.data).slice(0, 200));
+  const botsConfig = await call(`${gaps}/bots/config`, { token: demo });
+  check("bots config answers with config, not the summary",
+    botsConfig.status === 200 && !("byCategory" in botsConfig.data)
+      && !("recent" in botsConfig.data),
+    JSON.stringify(botsConfig.data).slice(0, 200));
+  const publicIndex = await call("/api/public/gaps");
+  check("public gaps index lists POST flags config",
+    publicIndex.data.endpoints?.includes("POST /api/public/gaps/flags/config"),
+    JSON.stringify(publicIndex.data));
+  const configPost = await call("/api/public/gaps/flags/config", {
+    method: "POST", body: { websiteId: id, subjectId: `anon-${stamp}` },
+  });
+  check("public flags config answers over POST",
+    configPost.status === 200 && "config" in configPost.data,
+    JSON.stringify(configPost.data).slice(0, 200));
 } finally {
   sink.close();
+  pushService.close();
 }
 
 console.log(`\n${passed} passed, ${failures.length} failed`);

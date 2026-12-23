@@ -24236,6 +24236,3540 @@
      }
     }
    }
+  },
+  "/api/pulse/websites/{websiteId}/gaps": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGaps",
+    "summary": "getPulseWebsitesWebsiteIdGaps",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGaps",
+    "summary": "postPulseWebsitesWebsiteIdGaps",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/overview": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsOverview",
+    "summary": "getPulseWebsitesWebsiteIdGapsOverview",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/flags": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsFlags",
+    "summary": "getPulseWebsitesWebsiteIdGapsFlags",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsFlags",
+    "summary": "postPulseWebsitesWebsiteIdGapsFlags",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/flags/evaluate": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsFlagsEvaluate",
+    "summary": "postPulseWebsitesWebsiteIdGapsFlagsEvaluate",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/flags/{flagId}": {
+   "patch": {
+    "operationId": "patchPulseWebsitesWebsiteIdGapsFlagsFlagId",
+    "summary": "patchPulseWebsitesWebsiteIdGapsFlagsFlagId",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "flagId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deletePulseWebsitesWebsiteIdGapsFlagsFlagId",
+    "summary": "deletePulseWebsitesWebsiteIdGapsFlagsFlagId",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "flagId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/groups": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsGroups",
+    "summary": "getPulseWebsitesWebsiteIdGapsGroups",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsGroups",
+    "summary": "postPulseWebsitesWebsiteIdGapsGroups",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/groups/assign": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsGroupsAssign",
+    "summary": "postPulseWebsitesWebsiteIdGapsGroupsAssign",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/groups/heavy-users": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsGroupsHeavyUsers",
+    "summary": "getPulseWebsitesWebsiteIdGapsGroupsHeavyUsers",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/groups/funnel": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsGroupsFunnel",
+    "summary": "postPulseWebsitesWebsiteIdGapsGroupsFunnel",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/groups/retention": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsGroupsRetention",
+    "summary": "postPulseWebsitesWebsiteIdGapsGroupsRetention",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/groups/{groupId}/members": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsGroupsGroupIdMembers",
+    "summary": "getPulseWebsitesWebsiteIdGapsGroupsGroupIdMembers",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "groupId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/groups/{groupId}": {
+   "delete": {
+    "operationId": "deletePulseWebsitesWebsiteIdGapsGroupsGroupId",
+    "summary": "deletePulseWebsitesWebsiteIdGapsGroupsGroupId",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "groupId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/groups/counters": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsGroupsCounters",
+    "summary": "postPulseWebsitesWebsiteIdGapsGroupsCounters",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/counters": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsCounters",
+    "summary": "getPulseWebsitesWebsiteIdGapsCounters",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "distinctId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsCounters",
+    "summary": "postPulseWebsitesWebsiteIdGapsCounters",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/imports": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsImports",
+    "summary": "getPulseWebsitesWebsiteIdGapsImports",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsImports",
+    "summary": "postPulseWebsitesWebsiteIdGapsImports",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/imports/{jobId}/retry": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsImportsJobIdRetry",
+    "summary": "postPulseWebsitesWebsiteIdGapsImportsJobIdRetry",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "jobId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/imports/bulk": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsImportsBulk",
+    "summary": "postPulseWebsitesWebsiteIdGapsImportsBulk",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/notifications": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsNotifications",
+    "summary": "getPulseWebsitesWebsiteIdGapsNotifications",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsNotifications",
+    "summary": "postPulseWebsitesWebsiteIdGapsNotifications",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/notifications/evaluate": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsNotificationsEvaluate",
+    "summary": "postPulseWebsitesWebsiteIdGapsNotificationsEvaluate",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}": {
+   "patch": {
+    "operationId": "patchPulseWebsitesWebsiteIdGapsNotificationsRuleId",
+    "summary": "patchPulseWebsitesWebsiteIdGapsNotificationsRuleId",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ruleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deletePulseWebsitesWebsiteIdGapsNotificationsRuleId",
+    "summary": "deletePulseWebsitesWebsiteIdGapsNotificationsRuleId",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ruleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/test": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsNotificationsRuleIdTest",
+    "summary": "postPulseWebsitesWebsiteIdGapsNotificationsRuleIdTest",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ruleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/push-subscriptions": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions",
+    "summary": "postPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ruleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions",
+    "summary": "deletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ruleId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/notifications/rules": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsNotificationsRules",
+    "summary": "getPulseWebsitesWebsiteIdGapsNotificationsRules",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsNotificationsRules",
+    "summary": "postPulseWebsitesWebsiteIdGapsNotificationsRules",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/notifications/history": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsNotificationsHistory",
+    "summary": "getPulseWebsitesWebsiteIdGapsNotificationsHistory",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/notifications/push-public-key": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsNotificationsPushPublicKey",
+    "summary": "getPulseWebsitesWebsiteIdGapsNotificationsPushPublicKey",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/ai": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsAi",
+    "summary": "getPulseWebsitesWebsiteIdGapsAi",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/ai/ingest": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsAiIngest",
+    "summary": "postPulseWebsitesWebsiteIdGapsAiIngest",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/ai/generations": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsAiGenerations",
+    "summary": "getPulseWebsitesWebsiteIdGapsAiGenerations",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/ai/config": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsAiConfig",
+    "summary": "postPulseWebsitesWebsiteIdGapsAiConfig",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/captcha": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsCaptcha",
+    "summary": "getPulseWebsitesWebsiteIdGapsCaptcha",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsCaptcha",
+    "summary": "postPulseWebsitesWebsiteIdGapsCaptcha",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/captcha/{projectId}": {
+   "patch": {
+    "operationId": "patchPulseWebsitesWebsiteIdGapsCaptchaProjectId",
+    "summary": "patchPulseWebsitesWebsiteIdGapsCaptchaProjectId",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "projectId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deletePulseWebsitesWebsiteIdGapsCaptchaProjectId",
+    "summary": "deletePulseWebsitesWebsiteIdGapsCaptchaProjectId",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "projectId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/captcha/stats": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsCaptchaStats",
+    "summary": "getPulseWebsitesWebsiteIdGapsCaptchaStats",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/captcha/config": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsCaptchaConfig",
+    "summary": "postPulseWebsitesWebsiteIdGapsCaptchaConfig",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/bots": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsBots",
+    "summary": "getPulseWebsitesWebsiteIdGapsBots",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/bots/config": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsBotsConfig",
+    "summary": "getPulseWebsitesWebsiteIdGapsBotsConfig",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsBotsConfig",
+    "summary": "postPulseWebsitesWebsiteIdGapsBotsConfig",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "operationId": "patchPulseWebsitesWebsiteIdGapsBotsConfig",
+    "summary": "patchPulseWebsitesWebsiteIdGapsBotsConfig",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/bots/exclusions": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsBotsExclusions",
+    "summary": "postPulseWebsitesWebsiteIdGapsBotsExclusions",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/segments": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsSegments",
+    "summary": "getPulseWebsitesWebsiteIdGapsSegments",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsSegments",
+    "summary": "postPulseWebsitesWebsiteIdGapsSegments",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/segments/{segmentId}": {
+   "delete": {
+    "operationId": "deletePulseWebsitesWebsiteIdGapsSegmentsSegmentId",
+    "summary": "deletePulseWebsitesWebsiteIdGapsSegmentsSegmentId",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "segmentId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/api-keys": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsApiKeys",
+    "summary": "postPulseWebsitesWebsiteIdGapsApiKeys",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/usage": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsUsage",
+    "summary": "getPulseWebsitesWebsiteIdGapsUsage",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/transfer": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsTransfer",
+    "summary": "postPulseWebsitesWebsiteIdGapsTransfer",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/preferences": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsPreferences",
+    "summary": "getPulseWebsitesWebsiteIdGapsPreferences",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "patchPulseWebsitesWebsiteIdGapsPreferences",
+    "summary": "patchPulseWebsitesWebsiteIdGapsPreferences",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsPreferences",
+    "summary": "postPulseWebsitesWebsiteIdGapsPreferences",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/tracker": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsTracker",
+    "summary": "getPulseWebsitesWebsiteIdGapsTracker",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsTracker",
+    "summary": "postPulseWebsitesWebsiteIdGapsTracker",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "operationId": "patchPulseWebsitesWebsiteIdGapsTracker",
+    "summary": "patchPulseWebsitesWebsiteIdGapsTracker",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/replay/config": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsReplayConfig",
+    "summary": "getPulseWebsitesWebsiteIdGapsReplayConfig",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsReplayConfig",
+    "summary": "postPulseWebsitesWebsiteIdGapsReplayConfig",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "operationId": "patchPulseWebsitesWebsiteIdGapsReplayConfig",
+    "summary": "patchPulseWebsitesWebsiteIdGapsReplayConfig",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/replay/rage-clicks": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsReplayRageClicks",
+    "summary": "getPulseWebsitesWebsiteIdGapsReplayRageClicks",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/channels": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsChannels",
+    "summary": "getPulseWebsitesWebsiteIdGapsChannels",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/network": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsNetwork",
+    "summary": "getPulseWebsitesWebsiteIdGapsNetwork",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/performance/phases": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsPerformancePhases",
+    "summary": "getPulseWebsitesWebsiteIdGapsPerformancePhases",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/org/api-keys": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsOrgApiKeys",
+    "summary": "getPulseWebsitesWebsiteIdGapsOrgApiKeys",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsOrgApiKeys",
+    "summary": "postPulseWebsitesWebsiteIdGapsOrgApiKeys",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/org/api-usage": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsOrgApiUsage",
+    "summary": "getPulseWebsitesWebsiteIdGapsOrgApiUsage",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/org/segments": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsOrgSegments",
+    "summary": "getPulseWebsitesWebsiteIdGapsOrgSegments",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsOrgSegments",
+    "summary": "postPulseWebsitesWebsiteIdGapsOrgSegments",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/settings": {
+   "get": {
+    "operationId": "getPulseWebsitesWebsiteIdGapsSettings",
+    "summary": "getPulseWebsitesWebsiteIdGapsSettings",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsSettings",
+    "summary": "postPulseWebsitesWebsiteIdGapsSettings",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "operationId": "patchPulseWebsitesWebsiteIdGapsSettings",
+    "summary": "patchPulseWebsitesWebsiteIdGapsSettings",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/sql": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsSql",
+    "summary": "postPulseWebsitesWebsiteIdGapsSql",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/gaps/sql/generate": {
+   "post": {
+    "operationId": "postPulseWebsitesWebsiteIdGapsSqlGenerate",
+    "summary": "postPulseWebsitesWebsiteIdGapsSqlGenerate",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/gaps": {
+   "get": {
+    "operationId": "getPublicGaps",
+    "summary": "getPublicGaps",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/public/gaps/flags/evaluate": {
+   "post": {
+    "operationId": "postPublicGapsFlagsEvaluate",
+    "summary": "postPublicGapsFlagsEvaluate",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/gaps/flags/config": {
+   "get": {
+    "operationId": "getPublicGapsFlagsConfig",
+    "summary": "getPublicGapsFlagsConfig",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "subjectId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postPublicGapsFlagsConfig",
+    "summary": "postPublicGapsFlagsConfig",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/gaps/flags/convert": {
+   "post": {
+    "operationId": "postPublicGapsFlagsConvert",
+    "summary": "postPublicGapsFlagsConvert",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/gaps/groups/identify": {
+   "post": {
+    "operationId": "postPublicGapsGroupsIdentify",
+    "summary": "postPublicGapsGroupsIdentify",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/gaps/counters": {
+   "post": {
+    "operationId": "postPublicGapsCounters",
+    "summary": "postPublicGapsCounters",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/gaps/ai/ingest": {
+   "post": {
+    "operationId": "postPublicGapsAiIngest",
+    "summary": "postPublicGapsAiIngest",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/gaps/captcha/challenge": {
+   "post": {
+    "operationId": "postPublicGapsCaptchaChallenge",
+    "summary": "postPublicGapsCaptchaChallenge",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/gaps/captcha/validate": {
+   "post": {
+    "operationId": "postPublicGapsCaptchaValidate",
+    "summary": "postPublicGapsCaptchaValidate",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/public/gaps/captcha/verify": {
+   "post": {
+    "operationId": "postPublicGapsCaptchaVerify",
+    "summary": "postPublicGapsCaptchaVerify",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {

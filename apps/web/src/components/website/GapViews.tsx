@@ -1016,34 +1016,243 @@ function ImportersPanel({ websiteId }: { websiteId: string }) {
 
 /* ---------------- Notification rules ---------------- */
 
+const CHANNEL_LABELS: Record<string, string> = {
+  webhook: "Webhook", slack: "Slack", discord: "Discord",
+  telegram: "Telegram", email: "Email", webpush: "Web push",
+};
+
+function urlBase64ToUint8Array(base64url: string): Uint8Array<ArrayBuffer> {
+  const padded = base64url.replace(/-/g, "+").replace(/_/g, "/")
+    .padEnd(Math.ceil(base64url.length / 4) * 4, "=");
+  const raw = window.atob(padded);
+  return Uint8Array.from(raw, (ch) => ch.charCodeAt(0));
+}
+
 function NotificationsPanel({ websiteId }: { websiteId: string }) {
   const rules = useGapsList(websiteId, "notifications/rules");
   const history = useGapsList(websiteId, "notifications/history");
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState({
-    kind: "event", trigger: "", channel: "webhook", target: "",
-    template: "{{event}} happened on {{website}} ({{url}})", headers: "", transform: "",
+    name: "", kind: "event", trigger: "", channel: "webhook", target: "",
+    secret: "", template: "{{event}} happened on {{website}} ({{path}})",
+    headers: "", transform: "",
   });
+  const [pushKey, setPushKey] = useState<{ configured: boolean; publicKey: string | null } | null>(null);
+  const [pushSupported, setPushSupported] = useState<boolean | null>(null);
+  const [permission, setPermission] = useState<string>("");
+  const [subscribedEndpoint, setSubscribedEndpoint] = useState("");
+  const [busy, setBusy] = useState("");
+
+  useEffect(() => {
+    gapsFetch<{ configured: boolean; publicKey: string | null }>(
+      websiteId, "notifications/push-public-key",
+    ).then((data) => setPushKey(data || { configured: false, publicKey: null }));
+    const supported = "serviceWorker" in navigator
+      && "PushManager" in window && "Notification" in window;
+    setPushSupported(supported);
+    if (!supported) return;
+    setPermission(Notification.permission);
+    navigator.serviceWorker.getRegistration("/")
+      .then((registration) => registration?.pushManager.getSubscription())
+      .then((subscription) => {
+        if (subscription) setSubscribedEndpoint(subscription.endpoint);
+      })
+      .catch(() => undefined);
+  }, [websiteId]);
+
+  async function subscribeDevice(ruleId: string): Promise<boolean> {
+    if (!pushSupported) {
+      setNotice("This browser does not support web push.");
+      return false;
+    }
+    if (!pushKey?.publicKey) {
+      setNotice("Web push is not configured on this server. Set the VAPID keys first.");
+      return false;
+    }
+    setBusy(ruleId);
+    setNotice("Subscribing this device...");
+    try {
+      const result = await Notification.requestPermission();
+      setPermission(result);
+      if (result !== "granted") {
+        setNotice("Notification permission was not granted, so this device was not subscribed.");
+        return false;
+      }
+      await navigator.serviceWorker.register("/pulse-push-sw.js", { scope: "/" });
+      const registration = await navigator.serviceWorker.ready;
+      const applicationServerKey = urlBase64ToUint8Array(pushKey.publicKey);
+      let subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        const current = subscription.options.applicationServerKey;
+        const currentBytes = current ? new Uint8Array(current) : null;
+        const sameKey = currentBytes !== null
+          && currentBytes.length === applicationServerKey.length
+          && currentBytes.every((byte, i) => byte === applicationServerKey[i]);
+        if (!sameKey) {
+          await subscription.unsubscribe();
+          subscription = null;
+        }
+      }
+      if (!subscription) {
+        // Some networks never answer the push service; do not leave
+        // the button spinning forever. A late success is picked up
+        // and saved on the next subscribe click.
+        subscription = await Promise.race([
+          registration.pushManager.subscribe({
+            userVisibleOnly: true, applicationServerKey,
+          }),
+          new Promise<never>((_, reject) => setTimeout(
+            () => reject(new Error(
+              "the browser push service did not answer within 30 seconds")),
+            30000)),
+        ]);
+      }
+      const saved = await gapsFetch<Row>(
+        websiteId, `notifications/${ruleId}/push-subscriptions`,
+        { method: "POST", body: JSON.stringify({ subscription: subscription.toJSON() }) },
+      );
+      if (saved === null) {
+        setNotice("The browser subscribed, but the server did not save it. Try again.");
+        return false;
+      }
+      setSubscribedEndpoint(subscription.endpoint);
+      setNotice("This device is subscribed to that rule.");
+      rules.reload();
+      return true;
+    } catch (error) {
+      setNotice(`Could not subscribe this device: ${
+        error instanceof Error ? error.message : "unknown error"}`);
+      return false;
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function unsubscribeDevice(ruleId: string) {
+    setBusy(ruleId);
+    try {
+      const registration = await navigator.serviceWorker.getRegistration("/");
+      const subscription = await registration?.pushManager.getSubscription();
+      const endpoint = subscription?.endpoint || subscribedEndpoint;
+      if (endpoint) {
+        await gapsFetch(websiteId, `notifications/${ruleId}/push-subscriptions`, {
+          method: "DELETE", body: JSON.stringify({ endpoint }),
+        });
+      }
+      if (subscription) await subscription.unsubscribe();
+      setSubscribedEndpoint("");
+      setNotice("This device is unsubscribed from that rule.");
+      rules.reload();
+    } catch (error) {
+      setNotice(`Could not unsubscribe this device: ${
+        error instanceof Error ? error.message : "unknown error"}`);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  const pushStatus = pushSupported === null
+    ? "Checking this browser for web push support."
+    : !pushSupported
+      ? "This browser does not support web push. Try a current Chrome, Edge, Firefox or Safari."
+      : pushKey === null
+        ? "Checking whether web push is configured on this server."
+        : !pushKey.configured
+          ? "Web push is not configured on this server yet. Set PULSE_VAPID_PUBLIC_KEY, PULSE_VAPID_PRIVATE_KEY and PULSE_VAPID_SUBJECT, then restart Pulse."
+          : subscribedEndpoint
+            ? "This device has a push subscription. Use Subscribe this device on a web push rule to attach it to that rule, or Unsubscribe to remove it."
+            : permission === "denied"
+              ? "Notifications are blocked for this site in the browser. Allow them in the browser site settings, then subscribe."
+              : "Create a web push rule, then use Subscribe this device on it. The browser will ask for notification permission.";
 
   return (
     <>
       <Notice text={notice} />
       <section className="card" style={card} aria-label="Notification rules">
         <h2 style={{ fontSize: 16, marginTop: 0 }}>Event and funnel notification rules</h2>
-        <DataTable rows={rules.rows} emptyTitle="No notification rules yet"
-          emptyHint="Rules fire when an event happens or a funnel completes, separate from threshold alerts."
-          columns={[
-            { key: "kind", label: "Kind" },
-            { key: "trigger", label: "Trigger", format: (v, r) => text(v ?? r.event ?? r.funnel) },
-            { key: "channel", label: "Channel" },
-            { key: "enabled", label: "Enabled" },
-            { key: "lastFiredAt", label: "Last fired", format: (v) => v ? new Date(String(v)).toLocaleString() : "Never" },
-          ]} />
+        {rules.rows.length === 0 ? (
+          <Empty title="No notification rules yet"
+            hint="Rules fire when an event happens or a funnel completes, separate from threshold alerts." />
+        ) : (
+          <div className="table-wrap" style={{ overflowX: "auto" }}>
+            <table className="data-table" style={{ width: "100%", minWidth: 0 }}>
+              <thead><tr>
+                <th>Name</th><th>Trigger</th><th>Actions</th>
+              </tr></thead>
+              <tbody>
+                {rules.rows.map((rule) => {
+                  const ruleId = text(rule.id, "");
+                  const steps = Array.isArray(rule.funnelSteps)
+                    ? rule.funnelSteps.map(String).join(" -> ") : "";
+                  return (
+                    <tr key={ruleId}>
+                      <td>
+                        {text(rule.name)}
+                        <div className="small muted">
+                          {CHANNEL_LABELS[text(rule.channel, "")] || text(rule.channel)}
+                          {rule.channel === "webpush"
+                            ? `, ${text(rule.pushSubscriptions, "0")} push device${rule.pushSubscriptions === 1 ? "" : "s"}` : ""}
+                          {rule.enabled ? "" : ", disabled"}
+                          {", last fired "}
+                          {rule.lastFiredAt
+                            ? new Date(String(rule.lastFiredAt)).toLocaleString() : "never"}
+                        </div>
+                      </td>
+                      <td>{text(rule.kind)}: {text(rule.eventName, steps || "-")}</td>
+                      <td>
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          <Button variant="outline" size="sm" disabled={busy === ruleId}
+                            onClick={async () => {
+                              const result = await gapsFetch<Row>(
+                                websiteId, `notifications/${ruleId}/test`,
+                                { method: "POST", body: "{}" });
+                              setNotice(result
+                                ? `Test sent: ${text(result.status, "done")}`
+                                : "The test did not run. Nothing was sent.");
+                              history.reload();
+                              rules.reload();
+                            }}>Test</Button>
+                          {rule.channel === "webpush" && (subscribedEndpoint ? (
+                            <Button variant="outline" size="sm" disabled={busy === ruleId}
+                              onClick={() => unsubscribeDevice(ruleId)}>
+                              Unsubscribe this device
+                            </Button>
+                          ) : (
+                            <Button variant="primary" size="sm" disabled={busy === ruleId}
+                              onClick={() => subscribeDevice(ruleId)}>
+                              Subscribe this device
+                            </Button>
+                          ))}
+                          <Button variant="outline" size="sm" disabled={busy === ruleId}
+                            onClick={async () => {
+                              const result = await gapsFetch(
+                                websiteId, `notifications/${ruleId}`,
+                                { method: "DELETE" });
+                              setNotice(result ? "Rule deleted." : "The rule was not deleted.");
+                              rules.reload();
+                            }}>Delete</Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+      <section className="card" style={card} aria-label="Web push on this device">
+        <h2 style={{ fontSize: 16, marginTop: 0 }}>Web push on this device</h2>
+        <p className="small" style={{ margin: 0 }}>{pushStatus}</p>
       </section>
       <div className="grid-2" style={card}>
         <section className="card" aria-label="Create notification rule">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Create a rule</h2>
           <div style={{ display: "grid", gap: 12 }}>
+            <Field label="Rule name" grow>
+              <input className="input" value={form.name} placeholder="Signup watch"
+                onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            </Field>
             <div style={rowFlex}>
               <Field label="Fire on">
                 <CustomSelect label="Rule kind" value={form.kind}
@@ -1053,8 +1262,9 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                   ]}
                   onChange={(v) => setForm({ ...form, kind: v })} />
               </Field>
-              <Field label={form.kind === "event" ? "Event name" : "Funnel name"} grow>
+              <Field label={form.kind === "event" ? "Event name" : "Funnel steps (comma separated)"} grow>
                 <input className="input" value={form.trigger}
+                  placeholder={form.kind === "event" ? "signup" : "add-to-cart, purchase"}
                   onChange={(e) => setForm({ ...form, trigger: e.target.value })} />
               </Field>
             </div>
@@ -1064,46 +1274,129 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                   options={[
                     { value: "webhook", label: "Webhook" }, { value: "slack", label: "Slack" },
                     { value: "discord", label: "Discord" }, { value: "telegram", label: "Telegram" },
-                    { value: "email", label: "Email" }, { value: "web-push", label: "Web push" },
-                    { value: "feed", label: "In-dashboard feed" },
+                    { value: "email", label: "Email" }, { value: "webpush", label: "Web push" },
                   ]}
                   onChange={(v) => setForm({ ...form, channel: v })} />
               </Field>
-              <Field label="Target" grow>
-                <input className="input" value={form.target} placeholder="https://example.com/hook"
-                  onChange={(e) => setForm({ ...form, target: e.target.value })} />
-              </Field>
+              {form.channel === "webpush" ? (
+                <p className="small muted" style={{ margin: 0, flex: 1, minWidth: 180 }}>
+                  No target address. After creating the rule, subscribe each
+                  device from the rules list above.
+                </p>
+              ) : (
+                <Field label={form.channel === "email" ? "Email address"
+                  : form.channel === "telegram" ? "Chat id" : "Target URL"} grow>
+                  <input className="input" value={form.target}
+                    placeholder={form.channel === "email" ? "ops@example.com"
+                      : form.channel === "telegram" ? "-1001234567890"
+                        : "https://example.com/hook"}
+                    onChange={(e) => setForm({ ...form, target: e.target.value })} />
+                </Field>
+              )}
             </div>
+            {(form.channel === "telegram" || form.channel === "webhook") && (
+              <Field label={form.channel === "telegram"
+                ? "Bot token" : "Signing secret (optional)"} grow>
+                <input className="input" type="password" autoComplete="off" value={form.secret}
+                  onChange={(e) => setForm({ ...form, secret: e.target.value })} />
+              </Field>
+            )}
             <Field label="Message template">
               <textarea className="input" rows={2} value={form.template}
                 onChange={(e) => setForm({ ...form, template: e.target.value })} />
             </Field>
             <p className="small muted" style={{ margin: 0 }}>
-              Variables: {"{{event}} {{website}} {{url}} {{visitor}} {{value}}"}.
-              Preview: {form.template.replace(/\{\{event\}\}/g, form.trigger || "signup")
-                .replace(/\{\{website\}\}/g, "this website").replace(/\{\{url\}\}/g, "/pricing")
-                .replace(/\{\{visitor\}\}/g, "visitor-42").replace(/\{\{value\}\}/g, "1")}
+              Variables: {"{{rule}} {{website}} {{event}} {{path}} {{distinctId}} {{count}} {{steps}} {{time}}"}.
+              Preview: {form.template
+                .replace(/\{\{rule\}\}/g, form.name || "Signup watch")
+                .replace(/\{\{website\}\}/g, "this website")
+                .replace(/\{\{event\}\}/g, form.kind === "event" ? form.trigger || "signup" : "purchase")
+                .replace(/\{\{path\}\}/g, "/pricing")
+                .replace(/\{\{distinctId\}\}/g, "visitor-42")
+                .replace(/\{\{count\}\}/g, "1")
+                .replace(/\{\{steps\}\}/g, form.kind === "funnel"
+                  ? form.trigger.replace(/,/g, " ->") || "add-to-cart -> purchase"
+                  : "add-to-cart -> purchase")
+                .replace(/\{\{time\}\}/g, new Date().toISOString())}
             </p>
-            <Field label="Webhook headers (JSON, optional)">
-              <input className="input" value={form.headers} placeholder='{"x-team":"ops"}'
-                onChange={(e) => setForm({ ...form, headers: e.target.value })} />
-            </Field>
-            <Field label="Payload transform (optional, runs sandboxed on the server)">
-              <textarea className="input" rows={2} value={form.transform} spellCheck={false}
-                placeholder="return { text: payload.message };"
-                style={{ fontFamily: "ui-monospace, monospace", fontSize: 13 }}
-                onChange={(e) => setForm({ ...form, transform: e.target.value })} />
-            </Field>
+            {form.channel === "webhook" && (
+              <>
+                <Field label="Webhook headers (JSON, optional)">
+                  <input className="input" value={form.headers} placeholder='{"x-team":"ops"}'
+                    onChange={(e) => setForm({ ...form, headers: e.target.value })} />
+                </Field>
+                <Field label="Payload transform (JSON object, optional)">
+                  <textarea className="input" rows={2} value={form.transform} spellCheck={false}
+                    placeholder='{"text":"{{event}} happened"}'
+                    style={{ fontFamily: "ui-monospace, monospace", fontSize: 13 }}
+                    onChange={(e) => setForm({ ...form, transform: e.target.value })} />
+                </Field>
+              </>
+            )}
             <div><Button variant="primary" onClick={async () => {
-              if (!form.trigger.trim()) { setNotice("Name the event or funnel first."); return; }
-              let headers: Row = {};
+              const trigger = form.trigger.trim();
+              if (!trigger) { setNotice("Name the event or funnel steps first."); return; }
+              const funnelSteps = trigger.split(/,|->/)
+                .map((step) => step.trim()).filter(Boolean);
+              if (form.kind === "funnel" && funnelSteps.length < 2) {
+                setNotice("A funnel rule needs at least two steps, comma separated.");
+                return;
+              }
+              if (form.channel !== "webpush" && !form.target.trim()) {
+                setNotice("Add where this should be delivered.");
+                return;
+              }
+              if (form.channel === "telegram" && !form.secret.trim()) {
+                setNotice("Telegram needs the bot token.");
+                return;
+              }
+              let customHeaders: Row = {};
               if (form.headers.trim()) {
-                try { headers = JSON.parse(form.headers) as Row; }
+                try { customHeaders = JSON.parse(form.headers) as Row; }
                 catch { setNotice("Headers need to be valid JSON."); return; }
               }
-              const ok = await postForm(websiteId, "notifications/rules",
-                { ...form, headers }, setNotice, "Rule created.");
-              if (ok) rules.reload();
+              let transform: Row | undefined;
+              if (form.transform.trim()) {
+                try {
+                  const parsed = JSON.parse(form.transform) as unknown;
+                  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+                    setNotice("The payload transform needs to be a JSON object.");
+                    return;
+                  }
+                  transform = parsed as Row;
+                } catch { setNotice("The payload transform needs to be valid JSON."); return; }
+              }
+              const created = await gapsFetch<Row>(websiteId, "notifications/rules", {
+                method: "POST",
+                body: JSON.stringify({
+                  name: form.name.trim() || "Notification rule",
+                  kind: form.kind,
+                  ...(form.kind === "event"
+                    ? { eventName: trigger } : { funnelSteps }),
+                  channel: form.channel,
+                  ...(form.channel === "webpush"
+                    ? {} : { channelTarget: form.target.trim() }),
+                  ...(form.secret.trim()
+                    ? { channelSecret: form.secret.trim() } : {}),
+                  template: form.template,
+                  ...(form.channel === "webhook"
+                    ? { customHeaders, ...(transform ? { transform } : {}) } : {}),
+                }),
+              });
+              if (!created) {
+                setNotice("The server did not accept that yet. Nothing was saved.");
+                return;
+              }
+              setForm({ ...form, trigger: "", target: "", secret: "" });
+              rules.reload();
+              if (form.channel === "webpush" && permission === "granted"
+                && pushKey?.publicKey && text(created.id, "")) {
+                await subscribeDevice(text(created.id, ""));
+              } else if (form.channel === "webpush") {
+                setNotice("Rule created. Now use Subscribe this device on it in the rules list.");
+              } else {
+                setNotice("Rule created.");
+              }
             }}>Create rule</Button></div>
           </div>
         </section>
@@ -1113,8 +1406,8 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
             emptyHint="Every delivery from these rules is logged here."
             columns={[
               { key: "message", label: "Message", format: (v, r) => text(v ?? r.event) },
-              { key: "channel", label: "Channel" },
               { key: "status", label: "Status" },
+              { key: "delivered", label: "Delivered" },
               { key: "createdAt", label: "When", format: (v) => v ? new Date(String(v)).toLocaleString() : "-" },
             ]} />
         </section>

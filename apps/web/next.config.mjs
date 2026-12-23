@@ -52,6 +52,16 @@ const nextConfig = {
         ],
       },
       {
+        // The web push service worker must always be revalidated so a
+        // fixed worker reaches subscribed devices promptly, and it is
+        // allowed the root scope it registers with.
+        source: "/pulse-push-sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+      {
         // Embeds are the one surface other sites may frame. The embed
         // page itself only renders shares marked embeddable, without a
         // password, so this header never exposes a private dashboard.

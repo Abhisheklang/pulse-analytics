@@ -279,6 +279,96 @@ export const operations = {
   patchMyApiKey: { operationId: 'patchMyApiKey', method: 'patch', path: '/api/me/api-keys/{keyId}', pathParams: ['keyId'], queryParams: [], hasBody: true },
   getPulseWebsitesWebsiteIdStatusPage: { operationId: 'getPulseWebsitesWebsiteIdStatusPage', method: 'get', path: '/api/pulse/websites/{websiteId}/status-page', pathParams: ['websiteId'], queryParams: [], hasBody: false },
   putPulseWebsitesWebsiteIdStatusPage: { operationId: 'putPulseWebsitesWebsiteIdStatusPage', method: 'put', path: '/api/pulse/websites/{websiteId}/status-page', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGaps: { operationId: 'getPulseWebsitesWebsiteIdGaps', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGaps: { operationId: 'postPulseWebsitesWebsiteIdGaps', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsOverview: { operationId: 'getPulseWebsitesWebsiteIdGapsOverview', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/overview', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsFlags: { operationId: 'getPulseWebsitesWebsiteIdGapsFlags', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/flags', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsFlags: { operationId: 'postPulseWebsitesWebsiteIdGapsFlags', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/flags', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  postPulseWebsitesWebsiteIdGapsFlagsEvaluate: { operationId: 'postPulseWebsitesWebsiteIdGapsFlagsEvaluate', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/flags/evaluate', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  patchPulseWebsitesWebsiteIdGapsFlagsFlagId: { operationId: 'patchPulseWebsitesWebsiteIdGapsFlagsFlagId', method: 'patch', path: '/api/pulse/websites/{websiteId}/gaps/flags/{flagId}', pathParams: ['websiteId', 'flagId'], queryParams: [], hasBody: true },
+  deletePulseWebsitesWebsiteIdGapsFlagsFlagId: { operationId: 'deletePulseWebsitesWebsiteIdGapsFlagsFlagId', method: 'delete', path: '/api/pulse/websites/{websiteId}/gaps/flags/{flagId}', pathParams: ['websiteId', 'flagId'], queryParams: [], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsGroups: { operationId: 'getPulseWebsitesWebsiteIdGapsGroups', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/groups', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsGroups: { operationId: 'postPulseWebsitesWebsiteIdGapsGroups', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/groups', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  postPulseWebsitesWebsiteIdGapsGroupsAssign: { operationId: 'postPulseWebsitesWebsiteIdGapsGroupsAssign', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/groups/assign', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsGroupsHeavyUsers: { operationId: 'getPulseWebsitesWebsiteIdGapsGroupsHeavyUsers', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/groups/heavy-users', pathParams: ['websiteId'], queryParams: ['days', 'limit'], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsGroupsFunnel: { operationId: 'postPulseWebsitesWebsiteIdGapsGroupsFunnel', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/groups/funnel', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  postPulseWebsitesWebsiteIdGapsGroupsRetention: { operationId: 'postPulseWebsitesWebsiteIdGapsGroupsRetention', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/groups/retention', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsGroupsGroupIdMembers: { operationId: 'getPulseWebsitesWebsiteIdGapsGroupsGroupIdMembers', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/groups/{groupId}/members', pathParams: ['websiteId', 'groupId'], queryParams: ['days'], hasBody: false },
+  deletePulseWebsitesWebsiteIdGapsGroupsGroupId: { operationId: 'deletePulseWebsitesWebsiteIdGapsGroupsGroupId', method: 'delete', path: '/api/pulse/websites/{websiteId}/gaps/groups/{groupId}', pathParams: ['websiteId', 'groupId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsGroupsCounters: { operationId: 'postPulseWebsitesWebsiteIdGapsGroupsCounters', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/groups/counters', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsCounters: { operationId: 'getPulseWebsitesWebsiteIdGapsCounters', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/counters', pathParams: ['websiteId'], queryParams: ['distinctId'], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsCounters: { operationId: 'postPulseWebsitesWebsiteIdGapsCounters', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/counters', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsImports: { operationId: 'getPulseWebsitesWebsiteIdGapsImports', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/imports', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsImports: { operationId: 'postPulseWebsitesWebsiteIdGapsImports', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/imports', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  postPulseWebsitesWebsiteIdGapsImportsJobIdRetry: { operationId: 'postPulseWebsitesWebsiteIdGapsImportsJobIdRetry', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/imports/{jobId}/retry', pathParams: ['websiteId', 'jobId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsImportsBulk: { operationId: 'postPulseWebsitesWebsiteIdGapsImportsBulk', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/imports/bulk', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsNotifications: { operationId: 'getPulseWebsitesWebsiteIdGapsNotifications', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/notifications', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsNotifications: { operationId: 'postPulseWebsitesWebsiteIdGapsNotifications', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/notifications', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  postPulseWebsitesWebsiteIdGapsNotificationsEvaluate: { operationId: 'postPulseWebsitesWebsiteIdGapsNotificationsEvaluate', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/notifications/evaluate', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  patchPulseWebsitesWebsiteIdGapsNotificationsRuleId: { operationId: 'patchPulseWebsitesWebsiteIdGapsNotificationsRuleId', method: 'patch', path: '/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}', pathParams: ['websiteId', 'ruleId'], queryParams: [], hasBody: true },
+  deletePulseWebsitesWebsiteIdGapsNotificationsRuleId: { operationId: 'deletePulseWebsitesWebsiteIdGapsNotificationsRuleId', method: 'delete', path: '/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}', pathParams: ['websiteId', 'ruleId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsNotificationsRuleIdTest: { operationId: 'postPulseWebsitesWebsiteIdGapsNotificationsRuleIdTest', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/test', pathParams: ['websiteId', 'ruleId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions: { operationId: 'postPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/push-subscriptions', pathParams: ['websiteId', 'ruleId'], queryParams: [], hasBody: true },
+  deletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions: { operationId: 'deletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions', method: 'delete', path: '/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/push-subscriptions', pathParams: ['websiteId', 'ruleId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsNotificationsRules: { operationId: 'getPulseWebsitesWebsiteIdGapsNotificationsRules', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/notifications/rules', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsNotificationsRules: { operationId: 'postPulseWebsitesWebsiteIdGapsNotificationsRules', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/notifications/rules', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsNotificationsHistory: { operationId: 'getPulseWebsitesWebsiteIdGapsNotificationsHistory', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/notifications/history', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsNotificationsPushPublicKey: { operationId: 'getPulseWebsitesWebsiteIdGapsNotificationsPushPublicKey', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/notifications/push-public-key', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsAi: { operationId: 'getPulseWebsitesWebsiteIdGapsAi', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/ai', pathParams: ['websiteId'], queryParams: ['days'], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsAiIngest: { operationId: 'postPulseWebsitesWebsiteIdGapsAiIngest', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/ai/ingest', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsAiGenerations: { operationId: 'getPulseWebsitesWebsiteIdGapsAiGenerations', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/ai/generations', pathParams: ['websiteId'], queryParams: ['days'], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsAiConfig: { operationId: 'postPulseWebsitesWebsiteIdGapsAiConfig', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/ai/config', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsCaptcha: { operationId: 'getPulseWebsitesWebsiteIdGapsCaptcha', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/captcha', pathParams: ['websiteId'], queryParams: ['days'], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsCaptcha: { operationId: 'postPulseWebsitesWebsiteIdGapsCaptcha', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/captcha', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  patchPulseWebsitesWebsiteIdGapsCaptchaProjectId: { operationId: 'patchPulseWebsitesWebsiteIdGapsCaptchaProjectId', method: 'patch', path: '/api/pulse/websites/{websiteId}/gaps/captcha/{projectId}', pathParams: ['websiteId', 'projectId'], queryParams: [], hasBody: true },
+  deletePulseWebsitesWebsiteIdGapsCaptchaProjectId: { operationId: 'deletePulseWebsitesWebsiteIdGapsCaptchaProjectId', method: 'delete', path: '/api/pulse/websites/{websiteId}/gaps/captcha/{projectId}', pathParams: ['websiteId', 'projectId'], queryParams: [], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsCaptchaStats: { operationId: 'getPulseWebsitesWebsiteIdGapsCaptchaStats', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/captcha/stats', pathParams: ['websiteId'], queryParams: ['days'], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsCaptchaConfig: { operationId: 'postPulseWebsitesWebsiteIdGapsCaptchaConfig', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/captcha/config', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsBots: { operationId: 'getPulseWebsitesWebsiteIdGapsBots', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/bots', pathParams: ['websiteId'], queryParams: ['days'], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsBotsConfig: { operationId: 'getPulseWebsitesWebsiteIdGapsBotsConfig', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/bots/config', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsBotsConfig: { operationId: 'postPulseWebsitesWebsiteIdGapsBotsConfig', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/bots/config', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  patchPulseWebsitesWebsiteIdGapsBotsConfig: { operationId: 'patchPulseWebsitesWebsiteIdGapsBotsConfig', method: 'patch', path: '/api/pulse/websites/{websiteId}/gaps/bots/config', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  postPulseWebsitesWebsiteIdGapsBotsExclusions: { operationId: 'postPulseWebsitesWebsiteIdGapsBotsExclusions', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/bots/exclusions', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsSegments: { operationId: 'getPulseWebsitesWebsiteIdGapsSegments', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/segments', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsSegments: { operationId: 'postPulseWebsitesWebsiteIdGapsSegments', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/segments', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  deletePulseWebsitesWebsiteIdGapsSegmentsSegmentId: { operationId: 'deletePulseWebsitesWebsiteIdGapsSegmentsSegmentId', method: 'delete', path: '/api/pulse/websites/{websiteId}/gaps/segments/{segmentId}', pathParams: ['websiteId', 'segmentId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsApiKeys: { operationId: 'postPulseWebsitesWebsiteIdGapsApiKeys', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/api-keys', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsUsage: { operationId: 'getPulseWebsitesWebsiteIdGapsUsage', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/usage', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsTransfer: { operationId: 'postPulseWebsitesWebsiteIdGapsTransfer', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/transfer', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsPreferences: { operationId: 'getPulseWebsitesWebsiteIdGapsPreferences', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/preferences', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  patchPulseWebsitesWebsiteIdGapsPreferences: { operationId: 'patchPulseWebsitesWebsiteIdGapsPreferences', method: 'patch', path: '/api/pulse/websites/{websiteId}/gaps/preferences', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  postPulseWebsitesWebsiteIdGapsPreferences: { operationId: 'postPulseWebsitesWebsiteIdGapsPreferences', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/preferences', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsTracker: { operationId: 'getPulseWebsitesWebsiteIdGapsTracker', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/tracker', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsTracker: { operationId: 'postPulseWebsitesWebsiteIdGapsTracker', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/tracker', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  patchPulseWebsitesWebsiteIdGapsTracker: { operationId: 'patchPulseWebsitesWebsiteIdGapsTracker', method: 'patch', path: '/api/pulse/websites/{websiteId}/gaps/tracker', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsReplayConfig: { operationId: 'getPulseWebsitesWebsiteIdGapsReplayConfig', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/replay/config', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsReplayConfig: { operationId: 'postPulseWebsitesWebsiteIdGapsReplayConfig', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/replay/config', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  patchPulseWebsitesWebsiteIdGapsReplayConfig: { operationId: 'patchPulseWebsitesWebsiteIdGapsReplayConfig', method: 'patch', path: '/api/pulse/websites/{websiteId}/gaps/replay/config', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsReplayRageClicks: { operationId: 'getPulseWebsitesWebsiteIdGapsReplayRageClicks', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/replay/rage-clicks', pathParams: ['websiteId'], queryParams: ['days'], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsChannels: { operationId: 'getPulseWebsitesWebsiteIdGapsChannels', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/channels', pathParams: ['websiteId'], queryParams: ['days'], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsNetwork: { operationId: 'getPulseWebsitesWebsiteIdGapsNetwork', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/network', pathParams: ['websiteId'], queryParams: ['days'], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsPerformancePhases: { operationId: 'getPulseWebsitesWebsiteIdGapsPerformancePhases', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/performance/phases', pathParams: ['websiteId'], queryParams: ['days'], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsOrgApiKeys: { operationId: 'getPulseWebsitesWebsiteIdGapsOrgApiKeys', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/org/api-keys', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsOrgApiKeys: { operationId: 'postPulseWebsitesWebsiteIdGapsOrgApiKeys', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/org/api-keys', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsOrgApiUsage: { operationId: 'getPulseWebsitesWebsiteIdGapsOrgApiUsage', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/org/api-usage', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  getPulseWebsitesWebsiteIdGapsOrgSegments: { operationId: 'getPulseWebsitesWebsiteIdGapsOrgSegments', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/org/segments', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsOrgSegments: { operationId: 'postPulseWebsitesWebsiteIdGapsOrgSegments', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/org/segments', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPulseWebsitesWebsiteIdGapsSettings: { operationId: 'getPulseWebsitesWebsiteIdGapsSettings', method: 'get', path: '/api/pulse/websites/{websiteId}/gaps/settings', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  postPulseWebsitesWebsiteIdGapsSettings: { operationId: 'postPulseWebsitesWebsiteIdGapsSettings', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/settings', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  patchPulseWebsitesWebsiteIdGapsSettings: { operationId: 'patchPulseWebsitesWebsiteIdGapsSettings', method: 'patch', path: '/api/pulse/websites/{websiteId}/gaps/settings', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  postPulseWebsitesWebsiteIdGapsSql: { operationId: 'postPulseWebsitesWebsiteIdGapsSql', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/sql', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  postPulseWebsitesWebsiteIdGapsSqlGenerate: { operationId: 'postPulseWebsitesWebsiteIdGapsSqlGenerate', method: 'post', path: '/api/pulse/websites/{websiteId}/gaps/sql/generate', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getPublicGaps: { operationId: 'getPublicGaps', method: 'get', path: '/api/public/gaps', pathParams: [], queryParams: [], hasBody: false },
+  postPublicGapsFlagsEvaluate: { operationId: 'postPublicGapsFlagsEvaluate', method: 'post', path: '/api/public/gaps/flags/evaluate', pathParams: [], queryParams: [], hasBody: true },
+  getPublicGapsFlagsConfig: { operationId: 'getPublicGapsFlagsConfig', method: 'get', path: '/api/public/gaps/flags/config', pathParams: [], queryParams: ['websiteId', 'subjectId'], hasBody: false },
+  postPublicGapsFlagsConfig: { operationId: 'postPublicGapsFlagsConfig', method: 'post', path: '/api/public/gaps/flags/config', pathParams: [], queryParams: [], hasBody: true },
+  postPublicGapsFlagsConvert: { operationId: 'postPublicGapsFlagsConvert', method: 'post', path: '/api/public/gaps/flags/convert', pathParams: [], queryParams: [], hasBody: true },
+  postPublicGapsGroupsIdentify: { operationId: 'postPublicGapsGroupsIdentify', method: 'post', path: '/api/public/gaps/groups/identify', pathParams: [], queryParams: [], hasBody: true },
+  postPublicGapsCounters: { operationId: 'postPublicGapsCounters', method: 'post', path: '/api/public/gaps/counters', pathParams: [], queryParams: [], hasBody: true },
+  postPublicGapsAiIngest: { operationId: 'postPublicGapsAiIngest', method: 'post', path: '/api/public/gaps/ai/ingest', pathParams: [], queryParams: [], hasBody: true },
+  postPublicGapsCaptchaChallenge: { operationId: 'postPublicGapsCaptchaChallenge', method: 'post', path: '/api/public/gaps/captcha/challenge', pathParams: [], queryParams: [], hasBody: true },
+  postPublicGapsCaptchaValidate: { operationId: 'postPublicGapsCaptchaValidate', method: 'post', path: '/api/public/gaps/captcha/validate', pathParams: [], queryParams: [], hasBody: true },
+  postPublicGapsCaptchaVerify: { operationId: 'postPublicGapsCaptchaVerify', method: 'post', path: '/api/public/gaps/captcha/verify', pathParams: [], queryParams: [], hasBody: true },
 } as const satisfies Record<string, OperationDefinition>;
 
 export type OperationId = keyof typeof operations;
@@ -1390,6 +1480,415 @@ export interface OperationTypes {
     requestBody: Record<string, unknown>;
     responses: { 200: unknown };
   };
+  getPulseWebsitesWebsiteIdGaps: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGaps: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsOverview: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsFlags: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsFlags: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsFlagsEvaluate: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  patchPulseWebsitesWebsiteIdGapsFlagsFlagId: {
+    parameters: { path: { websiteId: string; flagId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  deletePulseWebsitesWebsiteIdGapsFlagsFlagId: {
+    parameters: { path: { websiteId: string; flagId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsGroups: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsGroups: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsGroupsAssign: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsGroupsHeavyUsers: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue; limit?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsGroupsFunnel: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsGroupsRetention: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsGroupsGroupIdMembers: {
+    parameters: { path: { websiteId: string; groupId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  deletePulseWebsitesWebsiteIdGapsGroupsGroupId: {
+    parameters: { path: { websiteId: string; groupId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsGroupsCounters: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsCounters: {
+    parameters: { path: { websiteId: string }; query: { distinctId?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsCounters: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsImports: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsImports: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsImportsJobIdRetry: {
+    parameters: { path: { websiteId: string; jobId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsImportsBulk: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsNotifications: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsNotifications: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsNotificationsEvaluate: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  patchPulseWebsitesWebsiteIdGapsNotificationsRuleId: {
+    parameters: { path: { websiteId: string; ruleId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  deletePulseWebsitesWebsiteIdGapsNotificationsRuleId: {
+    parameters: { path: { websiteId: string; ruleId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsNotificationsRuleIdTest: {
+    parameters: { path: { websiteId: string; ruleId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions: {
+    parameters: { path: { websiteId: string; ruleId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  deletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions: {
+    parameters: { path: { websiteId: string; ruleId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsNotificationsRules: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsNotificationsRules: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsNotificationsHistory: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsNotificationsPushPublicKey: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsAi: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsAiIngest: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsAiGenerations: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsAiConfig: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsCaptcha: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsCaptcha: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  patchPulseWebsitesWebsiteIdGapsCaptchaProjectId: {
+    parameters: { path: { websiteId: string; projectId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  deletePulseWebsitesWebsiteIdGapsCaptchaProjectId: {
+    parameters: { path: { websiteId: string; projectId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsCaptchaStats: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsCaptchaConfig: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsBots: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsBotsConfig: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsBotsConfig: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  patchPulseWebsitesWebsiteIdGapsBotsConfig: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsBotsExclusions: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsSegments: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsSegments: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  deletePulseWebsitesWebsiteIdGapsSegmentsSegmentId: {
+    parameters: { path: { websiteId: string; segmentId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsApiKeys: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsUsage: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsTransfer: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsPreferences: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  patchPulseWebsitesWebsiteIdGapsPreferences: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsPreferences: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsTracker: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsTracker: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  patchPulseWebsitesWebsiteIdGapsTracker: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsReplayConfig: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsReplayConfig: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  patchPulseWebsitesWebsiteIdGapsReplayConfig: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsReplayRageClicks: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsChannels: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsNetwork: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsPerformancePhases: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsOrgApiKeys: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsOrgApiKeys: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsOrgApiUsage: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsOrgSegments: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsOrgSegments: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPulseWebsitesWebsiteIdGapsSettings: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsSettings: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  patchPulseWebsitesWebsiteIdGapsSettings: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsSql: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPulseWebsitesWebsiteIdGapsSqlGenerate: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPublicGaps: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postPublicGapsFlagsEvaluate: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getPublicGapsFlagsConfig: {
+    parameters: { path: Record<string, never>; query: { websiteId?: QueryValue; subjectId?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  postPublicGapsFlagsConfig: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPublicGapsFlagsConvert: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPublicGapsGroupsIdentify: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPublicGapsCounters: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPublicGapsAiIngest: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPublicGapsCaptchaChallenge: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPublicGapsCaptchaValidate: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  postPublicGapsCaptchaVerify: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
 }
 
 export interface paths {
@@ -2020,6 +2519,224 @@ export interface paths {
   '/api/pulse/websites/{websiteId}/status-page': {
     get: OperationTypes['getPulseWebsitesWebsiteIdStatusPage'];
     put: OperationTypes['putPulseWebsitesWebsiteIdStatusPage'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGaps'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGaps'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/overview': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsOverview'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/flags': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsFlags'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsFlags'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/flags/evaluate': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsFlagsEvaluate'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/flags/{flagId}': {
+    patch: OperationTypes['patchPulseWebsitesWebsiteIdGapsFlagsFlagId'];
+    delete: OperationTypes['deletePulseWebsitesWebsiteIdGapsFlagsFlagId'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/groups': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsGroups'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsGroups'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/groups/assign': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsGroupsAssign'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/groups/heavy-users': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsGroupsHeavyUsers'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/groups/funnel': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsGroupsFunnel'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/groups/retention': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsGroupsRetention'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/groups/{groupId}/members': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsGroupsGroupIdMembers'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/groups/{groupId}': {
+    delete: OperationTypes['deletePulseWebsitesWebsiteIdGapsGroupsGroupId'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/groups/counters': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsGroupsCounters'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/counters': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsCounters'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsCounters'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/imports': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsImports'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsImports'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/imports/{jobId}/retry': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsImportsJobIdRetry'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/imports/bulk': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsImportsBulk'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/notifications': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsNotifications'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsNotifications'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/notifications/evaluate': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsNotificationsEvaluate'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}': {
+    patch: OperationTypes['patchPulseWebsitesWebsiteIdGapsNotificationsRuleId'];
+    delete: OperationTypes['deletePulseWebsitesWebsiteIdGapsNotificationsRuleId'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/test': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsNotificationsRuleIdTest'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/push-subscriptions': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions'];
+    delete: OperationTypes['deletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/notifications/rules': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsNotificationsRules'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsNotificationsRules'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/notifications/history': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsNotificationsHistory'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/notifications/push-public-key': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsNotificationsPushPublicKey'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/ai': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsAi'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/ai/ingest': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsAiIngest'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/ai/generations': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsAiGenerations'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/ai/config': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsAiConfig'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/captcha': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsCaptcha'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsCaptcha'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/captcha/{projectId}': {
+    patch: OperationTypes['patchPulseWebsitesWebsiteIdGapsCaptchaProjectId'];
+    delete: OperationTypes['deletePulseWebsitesWebsiteIdGapsCaptchaProjectId'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/captcha/stats': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsCaptchaStats'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/captcha/config': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsCaptchaConfig'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/bots': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsBots'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/bots/config': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsBotsConfig'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsBotsConfig'];
+    patch: OperationTypes['patchPulseWebsitesWebsiteIdGapsBotsConfig'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/bots/exclusions': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsBotsExclusions'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/segments': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsSegments'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsSegments'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/segments/{segmentId}': {
+    delete: OperationTypes['deletePulseWebsitesWebsiteIdGapsSegmentsSegmentId'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/api-keys': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsApiKeys'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/usage': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsUsage'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/transfer': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsTransfer'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/preferences': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsPreferences'];
+    patch: OperationTypes['patchPulseWebsitesWebsiteIdGapsPreferences'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsPreferences'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/tracker': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsTracker'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsTracker'];
+    patch: OperationTypes['patchPulseWebsitesWebsiteIdGapsTracker'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/replay/config': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsReplayConfig'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsReplayConfig'];
+    patch: OperationTypes['patchPulseWebsitesWebsiteIdGapsReplayConfig'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/replay/rage-clicks': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsReplayRageClicks'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/channels': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsChannels'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/network': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsNetwork'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/performance/phases': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsPerformancePhases'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/org/api-keys': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsOrgApiKeys'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsOrgApiKeys'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/org/api-usage': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsOrgApiUsage'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/org/segments': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsOrgSegments'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsOrgSegments'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/settings': {
+    get: OperationTypes['getPulseWebsitesWebsiteIdGapsSettings'];
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsSettings'];
+    patch: OperationTypes['patchPulseWebsitesWebsiteIdGapsSettings'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/sql': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsSql'];
+  };
+  '/api/pulse/websites/{websiteId}/gaps/sql/generate': {
+    post: OperationTypes['postPulseWebsitesWebsiteIdGapsSqlGenerate'];
+  };
+  '/api/public/gaps': {
+    get: OperationTypes['getPublicGaps'];
+  };
+  '/api/public/gaps/flags/evaluate': {
+    post: OperationTypes['postPublicGapsFlagsEvaluate'];
+  };
+  '/api/public/gaps/flags/config': {
+    get: OperationTypes['getPublicGapsFlagsConfig'];
+    post: OperationTypes['postPublicGapsFlagsConfig'];
+  };
+  '/api/public/gaps/flags/convert': {
+    post: OperationTypes['postPublicGapsFlagsConvert'];
+  };
+  '/api/public/gaps/groups/identify': {
+    post: OperationTypes['postPublicGapsGroupsIdentify'];
+  };
+  '/api/public/gaps/counters': {
+    post: OperationTypes['postPublicGapsCounters'];
+  };
+  '/api/public/gaps/ai/ingest': {
+    post: OperationTypes['postPublicGapsAiIngest'];
+  };
+  '/api/public/gaps/captcha/challenge': {
+    post: OperationTypes['postPublicGapsCaptchaChallenge'];
+  };
+  '/api/public/gaps/captcha/validate': {
+    post: OperationTypes['postPublicGapsCaptchaValidate'];
+  };
+  '/api/public/gaps/captcha/verify': {
+    post: OperationTypes['postPublicGapsCaptchaVerify'];
   };
 }
 
@@ -5216,6 +5933,473 @@ export interface PutPulseWebsitesWebsiteIdStatusPageInput {
   [key: string]: unknown;
 }
 
+export interface GetPulseWebsitesWebsiteIdGapsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsOverviewInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsFlagsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsFlagsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsFlagsEvaluateInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PatchPulseWebsitesWebsiteIdGapsFlagsFlagIdInput {
+  websiteId: string;
+  flagId: string;
+  [key: string]: unknown;
+}
+
+export interface DeletePulseWebsitesWebsiteIdGapsFlagsFlagIdInput {
+  websiteId: string;
+  flagId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsGroupsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsGroupsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsGroupsAssignInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsGroupsHeavyUsersInput {
+  websiteId: string;
+  days?: QueryValue;
+  limit?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsGroupsFunnelInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsGroupsRetentionInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsGroupsGroupIdMembersInput {
+  websiteId: string;
+  groupId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface DeletePulseWebsitesWebsiteIdGapsGroupsGroupIdInput {
+  websiteId: string;
+  groupId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsGroupsCountersInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsCountersInput {
+  websiteId: string;
+  distinctId?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsCountersInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsImportsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsImportsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsImportsJobIdRetryInput {
+  websiteId: string;
+  jobId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsImportsBulkInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsNotificationsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsNotificationsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsNotificationsEvaluateInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PatchPulseWebsitesWebsiteIdGapsNotificationsRuleIdInput {
+  websiteId: string;
+  ruleId: string;
+  [key: string]: unknown;
+}
+
+export interface DeletePulseWebsitesWebsiteIdGapsNotificationsRuleIdInput {
+  websiteId: string;
+  ruleId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsNotificationsRuleIdTestInput {
+  websiteId: string;
+  ruleId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptionsInput {
+  websiteId: string;
+  ruleId: string;
+  [key: string]: unknown;
+}
+
+export interface DeletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptionsInput {
+  websiteId: string;
+  ruleId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsNotificationsRulesInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsNotificationsRulesInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsNotificationsHistoryInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsNotificationsPushPublicKeyInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsAiInput {
+  websiteId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsAiIngestInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsAiGenerationsInput {
+  websiteId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsAiConfigInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsCaptchaInput {
+  websiteId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsCaptchaInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PatchPulseWebsitesWebsiteIdGapsCaptchaProjectIdInput {
+  websiteId: string;
+  projectId: string;
+  [key: string]: unknown;
+}
+
+export interface DeletePulseWebsitesWebsiteIdGapsCaptchaProjectIdInput {
+  websiteId: string;
+  projectId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsCaptchaStatsInput {
+  websiteId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsCaptchaConfigInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsBotsInput {
+  websiteId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsBotsConfigInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsBotsConfigInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PatchPulseWebsitesWebsiteIdGapsBotsConfigInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsBotsExclusionsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsSegmentsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsSegmentsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface DeletePulseWebsitesWebsiteIdGapsSegmentsSegmentIdInput {
+  websiteId: string;
+  segmentId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsApiKeysInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsUsageInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsTransferInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsPreferencesInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PatchPulseWebsitesWebsiteIdGapsPreferencesInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsPreferencesInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsTrackerInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsTrackerInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PatchPulseWebsitesWebsiteIdGapsTrackerInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsReplayConfigInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsReplayConfigInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PatchPulseWebsitesWebsiteIdGapsReplayConfigInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsReplayRageClicksInput {
+  websiteId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsChannelsInput {
+  websiteId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsNetworkInput {
+  websiteId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsPerformancePhasesInput {
+  websiteId: string;
+  days?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsOrgApiKeysInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsOrgApiKeysInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsOrgApiUsageInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsOrgSegmentsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsOrgSegmentsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPulseWebsitesWebsiteIdGapsSettingsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsSettingsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PatchPulseWebsitesWebsiteIdGapsSettingsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsSqlInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface PostPulseWebsitesWebsiteIdGapsSqlGenerateInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetPublicGapsInput {
+  [key: string]: unknown;
+}
+
+export interface PostPublicGapsFlagsEvaluateInput {
+  [key: string]: unknown;
+}
+
+export interface GetPublicGapsFlagsConfigInput {
+  websiteId?: QueryValue;
+  subjectId?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface PostPublicGapsFlagsConfigInput {
+  [key: string]: unknown;
+}
+
+export interface PostPublicGapsFlagsConvertInput {
+  [key: string]: unknown;
+}
+
+export interface PostPublicGapsGroupsIdentifyInput {
+  [key: string]: unknown;
+}
+
+export interface PostPublicGapsCountersInput {
+  [key: string]: unknown;
+}
+
+export interface PostPublicGapsAiIngestInput {
+  [key: string]: unknown;
+}
+
+export interface PostPublicGapsCaptchaChallengeInput {
+  [key: string]: unknown;
+}
+
+export interface PostPublicGapsCaptchaValidateInput {
+  [key: string]: unknown;
+}
+
+export interface PostPublicGapsCaptchaVerifyInput {
+  [key: string]: unknown;
+}
+
 export interface OperationInputs {
   createWebsite: CreateWebsiteInput;
   createWebsiteAnnotation: CreateWebsiteAnnotationInput;
@@ -5475,6 +6659,96 @@ export interface OperationInputs {
   patchMyApiKey: PatchMyApiKeyInput;
   getPulseWebsitesWebsiteIdStatusPage: GetPulseWebsitesWebsiteIdStatusPageInput;
   putPulseWebsitesWebsiteIdStatusPage: PutPulseWebsitesWebsiteIdStatusPageInput;
+  getPulseWebsitesWebsiteIdGaps: GetPulseWebsitesWebsiteIdGapsInput;
+  postPulseWebsitesWebsiteIdGaps: PostPulseWebsitesWebsiteIdGapsInput;
+  getPulseWebsitesWebsiteIdGapsOverview: GetPulseWebsitesWebsiteIdGapsOverviewInput;
+  getPulseWebsitesWebsiteIdGapsFlags: GetPulseWebsitesWebsiteIdGapsFlagsInput;
+  postPulseWebsitesWebsiteIdGapsFlags: PostPulseWebsitesWebsiteIdGapsFlagsInput;
+  postPulseWebsitesWebsiteIdGapsFlagsEvaluate: PostPulseWebsitesWebsiteIdGapsFlagsEvaluateInput;
+  patchPulseWebsitesWebsiteIdGapsFlagsFlagId: PatchPulseWebsitesWebsiteIdGapsFlagsFlagIdInput;
+  deletePulseWebsitesWebsiteIdGapsFlagsFlagId: DeletePulseWebsitesWebsiteIdGapsFlagsFlagIdInput;
+  getPulseWebsitesWebsiteIdGapsGroups: GetPulseWebsitesWebsiteIdGapsGroupsInput;
+  postPulseWebsitesWebsiteIdGapsGroups: PostPulseWebsitesWebsiteIdGapsGroupsInput;
+  postPulseWebsitesWebsiteIdGapsGroupsAssign: PostPulseWebsitesWebsiteIdGapsGroupsAssignInput;
+  getPulseWebsitesWebsiteIdGapsGroupsHeavyUsers: GetPulseWebsitesWebsiteIdGapsGroupsHeavyUsersInput;
+  postPulseWebsitesWebsiteIdGapsGroupsFunnel: PostPulseWebsitesWebsiteIdGapsGroupsFunnelInput;
+  postPulseWebsitesWebsiteIdGapsGroupsRetention: PostPulseWebsitesWebsiteIdGapsGroupsRetentionInput;
+  getPulseWebsitesWebsiteIdGapsGroupsGroupIdMembers: GetPulseWebsitesWebsiteIdGapsGroupsGroupIdMembersInput;
+  deletePulseWebsitesWebsiteIdGapsGroupsGroupId: DeletePulseWebsitesWebsiteIdGapsGroupsGroupIdInput;
+  postPulseWebsitesWebsiteIdGapsGroupsCounters: PostPulseWebsitesWebsiteIdGapsGroupsCountersInput;
+  getPulseWebsitesWebsiteIdGapsCounters: GetPulseWebsitesWebsiteIdGapsCountersInput;
+  postPulseWebsitesWebsiteIdGapsCounters: PostPulseWebsitesWebsiteIdGapsCountersInput;
+  getPulseWebsitesWebsiteIdGapsImports: GetPulseWebsitesWebsiteIdGapsImportsInput;
+  postPulseWebsitesWebsiteIdGapsImports: PostPulseWebsitesWebsiteIdGapsImportsInput;
+  postPulseWebsitesWebsiteIdGapsImportsJobIdRetry: PostPulseWebsitesWebsiteIdGapsImportsJobIdRetryInput;
+  postPulseWebsitesWebsiteIdGapsImportsBulk: PostPulseWebsitesWebsiteIdGapsImportsBulkInput;
+  getPulseWebsitesWebsiteIdGapsNotifications: GetPulseWebsitesWebsiteIdGapsNotificationsInput;
+  postPulseWebsitesWebsiteIdGapsNotifications: PostPulseWebsitesWebsiteIdGapsNotificationsInput;
+  postPulseWebsitesWebsiteIdGapsNotificationsEvaluate: PostPulseWebsitesWebsiteIdGapsNotificationsEvaluateInput;
+  patchPulseWebsitesWebsiteIdGapsNotificationsRuleId: PatchPulseWebsitesWebsiteIdGapsNotificationsRuleIdInput;
+  deletePulseWebsitesWebsiteIdGapsNotificationsRuleId: DeletePulseWebsitesWebsiteIdGapsNotificationsRuleIdInput;
+  postPulseWebsitesWebsiteIdGapsNotificationsRuleIdTest: PostPulseWebsitesWebsiteIdGapsNotificationsRuleIdTestInput;
+  postPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions: PostPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptionsInput;
+  deletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions: DeletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptionsInput;
+  getPulseWebsitesWebsiteIdGapsNotificationsRules: GetPulseWebsitesWebsiteIdGapsNotificationsRulesInput;
+  postPulseWebsitesWebsiteIdGapsNotificationsRules: PostPulseWebsitesWebsiteIdGapsNotificationsRulesInput;
+  getPulseWebsitesWebsiteIdGapsNotificationsHistory: GetPulseWebsitesWebsiteIdGapsNotificationsHistoryInput;
+  getPulseWebsitesWebsiteIdGapsNotificationsPushPublicKey: GetPulseWebsitesWebsiteIdGapsNotificationsPushPublicKeyInput;
+  getPulseWebsitesWebsiteIdGapsAi: GetPulseWebsitesWebsiteIdGapsAiInput;
+  postPulseWebsitesWebsiteIdGapsAiIngest: PostPulseWebsitesWebsiteIdGapsAiIngestInput;
+  getPulseWebsitesWebsiteIdGapsAiGenerations: GetPulseWebsitesWebsiteIdGapsAiGenerationsInput;
+  postPulseWebsitesWebsiteIdGapsAiConfig: PostPulseWebsitesWebsiteIdGapsAiConfigInput;
+  getPulseWebsitesWebsiteIdGapsCaptcha: GetPulseWebsitesWebsiteIdGapsCaptchaInput;
+  postPulseWebsitesWebsiteIdGapsCaptcha: PostPulseWebsitesWebsiteIdGapsCaptchaInput;
+  patchPulseWebsitesWebsiteIdGapsCaptchaProjectId: PatchPulseWebsitesWebsiteIdGapsCaptchaProjectIdInput;
+  deletePulseWebsitesWebsiteIdGapsCaptchaProjectId: DeletePulseWebsitesWebsiteIdGapsCaptchaProjectIdInput;
+  getPulseWebsitesWebsiteIdGapsCaptchaStats: GetPulseWebsitesWebsiteIdGapsCaptchaStatsInput;
+  postPulseWebsitesWebsiteIdGapsCaptchaConfig: PostPulseWebsitesWebsiteIdGapsCaptchaConfigInput;
+  getPulseWebsitesWebsiteIdGapsBots: GetPulseWebsitesWebsiteIdGapsBotsInput;
+  getPulseWebsitesWebsiteIdGapsBotsConfig: GetPulseWebsitesWebsiteIdGapsBotsConfigInput;
+  postPulseWebsitesWebsiteIdGapsBotsConfig: PostPulseWebsitesWebsiteIdGapsBotsConfigInput;
+  patchPulseWebsitesWebsiteIdGapsBotsConfig: PatchPulseWebsitesWebsiteIdGapsBotsConfigInput;
+  postPulseWebsitesWebsiteIdGapsBotsExclusions: PostPulseWebsitesWebsiteIdGapsBotsExclusionsInput;
+  getPulseWebsitesWebsiteIdGapsSegments: GetPulseWebsitesWebsiteIdGapsSegmentsInput;
+  postPulseWebsitesWebsiteIdGapsSegments: PostPulseWebsitesWebsiteIdGapsSegmentsInput;
+  deletePulseWebsitesWebsiteIdGapsSegmentsSegmentId: DeletePulseWebsitesWebsiteIdGapsSegmentsSegmentIdInput;
+  postPulseWebsitesWebsiteIdGapsApiKeys: PostPulseWebsitesWebsiteIdGapsApiKeysInput;
+  getPulseWebsitesWebsiteIdGapsUsage: GetPulseWebsitesWebsiteIdGapsUsageInput;
+  postPulseWebsitesWebsiteIdGapsTransfer: PostPulseWebsitesWebsiteIdGapsTransferInput;
+  getPulseWebsitesWebsiteIdGapsPreferences: GetPulseWebsitesWebsiteIdGapsPreferencesInput;
+  patchPulseWebsitesWebsiteIdGapsPreferences: PatchPulseWebsitesWebsiteIdGapsPreferencesInput;
+  postPulseWebsitesWebsiteIdGapsPreferences: PostPulseWebsitesWebsiteIdGapsPreferencesInput;
+  getPulseWebsitesWebsiteIdGapsTracker: GetPulseWebsitesWebsiteIdGapsTrackerInput;
+  postPulseWebsitesWebsiteIdGapsTracker: PostPulseWebsitesWebsiteIdGapsTrackerInput;
+  patchPulseWebsitesWebsiteIdGapsTracker: PatchPulseWebsitesWebsiteIdGapsTrackerInput;
+  getPulseWebsitesWebsiteIdGapsReplayConfig: GetPulseWebsitesWebsiteIdGapsReplayConfigInput;
+  postPulseWebsitesWebsiteIdGapsReplayConfig: PostPulseWebsitesWebsiteIdGapsReplayConfigInput;
+  patchPulseWebsitesWebsiteIdGapsReplayConfig: PatchPulseWebsitesWebsiteIdGapsReplayConfigInput;
+  getPulseWebsitesWebsiteIdGapsReplayRageClicks: GetPulseWebsitesWebsiteIdGapsReplayRageClicksInput;
+  getPulseWebsitesWebsiteIdGapsChannels: GetPulseWebsitesWebsiteIdGapsChannelsInput;
+  getPulseWebsitesWebsiteIdGapsNetwork: GetPulseWebsitesWebsiteIdGapsNetworkInput;
+  getPulseWebsitesWebsiteIdGapsPerformancePhases: GetPulseWebsitesWebsiteIdGapsPerformancePhasesInput;
+  getPulseWebsitesWebsiteIdGapsOrgApiKeys: GetPulseWebsitesWebsiteIdGapsOrgApiKeysInput;
+  postPulseWebsitesWebsiteIdGapsOrgApiKeys: PostPulseWebsitesWebsiteIdGapsOrgApiKeysInput;
+  getPulseWebsitesWebsiteIdGapsOrgApiUsage: GetPulseWebsitesWebsiteIdGapsOrgApiUsageInput;
+  getPulseWebsitesWebsiteIdGapsOrgSegments: GetPulseWebsitesWebsiteIdGapsOrgSegmentsInput;
+  postPulseWebsitesWebsiteIdGapsOrgSegments: PostPulseWebsitesWebsiteIdGapsOrgSegmentsInput;
+  getPulseWebsitesWebsiteIdGapsSettings: GetPulseWebsitesWebsiteIdGapsSettingsInput;
+  postPulseWebsitesWebsiteIdGapsSettings: PostPulseWebsitesWebsiteIdGapsSettingsInput;
+  patchPulseWebsitesWebsiteIdGapsSettings: PatchPulseWebsitesWebsiteIdGapsSettingsInput;
+  postPulseWebsitesWebsiteIdGapsSql: PostPulseWebsitesWebsiteIdGapsSqlInput;
+  postPulseWebsitesWebsiteIdGapsSqlGenerate: PostPulseWebsitesWebsiteIdGapsSqlGenerateInput;
+  getPublicGaps: GetPublicGapsInput;
+  postPublicGapsFlagsEvaluate: PostPublicGapsFlagsEvaluateInput;
+  getPublicGapsFlagsConfig: GetPublicGapsFlagsConfigInput;
+  postPublicGapsFlagsConfig: PostPublicGapsFlagsConfigInput;
+  postPublicGapsFlagsConvert: PostPublicGapsFlagsConvertInput;
+  postPublicGapsGroupsIdentify: PostPublicGapsGroupsIdentifyInput;
+  postPublicGapsCounters: PostPublicGapsCountersInput;
+  postPublicGapsAiIngest: PostPublicGapsAiIngestInput;
+  postPublicGapsCaptchaChallenge: PostPublicGapsCaptchaChallengeInput;
+  postPublicGapsCaptchaValidate: PostPublicGapsCaptchaValidateInput;
+  postPublicGapsCaptchaVerify: PostPublicGapsCaptchaVerifyInput;
 }
 
 export type OperationInput<K extends OperationId> = OperationInputs[K];

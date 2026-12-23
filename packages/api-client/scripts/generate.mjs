@@ -13,7 +13,7 @@ const OPTIONAL_INPUT = new Set([
   "cancelTwoFactorSetup", "getBoards", "getLinks", "getMe", "getMyApiKeys",
   "getMyTeams", "getMyWebsites", "getPixels", "getPulseAudit",
   "getPulseDashboards", "getPulseExperimentsConfig", "getPulseOnboarding",
-  "getPulseRollup", "getPulseScheduler", "getPulseSettings",
+  "getPulseRollup", "getPulseScheduler", "getPulseSettings", "getPublicGaps",
   "getSubscription", "getTeams", "getTwoFactorStatus",
   "initiateTwoFactorSetup", "listWebsites", "logout", "sso", "verify",
 ]);

@@ -4512,5 +4512,924 @@
   ],
   "queryParams": [],
   "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGaps",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGaps",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsOverview",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/overview",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsFlags",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/flags",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsFlags",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/flags",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsFlagsEvaluate",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/flags/evaluate",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "patchPulseWebsitesWebsiteIdGapsFlagsFlagId",
+  "method": "patch",
+  "path": "/api/pulse/websites/{websiteId}/gaps/flags/{flagId}",
+  "pathParams": [
+   "websiteId",
+   "flagId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdGapsFlagsFlagId",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/gaps/flags/{flagId}",
+  "pathParams": [
+   "websiteId",
+   "flagId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsGroups",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/groups",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsGroups",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/groups",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsGroupsAssign",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/groups/assign",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsGroupsHeavyUsers",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/groups/heavy-users",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days",
+   "limit"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsGroupsFunnel",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/groups/funnel",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsGroupsRetention",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/groups/retention",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsGroupsGroupIdMembers",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/groups/{groupId}/members",
+  "pathParams": [
+   "websiteId",
+   "groupId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdGapsGroupsGroupId",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/gaps/groups/{groupId}",
+  "pathParams": [
+   "websiteId",
+   "groupId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsGroupsCounters",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/groups/counters",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsCounters",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/counters",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "distinctId"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsCounters",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/counters",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsImports",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/imports",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsImports",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/imports",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsImportsJobIdRetry",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/imports/{jobId}/retry",
+  "pathParams": [
+   "websiteId",
+   "jobId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsImportsBulk",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/imports/bulk",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsNotifications",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsNotifications",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsNotificationsEvaluate",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/evaluate",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "patchPulseWebsitesWebsiteIdGapsNotificationsRuleId",
+  "method": "patch",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}",
+  "pathParams": [
+   "websiteId",
+   "ruleId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdGapsNotificationsRuleId",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}",
+  "pathParams": [
+   "websiteId",
+   "ruleId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsNotificationsRuleIdTest",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/test",
+  "pathParams": [
+   "websiteId",
+   "ruleId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/push-subscriptions",
+  "pathParams": [
+   "websiteId",
+   "ruleId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdGapsNotificationsRuleIdPushSubscriptions",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/{ruleId}/push-subscriptions",
+  "pathParams": [
+   "websiteId",
+   "ruleId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsNotificationsRules",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/rules",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsNotificationsRules",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/rules",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsNotificationsHistory",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/history",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsNotificationsPushPublicKey",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/notifications/push-public-key",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsAi",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/ai",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsAiIngest",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/ai/ingest",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsAiGenerations",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/ai/generations",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsAiConfig",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/ai/config",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsCaptcha",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/captcha",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsCaptcha",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/captcha",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "patchPulseWebsitesWebsiteIdGapsCaptchaProjectId",
+  "method": "patch",
+  "path": "/api/pulse/websites/{websiteId}/gaps/captcha/{projectId}",
+  "pathParams": [
+   "websiteId",
+   "projectId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdGapsCaptchaProjectId",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/gaps/captcha/{projectId}",
+  "pathParams": [
+   "websiteId",
+   "projectId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsCaptchaStats",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/captcha/stats",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsCaptchaConfig",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/captcha/config",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsBots",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/bots",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsBotsConfig",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/bots/config",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsBotsConfig",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/bots/config",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "patchPulseWebsitesWebsiteIdGapsBotsConfig",
+  "method": "patch",
+  "path": "/api/pulse/websites/{websiteId}/gaps/bots/config",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsBotsExclusions",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/bots/exclusions",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsSegments",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/segments",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsSegments",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/segments",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deletePulseWebsitesWebsiteIdGapsSegmentsSegmentId",
+  "method": "delete",
+  "path": "/api/pulse/websites/{websiteId}/gaps/segments/{segmentId}",
+  "pathParams": [
+   "websiteId",
+   "segmentId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsApiKeys",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/api-keys",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsUsage",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/usage",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsTransfer",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/transfer",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsPreferences",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/preferences",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "patchPulseWebsitesWebsiteIdGapsPreferences",
+  "method": "patch",
+  "path": "/api/pulse/websites/{websiteId}/gaps/preferences",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsPreferences",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/preferences",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsTracker",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/tracker",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsTracker",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/tracker",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "patchPulseWebsitesWebsiteIdGapsTracker",
+  "method": "patch",
+  "path": "/api/pulse/websites/{websiteId}/gaps/tracker",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsReplayConfig",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/replay/config",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsReplayConfig",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/replay/config",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "patchPulseWebsitesWebsiteIdGapsReplayConfig",
+  "method": "patch",
+  "path": "/api/pulse/websites/{websiteId}/gaps/replay/config",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsReplayRageClicks",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/replay/rage-clicks",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsChannels",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/channels",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsNetwork",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/network",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsPerformancePhases",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/performance/phases",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsOrgApiKeys",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/org/api-keys",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsOrgApiKeys",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/org/api-keys",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsOrgApiUsage",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/org/api-usage",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsOrgSegments",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/org/segments",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsOrgSegments",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/org/segments",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPulseWebsitesWebsiteIdGapsSettings",
+  "method": "get",
+  "path": "/api/pulse/websites/{websiteId}/gaps/settings",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsSettings",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/settings",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "patchPulseWebsitesWebsiteIdGapsSettings",
+  "method": "patch",
+  "path": "/api/pulse/websites/{websiteId}/gaps/settings",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsSql",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/sql",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPulseWebsitesWebsiteIdGapsSqlGenerate",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/gaps/sql/generate",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPublicGaps",
+  "method": "get",
+  "path": "/api/public/gaps",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPublicGapsFlagsEvaluate",
+  "method": "post",
+  "path": "/api/public/gaps/flags/evaluate",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getPublicGapsFlagsConfig",
+  "method": "get",
+  "path": "/api/public/gaps/flags/config",
+  "pathParams": [],
+  "queryParams": [
+   "websiteId",
+   "subjectId"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "postPublicGapsFlagsConfig",
+  "method": "post",
+  "path": "/api/public/gaps/flags/config",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPublicGapsFlagsConvert",
+  "method": "post",
+  "path": "/api/public/gaps/flags/convert",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPublicGapsGroupsIdentify",
+  "method": "post",
+  "path": "/api/public/gaps/groups/identify",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPublicGapsCounters",
+  "method": "post",
+  "path": "/api/public/gaps/counters",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPublicGapsAiIngest",
+  "method": "post",
+  "path": "/api/public/gaps/ai/ingest",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPublicGapsCaptchaChallenge",
+  "method": "post",
+  "path": "/api/public/gaps/captcha/challenge",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPublicGapsCaptchaValidate",
+  "method": "post",
+  "path": "/api/public/gaps/captcha/validate",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "postPublicGapsCaptchaVerify",
+  "method": "post",
+  "path": "/api/public/gaps/captcha/verify",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
  }
 ]

@@ -1,6 +1,6 @@
 import {
-  createCipheriv, createDecipheriv, createECDH, createHash, createHmac,
-  createPrivateKey, createSign, hkdfSync, randomBytes, timingSafeEqual,
+  createCipheriv, createDecipheriv, createHash, createHmac,
+  randomBytes, timingSafeEqual,
 } from "crypto";
 import { prisma } from "./db";
 import { badRequest, forbidden, notFound, unauthorized } from "./errors";
@@ -8,6 +8,10 @@ import { canCreateInTeam, canUpdateEntity, teamRank, teamRoleOf } from "./auth";
 import { assertPublicUrl, assertUrlShape } from "./netguard";
 import { audit, parseCsv, uuidFromString } from "./wave5";
 import { deliver } from "./pulse";
+import {
+  sendWebPush, truncateUtf8, validatePushSubscription, vapidPublicKey,
+  type PushSendResult,
+} from "./webpush";
 
 // Rival-gap stream B backend (2026-12-16), clean-room original code:
 // feature flags with rollout, groups and profile counters, importers,
@@ -927,82 +931,6 @@ function ruleInput(body: Body, existing?: NotificationRuleRow) {
   };
 }
 
-// Web Push send attempt (RFC 8030 with VAPID, RFC 8291 payload
-// encryption). Needs PULSE_VAPID_PUBLIC_KEY, PULSE_VAPID_PRIVATE_KEY
-// (base64url raw P-256 keys) and PULSE_VAPID_SUBJECT in the server
-// environment. Without them the attempt is logged as not configured
-// instead of silently pretending a push was sent.
-function base64url(buf: Buffer) { return buf.toString("base64url"); }
-async function sendWebPush(subscription: Body, payloadText: string): Promise<{ delivered: boolean; status: string }> {
-  const endpoint = str(subscription.endpoint, 2000);
-  const keys = asObj(subscription.keys);
-  const p256dh = str(keys.p256dh, 500);
-  const auth = str(keys.auth, 200);
-  if (!endpoint || !p256dh || !auth) return { delivered: false, status: "subscription incomplete" };
-  const publicKey = process.env.PULSE_VAPID_PUBLIC_KEY || "";
-  const privateKey = process.env.PULSE_VAPID_PRIVATE_KEY || "";
-  if (!publicKey || !privateKey) {
-    return { delivered: false, status: "web push is not configured on this server (VAPID keys missing)" };
-  }
-  try {
-    const checked = await assertPublicUrl(endpoint);
-    const uaPublic = Buffer.from(p256dh, "base64url");
-    const authSecret = Buffer.from(auth, "base64url");
-    const ecdh = createECDH("prime256v1");
-    const asPublic = ecdh.generateKeys();
-    const shared = ecdh.computeSecret(uaPublic);
-    const keyInfo = Buffer.concat([Buffer.from("WebPush: info\0"), uaPublic, asPublic]);
-    const ikm = Buffer.from(hkdfSync("sha256", shared, authSecret, keyInfo, 32));
-    const salt = randomBytes(16);
-    const cek = Buffer.from(hkdfSync("sha256", ikm, salt, Buffer.from("Content-Encoding: aes128gcm\0"), 16));
-    const nonce = Buffer.from(hkdfSync("sha256", ikm, salt, Buffer.from("Content-Encoding: nonce\0"), 12));
-    const plain = Buffer.concat([Buffer.from(payloadText.slice(0, 3000)), Buffer.from([2])]);
-    const cipher = createCipheriv("aes-128-gcm", cek, nonce);
-    const encrypted = Buffer.concat([cipher.update(plain), cipher.final(), cipher.getAuthTag()]);
-    const header = Buffer.alloc(21);
-    salt.copy(header, 0);
-    header.writeUInt32BE(4096, 16);
-    header[20] = asPublic.length;
-    const body = Buffer.concat([header, asPublic, encrypted]);
-
-    const origin = `${checked.protocol}//${checked.host}`;
-    const jwtHeader = base64url(Buffer.from(JSON.stringify({ typ: "JWT", alg: "ES256" })));
-    const jwtClaims = base64url(Buffer.from(JSON.stringify({
-      aud: origin, exp: Math.floor(Date.now() / 1000) + 3600,
-      sub: process.env.PULSE_VAPID_SUBJECT || "mailto:admin@example.com",
-    })));
-    const signingInput = `${jwtHeader}.${jwtClaims}`;
-    const publicRaw = Buffer.from(publicKey, "base64url");
-    const jwk = {
-      kty: "EC", crv: "P-256",
-      x: base64url(publicRaw.subarray(1, 33)), y: base64url(publicRaw.subarray(33, 65)),
-      d: privateKey,
-    };
-    const signer = createSign("SHA256");
-    signer.update(signingInput);
-    const signature = signer.sign({ key: createPrivateKey({ key: jwk, format: "jwk" }), dsaEncoding: "ieee-p1363" });
-    const jwt = `${signingInput}.${base64url(signature)}`;
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    try {
-      const res = await fetch(checked, {
-        method: "POST", redirect: "manual", signal: controller.signal,
-        headers: {
-          "content-type": "application/octet-stream",
-          "content-encoding": "aes128gcm", ttl: "3600",
-          authorization: `vapid t=${jwt}, k=${publicKey}`,
-        },
-        body,
-      });
-      await res.body?.cancel().catch(() => undefined);
-      return { delivered: res.status >= 200 && res.status < 300, status: `HTTP ${res.status}` };
-    } finally { clearTimeout(timer); }
-  } catch (error) {
-    return { delivered: false, status: (error instanceof Error ? error.message : "push failed").slice(0, 200) };
-  }
-}
-
 async function fireRule(rule: NotificationRuleRow, websiteName: string, event: {
   eventName: string; path?: string | null; distinctId?: string | null; count?: number;
 }) {
@@ -1054,12 +982,36 @@ async function fireRule(rule: NotificationRuleRow, websiteName: string, event: {
       if (!subscriptions.length) {
         status = "no push subscriptions stored for this rule";
       } else {
-        const results = [];
-        for (const sub of subscriptions.slice(0, 50)) {
-          results.push(await sendWebPush(sub, JSON.stringify({ title: rule.name, body: message })));
+        // Byte budgets, not character counts, so multibyte text keeps
+        // the JSON payload inside one encrypted push record.
+        const pushPayload = JSON.stringify({
+          title: truncateUtf8(rule.name, 200),
+          body: truncateUtf8(message, 2500),
+          url: event.path || "/",
+        });
+        const attempted = subscriptions.slice(0, 50);
+        const results: PushSendResult[] = [];
+        for (const sub of attempted) {
+          results.push(await sendWebPush(sub, pushPayload));
         }
         delivered = results.some((r) => r.delivered);
         status = results.map((r) => r.status).join("; ").slice(0, 300);
+        // Dead subscriptions (push service 404 or 410, or a stored
+        // subscription that no longer validates) are removed so the
+        // rule stops retrying them on every fire.
+        const dead = new Set(attempted
+          .filter((_, i) => results[i].gone)
+          .map((sub) => str(sub.endpoint, 2000)));
+        if (dead.size) {
+          const kept = subscriptions.filter(
+            (sub) => !dead.has(str(sub.endpoint, 2000)),
+          );
+          await prisma.pulseNotificationRule.update({
+            where: { id: rule.id },
+            data: { config: { ...config, subscriptions: kept } as object },
+          }).catch(() => undefined);
+          status = `${status}; removed ${dead.size} dead subscription${dead.size === 1 ? "" : "s"}`.slice(0, 300);
+        }
       }
     } else if (rule.channelTarget) {
       const result = await deliver(
@@ -1716,7 +1668,14 @@ export async function handleGapRoute(args: {
         }),
       };
     }
-    if (path.length >= 2 && path[1] !== "rules" && path[1] !== "history") {
+    if (route === "notifications/push-public-key" && method === "GET") {
+      // The browser needs this as applicationServerKey when it
+      // subscribes. Null means web push is not configured here.
+      const publicKey = vapidPublicKey();
+      return { publicKey, configured: Boolean(publicKey) };
+    }
+    if (path.length >= 2 && path[1] !== "rules" && path[1] !== "history"
+      && path[1] !== "push-public-key") {
       const rule = isUuid(path[1]) ? await prisma.pulseNotificationRule.findFirst({
         where: { websiteId, id: path[1] },
       }) : null;
@@ -1738,14 +1697,13 @@ export async function handleGapRoute(args: {
         });
       }
       if (path[2] === "push-subscriptions" && method === "POST") {
-        const subscription = asObj(body.subscription);
-        const endpoint = str(subscription.endpoint, 2000);
-        if (!endpoint) throw badRequest("Add the push subscription");
-        assertUrlShape(endpoint);
+        // Endpoint shape and length, https, and both keys are checked
+        // here; only the clean subscription shape is stored.
+        const subscription = validatePushSubscription(body.subscription);
         const config = asObj(rule.config);
         const existing = asArr(config.subscriptions).filter(isObj)
-          .filter((s) => str(s.endpoint, 2000) !== endpoint);
-        existing.push(cleanObj(subscription));
+          .filter((s) => str(s.endpoint, 2000) !== subscription.endpoint);
+        existing.push(subscription as unknown as Body);
         const row = await prisma.pulseNotificationRule.update({
           where: { id: rule.id },
           data: { config: { ...config, subscriptions: existing.slice(-100) } as object },
@@ -1820,7 +1778,9 @@ export async function handleGapRoute(args: {
   }
 
   // ---- bots summary (rows are written by the bot-detection stream)
-  if (resource === "bots" && method === "GET") {
+  // Exact route only: bots/config and bots/exclusions are handled with
+  // the other site settings below and must not be shadowed by this.
+  if (route === "bots" && method === "GET") {
     const since = new Date(Date.now() - days * 86400000);
     const rows = await prisma.pulseBotEvent.findMany({
       where: { websiteId, createdAt: { gte: since } },
