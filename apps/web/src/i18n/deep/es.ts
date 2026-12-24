@@ -703,7 +703,7 @@ export const deepEs: Record<string, string> = {
   "How fast pages feel to real visitors. The p75 reading is the one to watch: three quarters of visits were at least this good.": "Cómo de rápidas se sienten las páginas para visitantes reales. La lectura p75 es la que hay que vigilar: tres cuartas partes de las visitas fueron al menos así de buenas.",
   "How long people stay on each page, how far they read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded.": "Cuánto tiempo se queda la gente en cada página, cuánto lee, qué enlaces se la llevan, qué archivos descarga y qué formularios envía. Los valores de campos de formularios nunca se registran.",
   "How often": "Con qué frecuencia",
-  "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "Cómo se ve y se lee Pulse en este navegador. Estas opciones se guardan en este dispositivo, no en el servidor.",
+  "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "Cómo se ve y se lee Pulse en este navegador. El idioma se guarda en tu cuenta para el correo. Las demás opciones quedan en este dispositivo.",
   "I am signed in, accept": "He iniciado sesión, aceptar",
   "Identified": "Identificado",
   "Identified visitors": "Visitantes identificados",

@@ -704,7 +704,7 @@ export const deepHi: Record<string, string> = {
   "How fast pages feel to real visitors. The p75 reading is the one to watch: three quarters of visits were at least this good.": "असली आगंतुकों को पेज कितने तेज़ लगते हैं। p75 रीडिंग देखने वाली है: तीन-चौथाई विज़िट कम से कम इतनी अच्छी थीं।",
   "How long people stay on each page, how far they read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded.": "लोग हर पेज पर कितनी देर रहते हैं, कितनी दूर पढ़ते हैं, कौन से लिंक उन्हें ले जाते हैं, कौन सी फ़ाइलें डाउनलोड करते हैं, और कौन से फ़ॉर्म भेजते हैं। फ़ॉर्म फ़ील्ड मान कभी दर्ज नहीं होते।",
   "How often": "कितनी बार",
-  "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "इस ब्राउज़र में Pulse कैसा दिखता और पढ़ा जाता है। ये विकल्प इस डिवाइस पर रखे जाते हैं, सर्वर पर नहीं।",
+  "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "इस ब्राउज़र में Pulse कैसा दिखता और पढ़ा जाता है। भाषा ईमेल के लिए आपके खाते में रखी जाती है। बाकी विकल्प इस डिवाइस पर रहते हैं।",
   "I am signed in, accept": "मैं साइन इन हूँ, स्वीकार करें",
   "Identified": "पहचाना गया",
   "Identified visitors": "पहचाने गए आगंतुक",

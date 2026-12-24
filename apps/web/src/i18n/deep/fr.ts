@@ -686,7 +686,7 @@ export const deepFr: Record<string, string> = {
   "How fast pages feel to real visitors. The p75 reading is the one to watch: three quarters of visits were at least this good.": "À quel point les pages semblent rapides pour de vrais visiteurs. La lecture p75 est celle à surveiller : trois quarts des visites étaient au moins aussi bonnes.",
   "How long people stay on each page, how far they read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded.": "Combien de temps les gens restent sur chaque page, jusqu'où ils lisent, quels liens les emmènent ailleurs, quels fichiers ils téléchargent et quels formulaires ils envoient. Les valeurs des champs de formulaires ne sont jamais enregistrées.",
   "How often": "À quelle fréquence",
-  "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "L'apparence et la lecture de Pulse dans ce navigateur. Ces choix sont stockés sur cet appareil, pas sur le serveur.",
+  "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "L'apparence et la lecture de Pulse dans ce navigateur. La langue est stockée sur votre compte pour les e-mails. Les autres choix restent sur cet appareil.",
   "I am signed in, accept": "Je suis connecté, accepter",
   "Identified": "Identifié",
   "Identified visitors": "Visiteurs identifiés",

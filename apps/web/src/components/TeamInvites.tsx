@@ -1,5 +1,8 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../i18n";
+import {
+  translate as pulseT, translateOptions as pulseOptions, getStoredLocale,
+  localeNames, locales,
+} from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Mail, RefreshCw, Trash2 } from "lucide-react";
@@ -7,7 +10,7 @@ import { Button, CustomSelect, Logo } from "@pulse/ui";
 import { api } from "@/lib/api";
 
 export type TeamInvite = {
-  id: string; email: string; role: string;
+  id: string; email: string; language?: string | null; role: string;
   teamId: string | null; teamName: string | null;
   websiteId: string | null; websiteName: string | null;
   status: string; expiresAt: string; createdAt: string;
@@ -48,6 +51,7 @@ export function TeamInvites({ teamId, websites }: {
   const [role, setRole] = useState(teamId ? "team-member" : "guest");
   const [websiteId, setWebsiteId] = useState(websites?.[0]?.id || "");
   const [expiry, setExpiry] = useState("7");
+  const [inviteLanguage, setInviteLanguage] = useState("en");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -77,6 +81,7 @@ export function TeamInvites({ teamId, websites }: {
             teamId: teamId || null,
             websiteId: role === "guest" ? websiteId || null : null,
             expiresInDays: Number(expiry),
+            language: inviteLanguage,
           }),
         },
       );
@@ -171,6 +176,9 @@ export function TeamInvites({ teamId, websites }: {
         )}
         <CustomSelect label={pulseT("Invite expiry")} value={expiry} onChange={setExpiry}
           options={pulseOptions(EXPIRY_OPTIONS)} />
+        <CustomSelect label={pulseT("Invite email language")} value={inviteLanguage}
+          onChange={setInviteLanguage}
+          options={locales.map((code) => ({ value: code, label: localeNames[code] }))} />
       </div>
       <p className="muted small" style={{ marginBottom: 12 }}>
          {pulseT("A guest can view one website and nothing else in the team. Team roles can see every website, link, pixel and board in the team.")}

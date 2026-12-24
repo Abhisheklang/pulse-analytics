@@ -36,6 +36,7 @@ function fingerprint(passwordHash: string) {
 
 export type SessionUser = {
   id: string; username: string; role: string; displayName: string | null;
+  language?: string | null;
   passwordChangeRequired: boolean; twoFactorRequired: boolean;
   twoFactorSetupRequired?: boolean;
 };
@@ -49,10 +50,12 @@ export type AuthScope = "full" | "setup";
 
 export function publicUser(user: {
   id: string; username: string; role: string; displayName: string | null;
+  language?: string | null;
   passwordChangeRequired: boolean; twoFactorRequired: boolean;
 }): SessionUser {
   return {
     id: user.id, username: user.username, role: user.role, displayName: user.displayName,
+    language: user.language ?? null,
     passwordChangeRequired: user.passwordChangeRequired, twoFactorRequired: user.twoFactorRequired,
   };
 }

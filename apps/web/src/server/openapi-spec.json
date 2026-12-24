@@ -2,7 +2,7 @@
  "openapi": "3.0.3",
  "info": {
   "title": "Pulse API",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "description": "REST API for a self-hosted Pulse instance. Authenticate with a personal API key in the x-pulse-api-key header, or with a login token or API key as an Authorization Bearer value, or with the pulse_token session cookie set at sign-in. Operations that need no credential say so with an empty security list. The gaps operations under /api/pulse/websites/{websiteId}/gaps/... and /api/public/gaps/... are served by catch-all dispatchers, so each documented sub-path is a real operation even though there is no per-operation route file."
  },
  "servers": [

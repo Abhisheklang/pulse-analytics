@@ -3,12 +3,12 @@ import { translate as pulseT, translateServerMessage } from "../i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Globe, Languages, Menu, Settings2 } from "lucide-react";
+import { Globe, Menu, Settings2 } from "lucide-react";
 import { Button, CustomSelect, DateRangePicker, Dialog, Logo, presetRange } from "@pulse/ui";
 import { BoardLayout, ShareLink } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { OverviewView } from "@/components/website/OverviewView";
-import { localeNames, locales, useLanguage, useT, type Locale } from "@/i18n";
+import { useT } from "@/i18n";
 import { applyAppearance } from "./AccountScreens";
 
 // Share and embed links are opened cold by people outside the app, and
@@ -85,7 +85,6 @@ export default function SharePage({ slug, path, embed = false }: {
 }) {
   const router = useRouter();
   const t = useT();
-  const { locale, setLocale } = useLanguage();
   const [share, setShare] = useState<ShareLink | null>(null);
   const [entity, setEntity] = useState<Entity | null>(null);
   const [token, setToken] = useState("");
@@ -143,8 +142,7 @@ export default function SharePage({ slug, path, embed = false }: {
         setShare(result.share);
         setEntity(result.entity);
         const pinned = result.share.parameters?.theme;
-        const savedTheme = window.localStorage.getItem("pulse_theme") || "system";
-        setTheme(pinned && pinned !== "system" ? pinned : savedTheme);
+        setTheme(pinned && pinned !== "system" ? pinned : "system");
         setTimezone(window.localStorage.getItem("pulse_timezone") || "local");
       } catch (err) {
         window.sessionStorage.removeItem("pulse_share_token");
@@ -248,8 +246,6 @@ export default function SharePage({ slug, path, embed = false }: {
   }
 
   const allowFiltering = Boolean(share.parameters?.allowFiltering);
-  const pinnedTheme = share.parameters?.theme && share.parameters.theme !== "system"
-    ? share.parameters.theme : null;
 
   const renderWebsiteSection = () => {
     if (section === "sessions" && path[1]) {
@@ -303,21 +299,6 @@ export default function SharePage({ slug, path, embed = false }: {
           {entity.domain ? ` · ${entity.domain}` : ""}
         </span>
         <span style={{ flex: 1 }} />
-        {!pinnedTheme && (
-          <CustomSelect label={t("Theme")} value={theme}
-            onChange={(value) => { setTheme(value); window.localStorage.setItem("pulse_theme", value); }}
-            options={[
-              { value: "system", label: t("Theme: system") },
-              { value: "light", label: t("Theme: light") },
-              { value: "dark", label: t("Theme: dark") },
-            ]} />
-        )}
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <Languages size={16} />
-          <CustomSelect label={t("Language")} value={locale}
-            onChange={(value) => setLocale(value as Locale)}
-            options={locales.map((code) => ({ value: code, label: localeNames[code] }))} />
-        </span>
         <Button variant="outline" size="sm" onClick={() => setPrefsOpen(true)}>
           <Settings2 size={14} /> {t("Preferences")}
         </Button>
@@ -412,7 +393,7 @@ export default function SharePage({ slug, path, embed = false }: {
               ]} />
           </div>
           <p className="muted small">
-            {t("The interface, server messages and Pulse-generated labels use this language. Your own content, event names and email templates stay as written.")}
+            {t("The interface, server messages, Pulse-generated labels and email use this language. Your own content and event names stay as written.")}
           </p>
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <Button variant="primary" onClick={() => setPrefsOpen(false)}>{t("Done")}</Button>

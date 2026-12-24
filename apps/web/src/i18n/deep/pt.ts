@@ -703,7 +703,7 @@ export const deepPt: Record<string, string> = {
   "How fast pages feel to real visitors. The p75 reading is the one to watch: three quarters of visits were at least this good.": "A rapidez com que as páginas parecem aos visitantes reais. A leitura p75 é a que deve observar: três quartos das visitas foram pelo menos tão boas.",
   "How long people stay on each page, how far they read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded.": "Quanto tempo as pessoas ficam em cada página, até onde leem, que ligações as levam para fora, que ficheiros transferem e que formulários submetem. Os valores dos campos dos formulários nunca são registados.",
   "How often": "Com que frequência",
-  "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "Como o Pulse aparece e se lê neste navegador. Estas escolhas ficam neste dispositivo, não no servidor.",
+  "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "Como o Pulse aparece e se lê neste navegador. O idioma fica guardado na sua conta para os e-mails. As outras escolhas ficam neste dispositivo.",
   "I am signed in, accept": "Tenho sessão iniciada, aceitar",
   "Identified": "Identificado",
   "Identified visitors": "Visitantes identificados",

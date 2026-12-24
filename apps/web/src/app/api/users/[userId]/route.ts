@@ -41,11 +41,13 @@ export async function POST(req: Request, ctx: Ctx) {
       role: z.enum(USER_ROLES).optional(),
       displayName: z.string().trim().max(100).nullable().optional(),
       logoUrl: z.string().trim().max(500).nullable().optional(),
+      language: z.enum(["en", "hi", "es", "fr", "de", "pt", "ja"]).nullable().optional(),
     }).safeParse(await readJson(req));
     if (!body.success) throw badRequest("Check the user details. Passwords need at least 8 characters.");
     const data: Record<string, unknown> = {};
     if (body.data.displayName !== undefined) data.displayName = body.data.displayName || null;
     if (body.data.logoUrl !== undefined) data.logoUrl = body.data.logoUrl || null;
+    if (body.data.language !== undefined) data.language = body.data.language;
     if (isAdmin) {
       if (body.data.username && body.data.username !== user.username) {
         const clash = await prisma.user.findUnique({ where: { username: body.data.username } });

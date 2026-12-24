@@ -682,7 +682,7 @@ export const deepDe: Record<string, string> = {
   "How fast pages feel to real visitors. The p75 reading is the one to watch: three quarters of visits were at least this good.": "Wie schnell sich Seiten für echte Besucher anfühlen. Der p75-Wert zählt: drei Viertel der Besuche waren mindestens so gut.",
   "How long people stay on each page, how far they read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded.": "Wie lange Menschen auf jeder Seite bleiben, wie weit sie lesen, welche Links sie wegführen, welche Dateien sie herunterladen und welche Formulare sie absenden. Formularwerte werden nie aufgezeichnet.",
   "How often": "Wie oft",
-  "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "Wie Pulse in diesem Browser aussieht und gelesen wird. Diese Auswahl liegt auf diesem Gerät, nicht auf dem Server.",
+  "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "Wie Pulse in diesem Browser aussieht und gelesen wird. Die Sprache wird für E-Mails in Ihrem Konto gespeichert. Die anderen Einstellungen bleiben auf diesem Gerät.",
   "I am signed in, accept": "Ich bin angemeldet, annehmen",
   "Identified": "Identifiziert",
   "Identified visitors": "Identifizierte Besucher",

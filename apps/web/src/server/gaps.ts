@@ -10,6 +10,7 @@ import { audit, parseCsv, uuidFromString } from "./wave5";
 import { appSecret } from "./app-secret";
 import { buildSandboxSql, SqlSandboxError } from "./sql-sandbox";
 import { deliver } from "./pulse";
+import { localeForWebsite, mt } from "./mail-i18n";
 import {
   sendWebPush, truncateUtf8, validatePushSubscription, vapidPublicKey,
   type PushSendResult,
@@ -1014,9 +1015,18 @@ async function fireRule(rule: NotificationRuleRow, websiteName: string, event: {
         }
       }
     } else if (rule.channelTarget) {
+      // A custom template is the owner wording and stays as written.
+      // The built-in template reads in the owner language over email.
+      let outMessage = message;
+      if (rule.channel === "email" && !str(config.template, 2000)) {
+        const locale = await localeForWebsite(rule.websiteId);
+        outMessage = rule.kind === "funnel"
+          ? mt(locale, "Funnel completed on {0}: {1}", [websiteName, variables.steps])
+          : mt(locale, "{0} happened on {1}", [event.eventName, websiteName]);
+      }
       const result = await deliver(
         rule.channel, rule.channelTarget,
-        decryptGapSecret(rule.secretEncrypted), rule.name, message,
+        decryptGapSecret(rule.secretEncrypted), rule.name, outMessage,
       );
       delivered = result.delivered;
       status = result.status;

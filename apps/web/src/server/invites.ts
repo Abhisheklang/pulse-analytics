@@ -2,6 +2,7 @@ import { prisma } from "./db";
 import { badRequest, forbidden, notFound } from "./errors";
 import { canUpdateEntity, hashPassword, teamRank, teamRoleOf } from "./auth";
 import { sendLoggedEmail } from "./email-log";
+import { mailDate, mt, resolveMailLocale } from "./mail-i18n";
 import {
   hashInviteToken, inviteExpiry, inviteIsLive, inviteStatus, isEmailShape,
   newInviteToken, normalizeEmail, type InviteRole,
@@ -20,7 +21,7 @@ import {
 //   account is created with the view-only account role.
 
 export type InviteRow = {
-  id: string; email: string; role: string;
+  id: string; email: string; language?: string | null; role: string;
   teamId: string | null; websiteId: string | null;
   expiresAt: Date; acceptedAt: Date | null; revokedAt: Date | null;
   createdAt: Date;
@@ -32,6 +33,7 @@ export function inviteShape(invite: InviteRow) {
   return {
     id: invite.id,
     email: invite.email,
+    language: invite.language ?? null,
     role: invite.role,
     teamId: invite.teamId,
     teamName: invite.team?.name ?? null,
@@ -90,7 +92,7 @@ export async function createInvite(
   input: {
     email: string; role: InviteRole;
     teamId?: string | null; websiteId?: string | null;
-    expiresInDays?: number; origin: string;
+    expiresInDays?: number; origin: string; language?: string | null;
   },
 ) {
   const email = normalizeEmail(input.email);
@@ -116,6 +118,7 @@ export async function createInvite(
   const invite = await prisma.teamInvite.create({
     data: {
       email,
+      language: input.language ? resolveMailLocale(input.language) : null,
       tokenHash: hashInviteToken(token),
       role: input.role,
       teamId: input.teamId ?? null,
@@ -134,20 +137,24 @@ export async function sendInviteMail(
 ) {
   const base = (process.env.APP_URL || origin).replace(/\/+$/, "");
   const link = `${base}/invite/accept?token=${encodeURIComponent(token)}`;
-  const where = invite.role === "guest"
-    ? `view the ${invite.website?.name || "website"} dashboard in Pulse`
-    : `join the ${invite.team?.name || "team"} team in Pulse`;
+  const locale = resolveMailLocale(invite.language);
+  const invited = invite.role === "guest"
+    ? mt(locale, "You have been invited to view the {0} dashboard in Pulse.",
+        [invite.website?.name || "website"])
+    : mt(locale, "You have been invited to join the {0} team in Pulse.",
+        [invite.team?.name || "team"]);
   return sendLoggedEmail({
     to: invite.email,
-    subject: "You have been invited to Pulse",
+    subject: mt(locale, "You have been invited to Pulse"),
     kind: "invite",
     text: [
-      `You have been invited to ${where}.`,
+      invited,
       "",
-      `Open this link to accept: ${link}`,
+      mt(locale, "Open this link to accept: {0}", [link]),
       "",
-      `The link works once and expires on ${invite.expiresAt.toUTCString()}.`,
-      "If you were not expecting this, you can ignore this email.",
+      mt(locale, "The link works once and expires on {0}.",
+        [locale === "en" ? invite.expiresAt.toUTCString() : mailDate(locale, invite.expiresAt)]),
+      mt(locale, "If you were not expecting this, you can ignore this email."),
     ].join("\n"),
   });
 }

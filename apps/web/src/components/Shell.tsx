@@ -7,7 +7,7 @@ import { ArrowLeft, KeyRound, BadgeCheck, BarChart3, Bell, Bug, CircleDot, Cross
 import { Button, CustomSelect, Dialog, Logo } from "@pulse/ui";
 import { api, ApiError, Me, Team, Website } from "@/lib/api";
 import { applyAppearance, TwoFactorSetupFlow } from "./AccountScreens";
-import { useT } from "@/i18n";
+import { syncAccountLanguage, useT } from "@/i18n";
 import KeyboardShortcuts from "./KeyboardShortcuts";
 import { CommandPalette, TabLiveCount } from "./website/GapViews";
 
@@ -39,7 +39,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   useEffect(() => { applyAppearance(); }, []);
 
   useEffect(() => {
-    api<Me>("/api/me").then(setMe).catch((err) => {
+    api<Me>("/api/me").then((me) => { setMe(me); syncAccountLanguage(me); }).catch((err) => {
       /* Only an auth answer means signed out. A server that does not
          answer gets a clear error screen, not a trip to sign-in. */
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {

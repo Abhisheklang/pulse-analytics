@@ -706,7 +706,7 @@ export const deepJa: Record<string, string> = {
   "How fast pages feel to real visitors. The p75 reading is the one to watch: three quarters of visits were at least this good.": "実際の訪問者にとってページがどれだけ速く感じられるかです。見るべきはp75の値です。訪問の4分の3は少なくともこれだけ良好でした。",
   "How long people stay on each page, how far they read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded.": "人が各ページにどれだけ滞在するか、どこまで読むか、どのリンクで離れるか、どのファイルをダウンロードするか、どのフォームを送信するかです。フォームのフィールド値は記録されません。",
   "How often": "頻度",
-  "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "このブラウザでのPulseの見た目と読み方です。これらの選択はサーバーではなくこのデバイスに保存されます。",
+  "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "このブラウザでのPulseの見た目と読み方です。言語はメール用にアカウントに保存されます。その他の選択はこのデバイスに保存されます。",
   "I am signed in, accept": "サインイン済みです。承諾します",
   "Identified": "識別済み",
   "Identified visitors": "識別された訪問者",

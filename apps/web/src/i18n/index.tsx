@@ -47,8 +47,20 @@ export function getStoredLocale(): Locale {
   if (typeof window === "undefined") return "en";
   migrateLegacyKeys();
   const saved = window.localStorage.getItem(LANGUAGE_KEY);
-  return saved && (locales as readonly string[]).includes(saved)
-    ? saved as Locale : "en";
+  if (saved && (locales as readonly string[]).includes(saved)) {
+    return saved as Locale;
+  }
+  // No saved choice: follow the browser language when Pulse speaks it.
+  const browser = (window.navigator.language || "en").split("-")[0];
+  return (locales as readonly string[]).includes(browser)
+    ? browser as Locale : "en";
+}
+
+export function hasStoredLocale(): boolean {
+  if (typeof window === "undefined") return false;
+  migrateLegacyKeys();
+  const saved = window.localStorage.getItem(LANGUAGE_KEY);
+  return Boolean(saved && (locales as readonly string[]).includes(saved));
 }
 
 export function getTimeFormat(): TimeFormat {
@@ -87,7 +99,8 @@ export function formatTime(value: string | number | Date): string {
    Deeper body copy lives in ./deep. Server messages and generated
    labels live in ./server-messages, keyed by the English text the
    server sends, so the client maps them into the chosen language.
-   User content, event names and email templates stay as written;
+   User content and event names stay as written; email follows the
+   stored account language.
    Preferences says so. */
 export const dictionaries: Record<Locale, Record<string, string>> = {
   en: {},
@@ -234,7 +247,7 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     "Visitor profile": "आगंतुक प्रोफ़ाइल",
     "All sessions": "सभी सेशन",
     "Navigation, settings and common actions use this language. Some screens are still in English.": "नेविगेशन, सेटिंग और आम क्रियाएँ इस भाषा में हैं। कुछ स्क्रीन अभी भी अंग्रेज़ी में हैं।",
-    "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "इस ब्राउज़र में Pulse कैसा दिखता और पढ़ा जाता है। ये विकल्प इस डिवाइस पर रखे जाते हैं, सर्वर पर नहीं।",
+    "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "इस ब्राउज़र में Pulse कैसा दिखता और पढ़ा जाता है। भाषा ईमेल के लिए आपके खाते में रखी जाती है। बाकी विकल्प इस डिवाइस पर रहते हैं।",
     "The range analytics screens open with when the address has no range.": "जब पते में कोई अवधि न हो तो एनालिटिक्स स्क्रीन इस अवधि से खुलती हैं।",
     "Days and hours in reports are grouped in this timezone.": "रिपोर्ट में दिन और घंटे इस समय क्षेत्र में समूहित होते हैं।",
     "How clock times are written where Pulse shows them.": "Pulse जहाँ घड़ी का समय दिखाता है, वहाँ समय कैसे लिखा जाता है।",
@@ -389,7 +402,7 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     "Visitor profile": "Perfil del visitante",
     "All sessions": "Todas las sesiones",
     "Navigation, settings and common actions use this language. Some screens are still in English.": "La navegación, los ajustes y las acciones comunes usan este idioma. Algunas pantallas siguen en inglés.",
-    "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "Cómo se ve y se lee Pulse en este navegador. Estas opciones se guardan en este dispositivo, no en el servidor.",
+    "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "Cómo se ve y se lee Pulse en este navegador. El idioma se guarda en tu cuenta para el correo. Las demás opciones quedan en este dispositivo.",
     "The range analytics screens open with when the address has no range.": "El periodo con el que se abren las pantallas de análisis cuando la dirección no indica ninguno.",
     "Days and hours in reports are grouped in this timezone.": "Los días y las horas de los informes se agrupan en esta zona horaria.",
     "How clock times are written where Pulse shows them.": "Cómo se escriben las horas donde Pulse las muestra.",
@@ -544,7 +557,7 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     "Visitor profile": "Profil du visiteur",
     "All sessions": "Toutes les sessions",
     "Navigation, settings and common actions use this language. Some screens are still in English.": "La navigation, les paramètres et les actions courantes utilisent cette langue. Certains écrans restent en anglais.",
-    "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "L'apparence et la lecture de Pulse dans ce navigateur. Ces choix sont stockés sur cet appareil, pas sur le serveur.",
+    "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "L'apparence et la lecture de Pulse dans ce navigateur. La langue est stockée sur votre compte pour les e-mails. Les autres choix restent sur cet appareil.",
     "The range analytics screens open with when the address has no range.": "La période d'ouverture des écrans d'analyse quand l'adresse n'en indique pas.",
     "Days and hours in reports are grouped in this timezone.": "Les jours et heures des rapports sont regroupés dans ce fuseau horaire.",
     "How clock times are written where Pulse shows them.": "La façon d'écrire les heures là où Pulse les affiche.",
@@ -699,7 +712,7 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     "Visitor profile": "Besucherprofil",
     "All sessions": "Alle Sitzungen",
     "Navigation, settings and common actions use this language. Some screens are still in English.": "Navigation, Einstellungen und häufige Aktionen nutzen diese Sprache. Manche Bildschirme sind noch auf Englisch.",
-    "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "Wie Pulse in diesem Browser aussieht und gelesen wird. Diese Auswahl liegt auf diesem Gerät, nicht auf dem Server.",
+    "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "Wie Pulse in diesem Browser aussieht und gelesen wird. Die Sprache wird für E-Mails in Ihrem Konto gespeichert. Die anderen Einstellungen bleiben auf diesem Gerät.",
     "The range analytics screens open with when the address has no range.": "Der Zeitraum, mit dem Analyseseiten öffnen, wenn die Adresse keinen nennt.",
     "Days and hours in reports are grouped in this timezone.": "Tage und Stunden in Berichten werden in dieser Zeitzone gruppiert.",
     "How clock times are written where Pulse shows them.": "Wie Uhrzeiten geschrieben werden, wo Pulse sie zeigt.",
@@ -854,7 +867,7 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     "Visitor profile": "Perfil do visitante",
     "All sessions": "Todas as sessões",
     "Navigation, settings and common actions use this language. Some screens are still in English.": "A navegação, as definições e as ações comuns usam este idioma. Alguns ecrãs ainda estão em inglês.",
-    "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "Como o Pulse aparece e se lê neste navegador. Estas escolhas ficam neste dispositivo, não no servidor.",
+    "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "Como o Pulse aparece e se lê neste navegador. O idioma fica guardado na sua conta para os e-mails. As outras escolhas ficam neste dispositivo.",
     "The range analytics screens open with when the address has no range.": "O período com que os ecrãs de análise abrem quando o endereço não indica nenhum.",
     "Days and hours in reports are grouped in this timezone.": "Os dias e horas dos relatórios são agrupados neste fuso horário.",
     "How clock times are written where Pulse shows them.": "Como as horas são escritas onde o Pulse as mostra.",
@@ -1009,7 +1022,7 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
     "Visitor profile": "訪問者プロフィール",
     "All sessions": "すべてのセッション",
     "Navigation, settings and common actions use this language. Some screens are still in English.": "ナビゲーション、設定、よく使う操作はこの言語で表示されます。一部の画面はまだ英語です。",
-    "How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.": "このブラウザでのPulseの見た目と読み方です。これらの選択はサーバーではなくこのデバイスに保存されます。",
+    "How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.": "このブラウザでのPulseの見た目と読み方です。言語はメール用にアカウントに保存されます。その他の選択はこのデバイスに保存されます。",
     "The range analytics screens open with when the address has no range.": "アドレスに期間がないときに分析画面が開く期間です。",
     "Days and hours in reports are grouped in this timezone.": "レポートの日と時間はこのタイムゾーンでまとめられます。",
     "How clock times are written where Pulse shows them.": "Pulseが時刻を表示するときの書き方です。",
@@ -1089,6 +1102,31 @@ const LanguageContext = createContext<{
   locale: Locale; setLocale: (l: Locale) => void; t: (s: string) => string;
 }>({ locale: "en", setLocale: () => undefined, t: (s) => s });
 
+
+/* Called from the signed-in shell with the account record, so public
+   pages make no account request. A saved browser choice wins and is
+   stored on the account, so email follows it. With no saved choice,
+   the account language applies in this browser. */
+export function syncAccountLanguage(me: { id: string; language?: string | null }) {
+  const account = me.language
+    && (locales as readonly string[]).includes(me.language)
+    ? me.language as Locale : null;
+  if (hasStoredLocale()) {
+    const saved = getStoredLocale();
+    if (account !== saved) {
+      fetch(`/api/users/${me.id}`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ language: saved }),
+      }).catch(() => undefined);
+    }
+  } else if (account && account !== getStoredLocale()) {
+    window.localStorage.setItem(LANGUAGE_KEY, account);
+    document.cookie = `${LANGUAGE_KEY}=${account}; path=/; max-age=31536000; samesite=lax`;
+    document.documentElement.lang = account;
+    window.dispatchEvent(new Event("pulse-language-change"));
+  }
+}
+
 export function LanguageProvider({ children, initialLocale = "en" }: {
   children: React.ReactNode; initialLocale?: Locale;
 }) {
@@ -1098,6 +1136,9 @@ export function LanguageProvider({ children, initialLocale = "en" }: {
     setLocaleState(saved);
     document.documentElement.lang = saved;
     document.cookie = `${LANGUAGE_KEY}=${saved}; path=/; max-age=31536000; samesite=lax`;
+    const onChange = () => setLocaleState(getStoredLocale());
+    window.addEventListener("pulse-language-change", onChange);
+    return () => window.removeEventListener("pulse-language-change", onChange);
   }, []);
   const setLocale = (next: Locale) => {
     setLocaleState(next);
@@ -1105,6 +1146,23 @@ export function LanguageProvider({ children, initialLocale = "en" }: {
     document.cookie = `${LANGUAGE_KEY}=${next}; path=/; max-age=31536000; samesite=lax`;
     document.documentElement.lang = next;
     window.dispatchEvent(new Event("pulse-language-change"));
+    // Persist on the account for email. Signed-out surfaces such as a
+    // shared view simply skip this.
+    (async () => {
+      try {
+        const res = await fetch("/api/me");
+        if (!res.ok) return;
+        const me = await res.json().catch(() => null);
+        if (!me?.id || me.language === next) return;
+        await fetch(`/api/users/${me.id}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ language: next }),
+        });
+      } catch {
+        /* The browser choice is saved either way. */
+      }
+    })();
   };
   currentLocale = locale;
   if (typeof window !== "undefined") {

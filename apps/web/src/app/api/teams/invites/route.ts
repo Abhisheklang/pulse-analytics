@@ -29,6 +29,7 @@ export async function POST(req: Request) {
       teamId: z.string().uuid().nullable().optional(),
       websiteId: z.string().uuid().nullable().optional(),
       expiresInDays: z.number().int().min(1).max(30).optional(),
+      language: z.enum(["en", "hi", "es", "fr", "de", "pt", "ja"]).nullable().optional(),
     }).parse(await readJson(req));
     const result = await createInvite(user, {
       ...body,

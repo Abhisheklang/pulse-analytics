@@ -124,7 +124,7 @@ export function PreferencesView() {
   return (
     <>
       <PageHead title={pulseT("Preferences")}
-        description={pulseT("How Pulse looks and reads in this browser. These choices are stored on this device, not on the server.")} />
+        description={pulseT("How Pulse looks and reads in this browser. Language is stored on your account for email. The other choices stay on this device.")} />
       <Notice text={notice} />
       <section className="card" aria-label={t("Preferences")}>
         <PreferenceRow label={t("Default date range")}
@@ -150,7 +150,7 @@ export function PreferencesView() {
           onChange={saveTimeFormat}
           onReset={() => saveTimeFormat("language")} />
         <PreferenceRow label={t("Language")}
-          hint={t("The interface, server messages and Pulse-generated labels use this language. Your own content, event names and email templates stay as written.")}
+          hint={t("The interface, server messages, Pulse-generated labels and email use this language. Your own content and event names stay as written.")}
           value={locale}
           options={locales.map((code) => ({ value: code, label: localeNames[code] }))}
           onChange={saveLanguage}

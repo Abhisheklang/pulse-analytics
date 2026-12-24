@@ -36,7 +36,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 export type Website = { id: string; name: string; domain: string | null; createdAt: string };
-export type Me = { id: string; username: string; role: string; displayName: string | null; passwordChangeRequired: boolean; twoFactorRequired?: boolean; twoFactorSetupRequired?: boolean; twoFactorEnabled?: boolean };
+export type Me = { id: string; username: string; role: string; displayName: string | null; language?: string | null; passwordChangeRequired: boolean; twoFactorRequired?: boolean; twoFactorSetupRequired?: boolean; twoFactorEnabled?: boolean };
 export function formatNumber(value: number) { return value.toLocaleString(getStoredLocale()); }
 export function formatDuration(seconds: number) {
   if (!seconds) return "0s";

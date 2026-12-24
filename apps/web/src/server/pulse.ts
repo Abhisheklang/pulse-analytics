@@ -13,6 +13,9 @@ import { allGoalStats, performanceStats, revenueChart, revenueMetrics, revenueSt
 import { audit, csvCell } from "./wave5";
 import { assertPublicUrl, assertUrlShape } from "./netguard";
 import { buildReportPdf, pdfFileName } from "./pdf";
+import {
+  localeForWebsite, mailNumber, mt, type MailLocale,
+} from "./mail-i18n";
 
 export { assertPublicUrl, assertUrlShape };
 
@@ -361,7 +364,7 @@ export async function siteTotals(websiteId: string, start: Date, end: Date) {
 // calls traffic unusual when the move is at least 30 percent and at least
 // 20 pageviews, so small sites do not get noise. When one referrer
 // explains most of the move, the line names it.
-export async function anomalyNote(websiteId: string) {
+export async function anomalyNote(websiteId: string, locale: MailLocale = "en") {
   const end = new Date();
   const dayMs = 86400000;
   const buckets: number[] = [];
@@ -379,7 +382,7 @@ export async function anomalyNote(websiteId: string) {
     return {
       status: "low-data", current, baseline: roundedBaseline, changePct: null,
       driver: null,
-      note: "Not enough traffic yet to call the last 24 hours unusual.",
+      note: mt(locale, "Not enough traffic yet to call the last 24 hours unusual."),
     };
   }
   const changePct = Math.round(((current - baseline) / baseline) * 100);
@@ -388,7 +391,7 @@ export async function anomalyNote(websiteId: string) {
     return {
       status: "normal", current, baseline: roundedBaseline, changePct,
       driver: null,
-      note: "Traffic in the last 24 hours is in line with the week before.",
+      note: mt(locale, "Traffic in the last 24 hours is in line with the week before."),
     };
   }
   const rising = diff > 0;
@@ -418,10 +421,15 @@ export async function anomalyNote(websiteId: string) {
     if (share > bestShare) { bestShare = share; driver = row.domain; }
   }
   if (bestShare < 0.4) driver = null;
-  const direction = rising ? "above" : "below";
   const note = driver
-    ? `Pageviews in the last 24 hours are ${Math.abs(changePct)}% ${direction} the daily average of the week before, mostly ${rising ? "from" : "on traffic from"} ${driver}.`
-    : `Pageviews in the last 24 hours are ${Math.abs(changePct)}% ${direction} the daily average of the week before.`;
+    ? mt(locale, rising
+        ? "Pageviews in the last 24 hours are {0}% above the daily average of the week before, mostly from {1}."
+        : "Pageviews in the last 24 hours are {0}% below the daily average of the week before, mostly on traffic from {1}.",
+        [Math.abs(changePct), driver])
+    : mt(locale, rising
+        ? "Pageviews in the last 24 hours are {0}% above the daily average of the week before."
+        : "Pageviews in the last 24 hours are {0}% below the daily average of the week before.",
+        [Math.abs(changePct)]);
   return {
     status: rising ? "spike" : "drop",
     current, baseline: roundedBaseline, changePct, driver, note,
@@ -826,8 +834,22 @@ export async function evaluateAlertRule(rule: {
   let delivered = false;
   let deliveryStatus = suppressed ? "cooldown" : "not-sent";
   if (fired) {
+    // Email reads in the website owner language. The alert log keeps
+    // the English message, so every viewer sees it in their language.
+    const locale = rule.channel === "email"
+      ? await localeForWebsite(rule.websiteId) : "en";
+    const metricWord = mt(locale, metricLabel);
+    const changeText = `${changePct >= 0 ? "+" : ""}${changePct}`;
+    const mailMessage = locale === "en" ? message
+      : rule.condition === "nodata"
+        ? mt(locale, "{0}: {1} stopped in the last {2} hours (previous window {3}, {4}%). Rule: {5}.",
+            [website?.name || "Website", metricWord, rule.windowHours,
+             mailNumber(locale, baselineValue), changeText, rule.name])
+        : mt(locale, "{0}: {1} reached {2} in the last {3} hours (previous window {4}, {5}%). Rule: {6}.",
+            [website?.name || "Website", metricWord, mailNumber(locale, currentValue),
+             rule.windowHours, mailNumber(locale, baselineValue), changeText, rule.name]);
     const result = await deliver(rule.channel, rule.channelTarget, rule.channelSecret,
-      `Pulse alert: ${rule.name}`, message);
+      mt(locale, "Pulse alert: {0}", [rule.name]), mailMessage);
     delivered = result.delivered;
     deliveryStatus = result.status;
   }
@@ -965,7 +987,7 @@ export function presentReportSchedule(schedule: {
   };
 }
 
-export async function buildDigest(websiteId: string, days: number) {
+export async function buildDigest(websiteId: string, days: number, locale: MailLocale = "en") {
   const website = await prisma.website.findFirst({
     where: { id: websiteId, deletedAt: null }, select: { name: true, domain: true, resetAt: true },
   });
@@ -1010,26 +1032,41 @@ export async function buildDigest(websiteId: string, days: number) {
     currency: goal.revenue.currency,
     trackedRevenue: goal.revenue.tracked,
   }));
+  const num = (value: number) => mailNumber(locale, value);
   const change = (value: number, prev: number) => prev
     ? `${value >= prev ? "+" : ""}${Math.round(((value - prev) / prev) * 1000) / 10}%`
-    : "no previous data";
+    : mt(locale, "no previous data");
   const lines = [
-    `${website?.name || "Website"}, last ${days} day${days === 1 ? "" : "s"}`,
-    `Visitors ${current.visitors.toLocaleString()} (${change(current.visitors, previous.visitors)}), pageviews ${current.pageviews.toLocaleString()} (${change(current.pageviews, previous.pageviews)}), visits ${current.visits.toLocaleString()}, bounce rate ${current.bounceRate}%.`,
-    pages.length ? `Top pages: ${pages.slice(0, 5).map((row) => `${row.x} (${row.y.toLocaleString()})`).join(", ")}.` : "No pageviews in this period.",
-    referrers.length ? `Top referrers: ${referrers.slice(0, 5).map((row) => `${row.x} (${row.y.toLocaleString()})`).join(", ")}.` : "",
-    countries.length ? `Top countries: ${countries.slice(0, 5).map((row) => `${row.x} (${row.y.toLocaleString()})`).join(", ")}.` : "",
-    goals.length ? `Goals: ${goals.map((goal) => `${goal.name} ${goal.conversions.toLocaleString()} conversions (${goal.conversionRate}% of visitors${goal.goalValue !== null ? `, value ${goal.currency} ${goal.goalValue.toLocaleString()}` : ""})`).join(", ")}.` : "",
-    (await anomalyNote(websiteId)).note,
-    revenue.length ? `Revenue: ${revenue.map((row) => `${row.currency} ${row.total.toLocaleString()} from ${row.purchases.toLocaleString()} purchase${row.purchases === 1 ? "" : "s"}`).join(", ")}.` : "",
+    mt(locale, days === 1 ? "{0}, last {1} day" : "{0}, last {1} days",
+      [website?.name || "Website", days]),
+    mt(locale, "Visitors {0} ({1}), pageviews {2} ({3}), visits {4}, bounce rate {5}%.",
+      [num(current.visitors), change(current.visitors, previous.visitors),
+       num(current.pageviews), change(current.pageviews, previous.pageviews),
+       num(current.visits), current.bounceRate]),
+    pages.length ? mt(locale, "Top pages: {0}.",
+      [pages.slice(0, 5).map((row) => `${row.x} (${num(row.y)})`).join(", ")])
+      : mt(locale, "No pageviews in this period."),
+    referrers.length ? mt(locale, "Top referrers: {0}.",
+      [referrers.slice(0, 5).map((row) => `${row.x} (${num(row.y)})`).join(", ")]) : "",
+    countries.length ? mt(locale, "Top countries: {0}.",
+      [countries.slice(0, 5).map((row) => `${row.x} (${num(row.y)})`).join(", ")]) : "",
+    goals.length ? mt(locale, "Goals: {0}.", [goals.map((goal) => goal.goalValue !== null
+      ? mt(locale, "{0} {1} conversions ({2}% of visitors, value {3} {4})",
+          [goal.name, num(goal.conversions), goal.conversionRate, goal.currency, num(goal.goalValue)])
+      : mt(locale, "{0} {1} conversions ({2}% of visitors)",
+          [goal.name, num(goal.conversions), goal.conversionRate])).join(", ")]) : "",
+    (await anomalyNote(websiteId, locale)).note,
+    revenue.length ? mt(locale, "Revenue: {0}.", [revenue.map((row) => mt(locale,
+      row.purchases === 1 ? "{0} {1} from {2} purchase" : "{0} {1} from {2} purchases",
+      [row.currency, num(row.total), num(row.purchases)])).join(", ")]) : "",
   ].filter(Boolean);
   const csvRows = [
-    ["section", "name", "pageviews"],
-    ...pages.map((row) => ["page", row.x, row.y]),
-    ...referrers.map((row) => ["referrer", row.x, row.y]),
-    ...countries.map((row) => ["country", row.x, row.y]),
-    ...goals.map((goal) => ["goal", goal.name, goal.conversions]),
-    ...revenue.map((row) => ["revenue", row.currency, row.total]),
+    [mt(locale, "section"), mt(locale, "name"), mt(locale, "pageviews")],
+    ...pages.map((row) => [mt(locale, "page"), row.x, row.y]),
+    ...referrers.map((row) => [mt(locale, "referrer"), row.x, row.y]),
+    ...countries.map((row) => [mt(locale, "country"), row.x, row.y]),
+    ...goals.map((goal) => [mt(locale, "goal"), goal.name, goal.conversions]),
+    ...revenue.map((row) => [mt(locale, "revenue"), row.currency, row.total]),
   ];
   const csv = csvRows.map((row) => row.map(csvCell).join(",")).join("\n") + "\n";
   return {
@@ -1047,56 +1084,65 @@ export function reportDays(frequency: string) {
   return frequency === "daily" ? 1 : frequency === "monthly" ? 30 : 7;
 }
 
-export async function buildMonthlyPdf(websiteId: string, days = 30) {
-  const digest = await buildDigest(websiteId, days);
+export async function buildMonthlyPdf(websiteId: string, days = 30, locale: MailLocale = "en") {
+  const digest = await buildDigest(websiteId, days, locale);
   const summary = digest.summary as unknown as Record<string, unknown>;
   const rows = (value: unknown) => (Array.isArray(value) ? value : []) as Record<string, unknown>[];
   const siteName = String(summary.websiteName || "Website");
   const end = new Date();
   const start = new Date(end.getTime() - days * 86400000);
-  const periodLabel = `${start.toISOString().slice(0, 10)} to ${end.toISOString().slice(0, 10)} (last ${days} days)`;
+  const periodLabel = mt(locale, "{0} to {1} (last {2} days)",
+    [start.toISOString().slice(0, 10), end.toISOString().slice(0, 10), days]);
   const pdf = buildReportPdf({
     siteName,
     siteDomain: summary.websiteDomain ? String(summary.websiteDomain) : null,
-    title: "Monthly report",
+    title: mt(locale, "Monthly report"),
     periodLabel,
     generatedAt: end,
     sections: [
       {
-        heading: "Traffic",
+        heading: mt(locale, "Traffic"),
         lines: [
-          `Visitors: ${Number(summary.visitors || 0).toLocaleString()}`,
-          `Pageviews: ${Number(summary.pageviews || 0).toLocaleString()}`,
-          `Visits: ${Number(summary.visits || 0).toLocaleString()}`,
-          `Bounce rate: ${Number(summary.bounceRate || 0)}%`,
+          mt(locale, "Visitors: {0}", [mailNumber(locale, Number(summary.visitors || 0))]),
+          mt(locale, "Pageviews: {0}", [mailNumber(locale, Number(summary.pageviews || 0))]),
+          mt(locale, "Visits: {0}", [mailNumber(locale, Number(summary.visits || 0))]),
+          mt(locale, "Bounce rate: {0}%", [Number(summary.bounceRate || 0)]),
         ],
       },
       {
-        heading: "Top pages",
+        heading: mt(locale, "Top pages"),
         lines: rows(summary.topPages).slice(0, 10)
-          .map((row) => `${row.x} - ${Number(row.y).toLocaleString()} pageviews`),
+          .map((row) => mt(locale, "{0} - {1} pageviews",
+            [String(row.x), mailNumber(locale, Number(row.y))])),
       },
       {
-        heading: "Top referrers",
+        heading: mt(locale, "Top referrers"),
         lines: rows(summary.topReferrers).slice(0, 10)
-          .map((row) => `${row.x} - ${Number(row.y).toLocaleString()} pageviews`),
+          .map((row) => mt(locale, "{0} - {1} pageviews",
+            [String(row.x), mailNumber(locale, Number(row.y))])),
       },
       {
-        heading: "Top countries",
+        heading: mt(locale, "Top countries"),
         lines: rows(summary.topCountries).slice(0, 10)
-          .map((row) => `${row.x} - ${Number(row.y).toLocaleString()} pageviews`),
+          .map((row) => mt(locale, "{0} - {1} pageviews",
+            [String(row.x), mailNumber(locale, Number(row.y))])),
       },
       {
-        heading: "Goals",
+        heading: mt(locale, "Goals"),
         lines: rows(summary.goals).map((goal) =>
-          `${goal.name}: ${Number(goal.conversions).toLocaleString()} conversions`
-          + (goal.goalValue !== null && goal.goalValue !== undefined
-            ? `, value ${goal.currency} ${Number(goal.goalValue).toLocaleString()}` : "")),
+          goal.goalValue !== null && goal.goalValue !== undefined
+            ? mt(locale, "{0}: {1} conversions, value {2} {3}",
+                [String(goal.name), mailNumber(locale, Number(goal.conversions)),
+                 String(goal.currency), mailNumber(locale, Number(goal.goalValue))])
+            : mt(locale, "{0}: {1} conversions",
+                [String(goal.name), mailNumber(locale, Number(goal.conversions))])),
       },
       {
-        heading: "Revenue",
-        lines: rows(summary.revenue).map((row) =>
-          `${row.currency} ${Number(row.total).toLocaleString()} from ${Number(row.purchases).toLocaleString()} purchases`),
+        heading: mt(locale, "Revenue"),
+        lines: rows(summary.revenue).map((row) => mt(locale,
+          "{0} {1} from {2} purchases",
+          [String(row.currency), mailNumber(locale, Number(row.total)),
+           mailNumber(locale, Number(row.purchases))])),
       },
     ].filter((section) => section.lines.length),
   });
@@ -1110,11 +1156,13 @@ export async function sendReportSchedule(schedule: {
 }) {
   const days = reportDays(schedule.frequency);
   const wantsPdf = schedule.format === "pdf" || schedule.frequency === "monthly";
-  const monthly = wantsPdf ? await buildMonthlyPdf(schedule.websiteId, days) : null;
-  const digest = monthly ? monthly.digest : await buildDigest(schedule.websiteId, days);
+  const locale = schedule.channel === "email"
+    ? await localeForWebsite(schedule.websiteId) : "en";
+  const monthly = wantsPdf ? await buildMonthlyPdf(schedule.websiteId, days, locale) : null;
+  const digest = monthly ? monthly.digest : await buildDigest(schedule.websiteId, days, locale);
   const subject = schedule.frequency === "monthly"
-    ? `${monthly?.siteName || "Website"} monthly report`
-    : `Pulse digest: ${schedule.name}`;
+    ? mt(locale, "{0} monthly report", [monthly?.siteName || "Website"])
+    : mt(locale, "Pulse digest: {0}", [schedule.name]);
   const result = await deliver(schedule.channel, schedule.channelTarget, schedule.channelSecret,
     subject, digest.text, digest.csv,
     monthly && schedule.channel === "email"

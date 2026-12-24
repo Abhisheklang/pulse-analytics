@@ -3,6 +3,7 @@ import { z } from "zod";
 import { badRequest, errorResponse, readJson } from "@/server/errors";
 import { audit, requireAdmin } from "@/server/pulse";
 import { sendLoggedEmail } from "@/server/email-log";
+import { localeForUser, mt } from "@/server/mail-i18n";
 
 export async function POST(req: Request) {
   try {
@@ -11,9 +12,10 @@ export async function POST(req: Request) {
     if (!body.success || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.data.to)) {
       throw badRequest("Add the address the test should go to");
     }
+    const locale = await localeForUser(user.id);
     const result = await sendLoggedEmail({
-      to: body.data.to, subject: "Pulse test email", kind: "test",
-      text: "This is a test from Pulse. Mail delivery is working.",
+      to: body.data.to, subject: mt(locale, "Pulse test email"), kind: "test",
+      text: mt(locale, "This is a test from Pulse. Mail delivery is working."),
     });
     if (!result.delivered) {
       throw new Error(result.status === "suppressed"
