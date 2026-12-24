@@ -1,29 +1,32 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bot, Braces, Flag, Gauge, Import, KeyRound, LayoutGrid, Network, Radio,
   Search, ShieldCheck, SlidersHorizontal, Sparkles, Table2, UsersRound,
 } from "lucide-react";
-import { Button, CustomSelect } from "@pulse/ui";
+import { Button, CustomSelect, useFocusTrap } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
-import { PageHead, PeriodPicker } from "@/components/pulse-shared";
+import { PageHead, PeriodPicker, copyText, COPY_FAILED, tabListKeyDown } from "@/components/pulse-shared";
+import { DayPicker, LoadError } from "@/components/Reports";
+import {
+  formatDateTime, getStoredLocale, getTimeFormat, setTimeFormat as storeTimeFormat, useT, type TimeFormat,
+} from "@/i18n";
 import { StatCells } from "@/components/AnalyticsControls";
 
-/* Gap stream C screens. Every panel talks to /api/pulse/websites/{id}/gaps/*
-   through gapsFetch, which tolerates a missing endpoint: a 404 or network
-   failure returns null and the panel shows its real empty state instead of
-   breaking. Where an existing metrics endpoint already has the data, the
-   panel computes from that first. */
+/* More tools screens. Every panel talks to /api/pulse/websites/{id}/gaps/*
+   through gapsFetch. Failures are surfaced with the server reason and a
+   retry, never flattened into an empty state: broken must not look like
+   "nothing configured yet". */
 
 type Row = Record<string, unknown>;
 
-async function gapsFetch<T>(websiteId: string, path: string, init?: RequestInit): Promise<T | null> {
-  try {
-    return await api<T>(`/api/pulse/websites/${websiteId}/gaps/${path}`, init);
-  } catch {
-    return null;
-  }
+async function gapsFetch<T>(websiteId: string, path: string, init?: RequestInit): Promise<T> {
+  return api<T>(`/api/pulse/websites/${websiteId}/gaps/${path}`, init);
+}
+
+function errorText(err: unknown, fallback = "the server did not answer"): string {
+  return err instanceof Error && err.message ? err.message : fallback;
 }
 
 function asRows(value: unknown): Row[] {
@@ -69,15 +72,26 @@ function Empty({ title, hint }: { title: string; hint: string }) {
 }
 
 function Notice({ text: value }: { text: string }) {
-  if (!value) return null;
-  return <p className="small" role="status" style={{ margin: "0 0 12px" }}>{value}</p>;
+  return (
+    <p className="small" role="status" aria-live="polite"
+      style={value ? { margin: "0 0 12px" } : { margin: 0, height: 0, overflow: "hidden" }}>
+      {value}
+    </p>
+  );
 }
 
 function Field({ label, children, grow }: { label: string; children: React.ReactNode; grow?: boolean }) {
+  const id = useId();
+  const child = React.Children.only(children) as React.ReactElement;
+  const isNativeField = typeof child.type === "string"
+    && ["input", "textarea"].includes(child.type);
   return (
     <div className="field" style={grow ? { flex: 1, minWidth: 180 } : undefined}>
-      <label>{label}</label>
-      {children}
+      <label htmlFor={isNativeField ? id : undefined} id={`${id}-label`}>{label}</label>
+      {isNativeField
+        ? React.cloneElement(child as React.ReactElement<{ id?: string }>,
+          { id: (child.props as { id?: string }).id || id })
+        : children}
     </div>
   );
 }
@@ -103,10 +117,12 @@ function Toggle({ label, checked, onChange }: {
   );
 }
 
-function DataTable({ columns, rows, emptyTitle, emptyHint }: {
+function DataTable({ columns, rows, emptyTitle, emptyHint, error, onRetry }: {
   columns: { key: string; label: string; format?: (v: unknown, r: Row) => string }[];
   rows: Row[]; emptyTitle: string; emptyHint: string;
+  error?: string; onRetry?: () => void;
 }) {
+  if (error) return <LoadError error={error} onRetry={onRetry || (() => undefined)} />;
   if (rows.length === 0) return <Empty title={emptyTitle} hint={emptyHint} />;
   return (
     <div className="table-wrap" style={{ overflowX: "auto" }}>
@@ -129,24 +145,31 @@ function DataTable({ columns, rows, emptyTitle, emptyHint }: {
 function useGapsList(websiteId: string, path: string, deps: unknown[] = []) {
   const [rows, setRows] = useState<Row[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState("");
   const load = useCallback(async () => {
-    const data = await gapsFetch<unknown>(websiteId, path);
-    setRows(asRows(data));
+    try {
+      const data = await gapsFetch<unknown>(websiteId, path);
+      setRows(asRows(data));
+      setError("");
+    } catch (err) {
+      setError(`This list could not be loaded: ${errorText(err)}. Nothing here is shown as empty on purpose; try again.`);
+    }
     setLoaded(true);
   }, [websiteId, path, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [load]);
-  return { rows, loaded, reload: load, setRows };
+  return { rows, loaded, error, reload: load, setRows };
 }
 
 async function postForm(
   websiteId: string, path: string, body: Row,
   setNotice: (s: string) => void, doneText: string,
 ): Promise<boolean> {
-  const result = await gapsFetch<Row>(websiteId, path, {
-    method: "POST", body: JSON.stringify(body),
-  });
-  if (result === null) {
-    setNotice("The server did not accept that yet. Nothing was saved.");
+  try {
+    await gapsFetch<Row>(websiteId, path, {
+      method: "POST", body: JSON.stringify(body),
+    });
+  } catch (err) {
+    setNotice(`Not saved: ${errorText(err)}`);
     return false;
   }
   setNotice(doneText);
@@ -169,8 +192,10 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
   const [tracker, setTracker] = useState<Row>({});
 
   useEffect(() => {
-    gapsFetch<Row>(websiteId, "bots/config").then((d) => { if (d) setConfig(d); });
-    gapsFetch<Row>(websiteId, "tracker").then((d) => { if (d) setTracker(d); });
+    gapsFetch<Row>(websiteId, "bots/config").then(setConfig)
+      .catch((err) => setNotice(`Bot settings could not be loaded: ${errorText(err)}`));
+    gapsFetch<Row>(websiteId, "tracker").then(setTracker)
+      .catch((err) => setNotice(`Tracker settings could not be loaded: ${errorText(err)}`));
   }, [websiteId]);
 
   const totalBlocked = report.rows.reduce((sum, r) => sum + num(r.count ?? r.blocked ?? r.visits), 0);
@@ -182,12 +207,18 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
   })).filter((c) => c.count > 0);
 
   const saveConfig = async (next: Row) => {
+    const prev = config;
     setConfig(next);
-    await postForm(websiteId, "bots/config", next, setNotice, "Bot settings saved.");
+    if (!await postForm(websiteId, "bots/config", next, setNotice, "Bot settings saved.")) {
+      setConfig(prev);
+    }
   };
   const saveTracker = async (next: Row) => {
+    const prev = tracker;
     setTracker(next);
-    await postForm(websiteId, "tracker", next, setNotice, "Tracker settings saved.");
+    if (!await postForm(websiteId, "tracker", next, setNotice, "Tracker settings saved.")) {
+      setTracker(prev);
+    }
   };
   const toggle = (store: Row, key: string, save: (r: Row) => void) => (
     <Toggle label={key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase()).replace("Ai", "AI")} checked={Boolean(store[key])}
@@ -206,7 +237,7 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
       <div className="grid-2" style={card}>
         <section className="card" aria-label="Bots report">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Blocked traffic</h2>
-          <DataTable rows={report.rows} emptyTitle="No blocked bot traffic in this range"
+          <DataTable rows={report.rows} error={report.error} onRetry={report.reload} emptyTitle="No blocked bot traffic in this range"
             emptyHint="Bot visits are stored apart from visitor data and listed here by source and category."
             columns={[
               { key: "name", label: "Source", format: (v, r) => text(v ?? r.userAgent ?? r.source) },
@@ -302,7 +333,14 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
             <input className="input" value={text(tracker.namespace, "")} placeholder="pulse"
               onChange={(e) => setTracker({ ...tracker, namespace: e.target.value })} />
           </Field>
-          <Button variant="primary" onClick={() => saveTracker(tracker)}>Save tracker settings</Button>
+          <Button variant="primary" onClick={() => {
+            const debounce = Number(tracker.debounceMs ?? 500);
+            if (!Number.isFinite(debounce) || debounce < 0) {
+              setNotice("Pageview debounce needs to be a number of milliseconds, 0 or more. Nothing was saved.");
+              return;
+            }
+            saveTracker({ ...tracker, debounceMs: debounce });
+          }}>Save tracker settings</Button>
         </div>
         <p className="small muted" style={{ marginBottom: 0 }}>
           Patterns accept * wildcards and regular expressions. Form interaction capture never sends field values.
@@ -328,7 +366,7 @@ function FlagsPanel({ websiteId }: { websiteId: string }) {
       <Notice text={notice} />
       <section className="card" style={card} aria-label="Feature flags">
         <h2 style={{ fontSize: 16, marginTop: 0 }}>Feature flags</h2>
-        <DataTable rows={flags.rows} emptyTitle="No feature flags yet"
+        <DataTable rows={flags.rows} error={flags.error} onRetry={flags.reload} emptyTitle="No feature flags yet"
           emptyHint="Create a flag below. Rollout is the share of visitors who get the on variant."
           columns={[
             { key: "key", label: "Key" }, { key: "name", label: "Name" },
@@ -363,9 +401,14 @@ function FlagsPanel({ websiteId }: { websiteId: string }) {
             <div>
               <Button variant="primary" onClick={async () => {
                 if (!form.key.trim()) { setNotice("Give the flag a key first."); return; }
+                const rollout = Number(form.rollout);
+                if (!Number.isFinite(rollout) || rollout < 0 || rollout > 100) {
+                  setNotice("Rollout percent needs to be a number from 0 to 100. Nothing was saved.");
+                  return;
+                }
                 const ok = await postForm(websiteId, "flags", {
                   key: form.key.trim(), name: form.name.trim() || form.key.trim(),
-                  rollout: Math.min(100, Math.max(0, num(form.rollout))),
+                  rollout,
                   variants: form.variants.split(",").map((v) => v.trim()).filter(Boolean),
                   targeting: form.targeting.trim(),
                 }, setNotice, "Flag created.");
@@ -386,13 +429,15 @@ function FlagsPanel({ websiteId }: { websiteId: string }) {
               onChange={(e) => setEvalUser(e.target.value)} /></Field>
             <div>
               <Button variant="outline" onClick={async () => {
-                const data = await gapsFetch<Row>(websiteId, "flags/evaluate", {
-                  method: "POST",
-                  body: JSON.stringify({ key: evalKey.trim(), visitorId: evalUser.trim() }),
-                });
-                setEvalResult(data
-                  ? `Variant: ${text(data.variant ?? data.value)} (bucket ${text(data.bucket)})`
-                  : "No evaluation came back. Check the flag key exists.");
+                try {
+                  const data = await gapsFetch<Row>(websiteId, "flags/evaluate", {
+                    method: "POST",
+                    body: JSON.stringify({ key: evalKey.trim(), visitorId: evalUser.trim() }),
+                  });
+                  setEvalResult(`Variant: ${text(data.variant ?? data.value)} (bucket ${text(data.bucket)})`);
+                } catch (err) {
+                  setEvalResult(`Evaluation failed: ${errorText(err)}. Check the flag key exists.`);
+                }
               }}>Evaluate</Button>
             </div>
             {evalResult && <p className="small" role="status" style={{ margin: 0 }}>{evalResult}</p>}
@@ -418,7 +463,7 @@ function GroupsPanel({ websiteId }: { websiteId: string }) {
       <Notice text={notice} />
       <section className="card" style={card} aria-label="Groups">
         <h2 style={{ fontSize: 16, marginTop: 0 }}>Groups</h2>
-        <DataTable rows={groups.rows} emptyTitle="No groups yet"
+        <DataTable rows={groups.rows} error={groups.error} onRetry={groups.reload} emptyTitle="No groups yet"
           emptyHint="Groups collect visitors under a company, team or account so reports can filter by them."
           columns={[
             { key: "name", label: "Name" }, { key: "type", label: "Type" },
@@ -488,16 +533,20 @@ function GroupsPanel({ websiteId }: { websiteId: string }) {
             </div>
             <div><Button variant="outline" onClick={async () => {
               if (!counter.visitorId.trim() || !counter.property.trim()) { setNotice("Visitor id and property are needed."); return; }
+              if (!Number.isInteger(Number(counter.delta)) || counter.delta.trim() === "") {
+                setNotice("Counter change needs to be a whole number, for example 1 or -1. Nothing was saved.");
+                return;
+              }
               await postForm(websiteId, "groups/counters", {
                 visitorId: counter.visitorId.trim(), property: counter.property.trim(),
-                delta: num(counter.delta),
+                delta: Number(counter.delta),
               }, setNotice, "Counter updated.");
             }}>Apply counter change</Button></div>
           </div>
         </section>
         <section className="card" aria-label="Heavy users">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Heavy users</h2>
-          <DataTable rows={heavy.rows} emptyTitle="No heavy users in this range"
+          <DataTable rows={heavy.rows} error={heavy.error} onRetry={heavy.reload} emptyTitle="No heavy users in this range"
             emptyHint="Visitors with the most sessions and events appear here once data arrives."
             columns={[
               { key: "name", label: "Visitor", format: (v, r) => text(v ?? r.visitorId) },
@@ -683,12 +732,15 @@ function Histogram({ values }: { values: number[] }) {
 
 function SankeyFlow({ websiteId, days }: { websiteId: string; days: string }) {
   const [paths, setPaths] = useState<{ labels: string[]; visits: number }[]>([]);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     api<{ paths: { labels: string[]; visits: number }[] }>(
       `/api/websites/${websiteId}/journeys?${rangeQuery(days)}`)
-      .then((d) => setPaths(d.paths || []))
-      .catch(() => setPaths([]));
-  }, [websiteId, days]);
+      .then((d) => { setPaths(d.paths || []); setError(""); })
+      .catch((err) => setError(`Flows could not be loaded: ${errorText(err)}`));
+  }, [websiteId, days, reloadKey]);
+  if (error) return <LoadError error={error} onRetry={() => setReloadKey((n) => n + 1)} />;
   const steps = Math.min(5, Math.max(0, ...paths.map((p) => p.labels.length)));
   if (steps < 2 || paths.length === 0) {
     return <Empty title="No flows in this range" hint="Page to page flows appear here once visitors move through more than one page." />;
@@ -740,11 +792,15 @@ function SqlExplorer({ websiteId }: { websiteId: string }) {
             onChange={(e) => setPlain(e.target.value)} />
         </Field>
         <Button variant="outline" onClick={async () => {
-          const data = await gapsFetch<Row>(websiteId, "sql/generate", {
-            method: "POST", body: JSON.stringify({ prompt: plain }),
-          });
-          if (data?.sql) { setSql(String(data.sql)); setNotice("Query drafted. Check it before running."); }
-          else setNotice("No query came back for that description.");
+          try {
+            const data = await gapsFetch<Row>(websiteId, "sql/generate", {
+              method: "POST", body: JSON.stringify({ prompt: plain }),
+            });
+            if (data?.sql) { setSql(String(data.sql)); setNotice("Query drafted. Check it before running."); }
+            else setNotice("No query came back for that description.");
+          } catch (err) {
+            setNotice(`No query was drafted: ${errorText(err)}`);
+          }
         }}>Draft SQL</Button>
       </div>
       <Field label="Query">
@@ -754,13 +810,17 @@ function SqlExplorer({ websiteId }: { websiteId: string }) {
       </Field>
       <div style={{ ...rowFlex, marginTop: 12 }}>
         <Button variant="primary" onClick={async () => {
-          const data = await gapsFetch<unknown>(websiteId, "sql", {
-            method: "POST", body: JSON.stringify({ sql }),
-          });
-          const result = asRows(data);
-          setRows(result);
-          setNotice(data === null ? "The query did not run. Only read-only queries are accepted."
-            : `${result.length} rows returned.`);
+          try {
+            const data = await gapsFetch<unknown>(websiteId, "sql", {
+              method: "POST", body: JSON.stringify({ sql }),
+            });
+            const result = asRows(data);
+            setRows(result);
+            setNotice(`${result.length} rows returned.`);
+          } catch (err) {
+            setRows([]);
+            setNotice(`The query did not run: ${errorText(err)}. Only read-only queries are accepted.`);
+          }
         }}>Run query</Button>
         {rows.length > 0 && (
           <Button variant="quiet" onClick={() => {
@@ -786,6 +846,8 @@ function ReportBuilderPanel({ websiteId, days }: { websiteId: string; days: stri
   const [formula, setFormula] = useState("");
   const [view, setView] = useState("chart");
   const [daily, setDaily] = useState<number[]>([]);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const nextId = useRef(2);
 
   useEffect(() => {
@@ -793,9 +855,13 @@ function ReportBuilderPanel({ websiteId, days }: { websiteId: string; days: stri
     (async () => {
       const loaded: SeriesData[] = [];
       for (const def of defs) {
-        const rows = await api<{ x: string; y: number }[]>(
-          `/api/websites/${websiteId}/metrics?${rangeQuery(def.days)}&type=${def.metric}&limit=26`)
-          .catch(() => [] as { x: string; y: number }[]);
+        let rows: { x: string; y: number }[] = [];
+        try {
+          rows = await api<{ x: string; y: number }[]>(
+            `/api/websites/${websiteId}/metrics?${rangeQuery(def.days)}&type=${def.metric}&limit=26`);
+        } catch (err) {
+          if (!cancelled) setLoadError(`A report series could not be loaded: ${errorText(err)}`);
+        }
         loaded.push({
           def,
           label: METRIC_TYPES.find((m) => m.value === def.metric)?.label || def.metric,
@@ -805,13 +871,13 @@ function ReportBuilderPanel({ websiteId, days }: { websiteId: string; days: stri
       if (!cancelled) setData(loaded);
     })();
     return () => { cancelled = true; };
-  }, [websiteId, defs]);
+  }, [websiteId, defs, reloadKey]);
 
   useEffect(() => {
     api<{ x: string; y: number }[]>(`/api/websites/${websiteId}/pageviews?${rangeQuery(days)}`)
       .then((rows) => setDaily(rows.map((r) => num(r.y))))
-      .catch(() => setDaily([]));
-  }, [websiteId, days]);
+      .catch((err) => setLoadError(`Daily pageviews could not be loaded: ${errorText(err)}`));
+  }, [websiteId, days, reloadKey]);
 
   const formulaCheck = formula.trim()
     ? evalFormula(formula.toUpperCase(), Object.fromEntries(
@@ -820,6 +886,7 @@ function ReportBuilderPanel({ websiteId, days }: { websiteId: string; days: stri
 
   return (
     <>
+      <LoadError error={loadError} onRetry={() => { setLoadError(""); setReloadKey((n) => n + 1); }} />
       <section className="card" style={card} aria-label="Report builder">
         <div style={{ ...rowFlex, justifyContent: "space-between", marginBottom: 12 }}>
           <h2 style={{ fontSize: 16, margin: 0 }}>Report builder</h2>
@@ -827,7 +894,8 @@ function ReportBuilderPanel({ websiteId, days }: { websiteId: string; days: stri
             <CustomSelect label="Tile view" value={view}
               options={[{ value: "chart", label: "Chart" }, { value: "table", label: "Table" }]}
               onChange={setView} />
-            <Button variant="outline" disabled={defs.length >= 26} onClick={() => {
+            <Button variant="outline" disabled={defs.length >= 26}
+              title={defs.length >= 26 ? "26 series is the limit for one report" : undefined} onClick={() => {
               setDefs([...defs, { id: nextId.current, metric: "referrer", days, hidden: false }]);
               nextId.current += 1;
             }}>Add series ({defs.length}/26)</Button>
@@ -935,17 +1003,29 @@ function ImportersPanel({ websiteId }: { websiteId: string }) {
                 onChange={(e) => setForm({ ...form, projectId: e.target.value })} />
             </Field>
             <div style={rowFlex}>
-              <Field label="From (YYYY-MM-DD)" grow>
-                <input className="input" value={form.from} placeholder="2025-01-01"
-                  onChange={(e) => setForm({ ...form, from: e.target.value })} />
+              <Field label="From" grow>
+                <DayPicker label="Import from date"
+                  value={form.from ? new Date(`${form.from}T00:00:00`) : new Date()}
+                  onChange={(d) => setForm({ ...form, from: d.toISOString().slice(0, 10) })} />
+                <p className="small muted" style={{ margin: "6px 0 0" }}>
+                  {form.from ? `From ${form.from}` : "Pick the first day to import."}
+                </p>
               </Field>
-              <Field label="To (YYYY-MM-DD)" grow>
-                <input className="input" value={form.to} placeholder="2025-12-31"
-                  onChange={(e) => setForm({ ...form, to: e.target.value })} />
+              <Field label="To" grow>
+                <DayPicker label="Import to date"
+                  value={form.to ? new Date(`${form.to}T00:00:00`) : new Date()}
+                  onChange={(d) => setForm({ ...form, to: d.toISOString().slice(0, 10) })} />
+                <p className="small muted" style={{ margin: "6px 0 0" }}>
+                  {form.to ? `To ${form.to}` : "Pick the last day to import."}
+                </p>
               </Field>
             </div>
             <div><Button variant="primary" onClick={async () => {
               if (!form.apiKey.trim()) { setNotice("An API key from the source tool is needed."); return; }
+              if (form.from && form.to && form.from > form.to) {
+                setNotice("The From date is after the To date. Swap them and try again.");
+                return;
+              }
               const ok = await postForm(websiteId, "imports", { ...form }, setNotice,
                 "Import started. Progress shows in the history.");
               if (ok) { setForm({ ...form, apiKey: "" }); history.reload(); }
@@ -983,7 +1063,9 @@ function ImportersPanel({ websiteId }: { websiteId: string }) {
       </div>
       <section className="card" style={card} aria-label="Import history">
         <h2 style={{ fontSize: 16, marginTop: 0 }}>Import history</h2>
-        {history.rows.length === 0 ? (
+        {history.error ? (
+          <LoadError error={history.error} onRetry={history.reload} />
+        ) : history.rows.length === 0 ? (
           <Empty title="No imports yet" hint="Finished and failed imports are listed here with counts and a retry." />
         ) : (
           <div className="table-wrap" style={{ overflowX: "auto" }}>
@@ -995,7 +1077,7 @@ function ImportersPanel({ websiteId }: { websiteId: string }) {
                     <td>{text(r.source)}</td><td>{text(r.status)}</td>
                     <td>{formatNumber(num(r.imported ?? r.count))}</td>
                     <td>{formatNumber(num(r.skipped))}</td>
-                    <td>{r.createdAt ? new Date(String(r.createdAt)).toLocaleString() : "-"}</td>
+                    <td>{r.createdAt ? formatDateTime(String(r.createdAt)) : "-"}</td>
                     <td>{text(r.status, "") === "failed" && (
                       <Button variant="quiet" size="sm" onClick={async () => {
                         await postForm(websiteId, `imports/${text(r.id, "")}/retry`, {},
@@ -1046,7 +1128,11 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
   useEffect(() => {
     gapsFetch<{ configured: boolean; publicKey: string | null }>(
       websiteId, "notifications/push-public-key",
-    ).then((data) => setPushKey(data || { configured: false, publicKey: null }));
+    ).then((data) => setPushKey(data || { configured: false, publicKey: null }))
+      .catch((err) => {
+        setPushKey({ configured: false, publicKey: null });
+        setNotice(`Web push setup could not be checked: ${errorText(err)}`);
+      });
     const supported = "serviceWorker" in navigator
       && "PushManager" in window && "Notification" in window;
     setPushSupported(supported);
@@ -1057,7 +1143,8 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
       .then((subscription) => {
         if (subscription) setSubscribedEndpoint(subscription.endpoint);
       })
-      .catch(() => undefined);
+      .catch((err) => setNotice(
+        `This device push subscription could not be checked: ${errorText(err)}`));
   }, [websiteId]);
 
   async function subscribeDevice(ruleId: string): Promise<boolean> {
@@ -1107,14 +1194,10 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
             30000)),
         ]);
       }
-      const saved = await gapsFetch<Row>(
+      await gapsFetch<Row>(
         websiteId, `notifications/${ruleId}/push-subscriptions`,
         { method: "POST", body: JSON.stringify({ subscription: subscription.toJSON() }) },
       );
-      if (saved === null) {
-        setNotice("The browser subscribed, but the server did not save it. Try again.");
-        return false;
-      }
       setSubscribedEndpoint(subscription.endpoint);
       setNotice("This device is subscribed to that rule.");
       rules.reload();
@@ -1170,7 +1253,9 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
       <Notice text={notice} />
       <section className="card" style={card} aria-label="Notification rules">
         <h2 style={{ fontSize: 16, marginTop: 0 }}>Event and funnel notification rules</h2>
-        {rules.rows.length === 0 ? (
+        {rules.error ? (
+          <LoadError error={rules.error} onRetry={rules.reload} />
+        ) : rules.rows.length === 0 ? (
           <Empty title="No notification rules yet"
             hint="Rules fire when an event happens or a funnel completes, separate from threshold alerts." />
         ) : (
@@ -1195,7 +1280,7 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                           {rule.enabled ? "" : ", disabled"}
                           {", last fired "}
                           {rule.lastFiredAt
-                            ? new Date(String(rule.lastFiredAt)).toLocaleString() : "never"}
+                            ? formatDateTime(String(rule.lastFiredAt)) : "never"}
                         </div>
                       </td>
                       <td>{text(rule.kind)}: {text(rule.eventName, steps || "-")}</td>
@@ -1203,12 +1288,14 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                           <Button variant="outline" size="sm" disabled={busy === ruleId}
                             onClick={async () => {
-                              const result = await gapsFetch<Row>(
-                                websiteId, `notifications/${ruleId}/test`,
-                                { method: "POST", body: "{}" });
-                              setNotice(result
-                                ? `Test sent: ${text(result.status, "done")}`
-                                : "The test did not run. Nothing was sent.");
+                              try {
+                                const result = await gapsFetch<Row>(
+                                  websiteId, `notifications/${ruleId}/test`,
+                                  { method: "POST", body: "{}" });
+                                setNotice(`Test sent: ${text(result.status, "done")}`);
+                              } catch (err) {
+                                setNotice(`The test did not run, nothing was sent: ${errorText(err)}`);
+                              }
                               history.reload();
                               rules.reload();
                             }}>Test</Button>
@@ -1225,10 +1312,13 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                           ))}
                           <Button variant="outline" size="sm" disabled={busy === ruleId}
                             onClick={async () => {
-                              const result = await gapsFetch(
-                                websiteId, `notifications/${ruleId}`,
-                                { method: "DELETE" });
-                              setNotice(result ? "Rule deleted." : "The rule was not deleted.");
+                              try {
+                                await gapsFetch(websiteId, `notifications/${ruleId}`,
+                                  { method: "DELETE" });
+                                setNotice("Rule deleted.");
+                              } catch (err) {
+                                setNotice(`The rule was not deleted: ${errorText(err)}`);
+                              }
                               rules.reload();
                             }}>Delete</Button>
                         </div>
@@ -1366,7 +1456,9 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                   transform = parsed as Row;
                 } catch { setNotice("The payload transform needs to be valid JSON."); return; }
               }
-              const created = await gapsFetch<Row>(websiteId, "notifications/rules", {
+              let created: Row;
+              try {
+                created = await gapsFetch<Row>(websiteId, "notifications/rules", {
                 method: "POST",
                 body: JSON.stringify({
                   name: form.name.trim() || "Notification rule",
@@ -1382,9 +1474,9 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                   ...(form.channel === "webhook"
                     ? { customHeaders, ...(transform ? { transform } : {}) } : {}),
                 }),
-              });
-              if (!created) {
-                setNotice("The server did not accept that yet. Nothing was saved.");
+                });
+              } catch (err) {
+                setNotice(`Rule not created: ${errorText(err)}`);
                 return;
               }
               setForm({ ...form, trigger: "", target: "", secret: "" });
@@ -1402,13 +1494,13 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
         </section>
         <section className="card" aria-label="Notification history">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Notification history</h2>
-          <DataTable rows={history.rows} emptyTitle="Nothing sent yet"
+          <DataTable rows={history.rows} error={history.error} onRetry={history.reload} emptyTitle="Nothing sent yet"
             emptyHint="Every delivery from these rules is logged here."
             columns={[
               { key: "message", label: "Message", format: (v, r) => text(v ?? r.event) },
               { key: "status", label: "Status" },
               { key: "delivered", label: "Delivered" },
-              { key: "createdAt", label: "When", format: (v) => v ? new Date(String(v)).toLocaleString() : "-" },
+              { key: "createdAt", label: "When", format: (v) => v ? formatDateTime(String(v)) : "-" },
             ]} />
         </section>
       </div>
@@ -1429,7 +1521,7 @@ const CHANNEL_RULES: { channel: string; match: RegExp }[] = [
   { channel: "Developer", match: /github|gitlab|stackoverflow|dev\.to|hackernews|news\.ycombinator/i },
   { channel: "Referral", match: /.+/ },
 ];
-export const CHANNEL_NAMES = [
+const CHANNEL_NAMES = [
   "Direct", "Organic search", "Paid search", "Organic social", "Paid social",
   "AI assistants", "Paid AI", "Email", "Messaging", "Developer", "Referral",
   "Display", "Video", "Audio", "Affiliate", "SMS", "Push", "QR code",
@@ -1444,12 +1536,15 @@ function classifyReferrer(referrer: string): string {
 
 function ChannelsPanel({ websiteId, days }: { websiteId: string; days: string }) {
   const [referrers, setReferrers] = useState<{ x: string; y: number }[]>([]);
+  const [refError, setRefError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const server = useGapsList(websiteId, `channels?days=${days}`, [days]);
   useEffect(() => {
     api<{ x: string; y: number }[]>(
       `/api/websites/${websiteId}/metrics?${rangeQuery(days)}&type=referrer&limit=100`)
-      .then(setReferrers).catch(() => setReferrers([]));
-  }, [websiteId, days]);
+      .then((rows) => { setReferrers(rows); setRefError(""); })
+      .catch((err) => setRefError(`Referrers could not be loaded: ${errorText(err)}`));
+  }, [websiteId, days, reloadKey]);
 
   const totals = new Map<string, number>();
   referrers.forEach((r) => {
@@ -1468,6 +1563,8 @@ function ChannelsPanel({ websiteId, days }: { websiteId: string; days: string })
 
   return (
     <>
+      <LoadError error={refError || server.error}
+        onRetry={() => { setReloadKey((n) => n + 1); server.reload(); }} />
       <StatCells cells={[
         { label: "Channels seen", value: `${channelRows.length} of ${CHANNEL_NAMES.length}` },
         { label: "AI referral visits", value: formatNumber(aiTotal) },
@@ -1516,7 +1613,7 @@ function NetworkPanel({ websiteId, days }: { websiteId: string; days: string }) 
           ]}
           onChange={setDimension} />
       </div>
-      <DataTable rows={rows} emptyTitle="No network data yet"
+      <DataTable rows={rows} error={network.error} onRetry={network.reload} emptyTitle="No network data yet"
         emptyHint="ISP, organisation, usage and connection breakdowns need a network-aware geolocation database on the server. Once one is configured, rows appear here."
         columns={[
           { key: "name", label: "Name", format: (v, r) => text(v ?? r.value ?? r.x) },
@@ -1546,7 +1643,7 @@ function AiPanel({ websiteId, days }: { websiteId: string; days: string }) {
       ]} />
       <section className="card" style={card} aria-label="AI generations">
         <h2 style={{ fontSize: 16, marginTop: 0 }}>LLM generations</h2>
-        <DataTable rows={generations.rows} emptyTitle="No generations recorded yet"
+        <DataTable rows={generations.rows} error={generations.error} onRetry={generations.reload} emptyTitle="No generations recorded yet"
           emptyHint="Send generation events with model, tokens, cost and latency, tied to a visitor or session, and they are listed here."
           columns={[
             { key: "model", label: "Model" },
@@ -1600,6 +1697,7 @@ function CaptchaPanel({ websiteId, days }: { websiteId: string; days: string }) 
   return (
     <>
       <Notice text={notice} />
+      <LoadError error={stats.error} onRetry={stats.reload} />
       <StatCells cells={[
         { label: "Challenges", value: formatNumber(num(totals.generated ?? totals.challenges)) },
         { label: "Passed", value: formatNumber(num(totals.passed)) },
@@ -1651,9 +1749,8 @@ function CaptchaPanel({ websiteId, days }: { websiteId: string; days: string }) 
               style={{ fontFamily: "ui-monospace, monospace", fontSize: 13 }} />
           </Field>
           <div style={{ ...rowFlex, marginTop: 12 }}>
-            <Button variant="outline" onClick={() => {
-              navigator.clipboard?.writeText(embed).catch(() => undefined);
-              setNotice("Snippet copied.");
+            <Button variant="outline" onClick={async () => {
+              setNotice(await copyText(embed) ? "Snippet copied." : COPY_FAILED);
             }}>Copy snippet</Button>
           </div>
           <p className="small muted" style={{ marginBottom: 0 }}>
@@ -1670,19 +1767,25 @@ function CaptchaPanel({ websiteId, days }: { websiteId: string; days: string }) 
 
 function useLiveCount(websiteId: string, enabled = true) {
   const [count, setCount] = useState<number | null>(null);
+  const [error, setError] = useState("");
   useEffect(() => {
     if (!enabled || !websiteId) return;
     let stopped = false;
     const tick = () => {
       api<{ visitors: number }>(`/api/websites/${websiteId}/active`)
-        .then((d) => { if (!stopped) setCount(num(d.visitors)); })
-        .catch(() => { if (!stopped) setCount(null); });
+        .then((d) => { if (!stopped) { setCount(num(d.visitors)); setError(""); } })
+        .catch((err) => {
+          if (!stopped) {
+            setCount(null);
+            setError(`Live count could not be loaded: ${errorText(err)}`);
+          }
+        });
     };
     tick();
     const timer = setInterval(tick, 15000);
     return () => { stopped = true; clearInterval(timer); };
   }, [websiteId, enabled]);
-  return count;
+  return { count, error };
 }
 
 /* Browser tab live count, mounted by the shell inside a website. */
@@ -1695,7 +1798,7 @@ export function TabLiveCount({ websiteId }: { websiteId: string }) {
     window.addEventListener("pulse-tab-live-count", onStorage);
     return () => window.removeEventListener("pulse-tab-live-count", onStorage);
   }, []);
-  const count = useLiveCount(websiteId, enabled);
+  const { count } = useLiveCount(websiteId, enabled);
   useEffect(() => {
     if (!enabled || count === null) return;
     const original = document.title.replace(/^\(\d+ live\) /, "");
@@ -1706,7 +1809,7 @@ export function TabLiveCount({ websiteId }: { websiteId: string }) {
 }
 
 function LivePanel({ websiteId }: { websiteId: string }) {
-  const count = useLiveCount(websiteId);
+  const { count, error: liveError } = useLiveCount(websiteId);
   const [wallboard, setWallboard] = useState(false);
   const [notice, setNotice] = useState("");
   const [theme, setTheme] = useState("auto");
@@ -1723,6 +1826,7 @@ function LivePanel({ websiteId }: { websiteId: string }) {
             {count === null ? "-" : formatNumber(count)}
             <span className="small muted" style={{ fontWeight: 400 }}> visitors right now</span>
           </p>
+          {liveError && <p className="error-text" role="alert">{liveError}</p>}
           <div style={{ ...rowFlex, marginBottom: 12 }}>
             <Field label="Widget theme">
               <CustomSelect label="Widget theme" value={theme}
@@ -1732,9 +1836,8 @@ function LivePanel({ websiteId }: { websiteId: string }) {
                 ]}
                 onChange={setTheme} />
             </Field>
-            <Button variant="outline" onClick={() => {
-              navigator.clipboard?.writeText(embed).catch(() => undefined);
-              setNotice("Embed code copied.");
+            <Button variant="outline" onClick={async () => {
+              setNotice(await copyText(embed) ? "Embed code copied." : COPY_FAILED);
             }}>Copy embed code</Button>
           </div>
           <Field label="Embed code">
@@ -1799,7 +1902,7 @@ function OrgPanel({ websiteId }: { websiteId: string }) {
       <div className="grid-2" style={card}>
         <section className="card" aria-label="Organisation API keys">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Organisation API keys</h2>
-          <DataTable rows={keys.rows} emptyTitle="No organisation keys yet"
+          <DataTable rows={keys.rows} error={keys.error} onRetry={keys.reload} emptyTitle="No organisation keys yet"
             emptyHint="Organisation keys carry scoped resource permissions, unlike personal keys which follow one user."
             columns={[
               { key: "name", label: "Name" }, { key: "scope", label: "Scope" },
@@ -1821,14 +1924,16 @@ function OrgPanel({ websiteId }: { websiteId: string }) {
             </Field>
             <Button variant="primary" onClick={async () => {
               if (!keyForm.name.trim()) { setNotice("Name the key first."); return; }
-              const data = await gapsFetch<Row>(websiteId, "org/api-keys", {
-                method: "POST", body: JSON.stringify(keyForm),
-              });
-              if (data) {
+              try {
+                const data = await gapsFetch<Row>(websiteId, "org/api-keys", {
+                  method: "POST", body: JSON.stringify(keyForm),
+                });
                 setNewKey(text(data.key ?? data.secret, ""));
                 setNotice("Key created. Copy it now, it is not shown again.");
                 keys.reload();
-              } else setNotice("The server did not create that key.");
+              } catch (err) {
+                setNotice(`The key was not created: ${errorText(err)}`);
+              }
             }}>Create key</Button>
           </div>
           {newKey && (
@@ -1839,7 +1944,7 @@ function OrgPanel({ websiteId }: { websiteId: string }) {
         </section>
         <section className="card" aria-label="API usage">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>API usage</h2>
-          <DataTable rows={usage.rows} emptyTitle="No API usage recorded yet"
+          <DataTable rows={usage.rows} error={usage.error} onRetry={usage.reload} emptyTitle="No API usage recorded yet"
             emptyHint="Requests per key and endpoint appear here, with a month-end projection from the daily average."
             columns={[
               { key: "endpoint", label: "Endpoint", format: (v, r) => text(v ?? r.key ?? r.name) },
@@ -1876,7 +1981,7 @@ function OrgPanel({ websiteId }: { websiteId: string }) {
         </section>
         <section className="card" aria-label="Organisation saved segments">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Saved segments</h2>
-          <DataTable rows={segments.rows} emptyTitle="No saved segments yet"
+          <DataTable rows={segments.rows} error={segments.error} onRetry={segments.reload} emptyTitle="No saved segments yet"
             emptyHint="Segments can be scoped to this website or shared across the organisation."
             columns={[
               { key: "name", label: "Name" }, { key: "scope", label: "Scope" },
@@ -1930,15 +2035,19 @@ function QualityPanel({ websiteId, days }: { websiteId: string; days: string }) 
   const [issues, setIssues] = useState<Row[]>([]);
 
   useEffect(() => {
-    gapsFetch<Row>(websiteId, "replay/config").then((d) => { if (d) setReplay(d); });
+    gapsFetch<Row>(websiteId, "replay/config").then(setReplay)
+      .catch((err) => setNotice(`Replay settings could not be loaded: ${errorText(err)}`));
     api<{ data: Row[] }>(`/api/websites/${websiteId}/errors?${rangeQuery(days)}&page=1&pageSize=15`)
       .then((d) => setIssues(d.data || []))
-      .catch(() => setIssues([]));
+      .catch((err) => setNotice(`Error impact could not be loaded: ${errorText(err)}`));
   }, [websiteId, days]);
 
   const saveReplay = async (next: Row) => {
+    const prev = replay;
     setReplay(next);
-    await postForm(websiteId, "replay/config", next, setNotice, "Replay settings saved.");
+    if (!await postForm(websiteId, "replay/config", next, setNotice, "Replay settings saved.")) {
+      setReplay(prev);
+    }
   };
   const phaseNames = ["dns", "tls", "connection", "response", "render", "domLoad", "ttfb", "fullLoad"];
   const phaseRow = phases.rows[0] || {};
@@ -1950,7 +2059,7 @@ function QualityPanel({ websiteId, days }: { websiteId: string; days: string }) 
       <div className="grid-2" style={card}>
         <section className="card" aria-label="Rage clicks">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Rage clicks in replays</h2>
-          <DataTable rows={rage.rows} emptyTitle="No rage clicks in this range"
+          <DataTable rows={rage.rows} error={rage.error} onRetry={rage.reload} emptyTitle="No rage clicks in this range"
             emptyHint="Repeated fast clicks on one element are marked on the replay timeline and listed here by page and element."
             columns={[
               { key: "path", label: "Page", format: (v, r) => text(v ?? r.page) },
@@ -1997,12 +2106,14 @@ function QualityPanel({ websiteId, days }: { websiteId: string; days: string }) 
             { key: "visitors", label: "Visitors affected", format: (v, r) =>
               formatNumber(num(v ?? r.affectedVisitors ?? r.affectedUsers)) },
             { key: "lastSeenAt", label: "Last seen", format: (v) =>
-              v ? new Date(String(v)).toLocaleString() : "-" },
+              v ? formatDateTime(String(v)) : "-" },
           ]} />
       </section>
       <section className="card" style={card} aria-label="Performance timing phases">
         <h2 style={{ fontSize: 16, marginTop: 0 }}>Load timing phases</h2>
-        {phases.rows.length === 0 ? (
+        {phases.error ? (
+          <LoadError error={phases.error} onRetry={phases.reload} />
+        ) : phases.rows.length === 0 ? (
           <Empty title="No phase timings yet"
             hint="DNS, TLS, connection, response and render timings appear here once the tracker reports navigation timing." />
         ) : (
@@ -2038,60 +2149,68 @@ const TIMEZONES = [
 ];
 
 function PreferencesPanel({ websiteId }: { websiteId: string }) {
+  const t = useT();
   const [notice, setNotice] = useState("");
   const [timezone, setTimezone] = useState("UTC");
-  const [hourFormat, setHourFormat] = useState("24");
+  const [hourFormat, setHourFormat] = useState<TimeFormat>("language");
   const [tabCount, setTabCount] = useState(false);
 
   useEffect(() => {
     setTimezone(window.localStorage.getItem("pulse_timezone")
       || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
-    setHourFormat(window.localStorage.getItem("pulse_hour_format") || "24");
+    setHourFormat(getTimeFormat());
     setTabCount(window.localStorage.getItem("pulse_tab_live_count") === "1");
     gapsFetch<Row>(websiteId, "settings").then((d) => {
       if (d?.timezone) setTimezone(String(d.timezone));
-      if (d?.hourFormat) setHourFormat(String(d.hourFormat));
-    });
+    }).catch((err) => setNotice(
+      `Saved time preferences could not be loaded: ${errorText(err)}`));
   }, [websiteId]);
 
   const save = async () => {
+    /* Server first: local choices only change once the save is accepted,
+       so the two cannot silently disagree. */
+    const ok = await postForm(websiteId, "settings",
+      { timezone, hourFormat, tabLiveCount: tabCount },
+      setNotice, "Preferences saved. Dates and clock times across Pulse use these settings.");
+    if (!ok) return;
     window.localStorage.setItem("pulse_timezone", timezone);
-    window.localStorage.setItem("pulse_hour_format", hourFormat);
+    storeTimeFormat(hourFormat);
     window.localStorage.setItem("pulse_tab_live_count", tabCount ? "1" : "0");
     window.dispatchEvent(new Event("pulse-tab-live-count"));
-    await postForm(websiteId, "settings", { timezone, hourFormat, tabLiveCount: tabCount },
-      setNotice, "Preferences saved. Dates across Pulse use this timezone.");
   };
 
-  const sample = new Date().toLocaleString(undefined, {
+  const sample = new Date().toLocaleString(getStoredLocale(), {
     timeZone: TIMEZONES.includes(timezone) ? timezone : "UTC",
-    hour12: hourFormat === "12",
+    ...(hourFormat === "language" ? {} : { hour12: hourFormat === "12h" }),
   });
 
   return (
     <>
       <Notice text={notice} />
       <section className="card" style={card} aria-label="Time preferences">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Timezone and hour format</h2>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}>{t("Timezone")} and {t("Time format").toLowerCase()}</h2>
         <div style={{ ...rowFlex, marginBottom: 12 }}>
-          <Field label="Timezone">
-            <CustomSelect label="Timezone" value={timezone}
+          <Field label={t("Timezone")}>
+            <CustomSelect label={t("Timezone")} value={timezone}
               options={[...new Set([timezone, ...TIMEZONES])].map((tz) => ({ value: tz, label: tz }))}
               onChange={setTimezone} />
           </Field>
-          <Field label="Hour format">
-            <CustomSelect label="Hour format" value={hourFormat}
+          <Field label={t("Time format")}>
+            <CustomSelect label={t("Time format")} value={hourFormat}
               options={[
-                { value: "24", label: "24-hour (14:30)" },
-                { value: "12", label: "12-hour (2:30 PM)" },
+                { value: "language", label: t("Follow language") },
+                { value: "24h", label: `${t("24 hour")} (14:30)` },
+                { value: "12h", label: `${t("12 hour")} (2:30 PM)` },
               ]}
-              onChange={setHourFormat} />
+              onChange={(v) => setHourFormat(v as TimeFormat)} />
           </Field>
           <Toggle label="Live count in browser tab" checked={tabCount} onChange={setTabCount} />
           <Button variant="primary" onClick={save}>Save preferences</Button>
         </div>
         <p className="small muted" style={{ margin: 0 }}>
-          Right now in that setting: {sample}. With the tab count on, the browser tab title
+          Right now in that setting: {sample}. This is the same time format
+          choice as in Settings, Preferences, and it changes clock times
+          across Pulse. With the tab count on, the browser tab title
           shows how many visitors are on the site while you work elsewhere.
         </p>
       </section>
@@ -2115,6 +2234,7 @@ const PALETTE_TARGETS: { label: string; path: string }[] = [
 ];
 
 export function CommandPalette({ websiteId }: { websiteId: string | null }) {
+  const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -2135,6 +2255,7 @@ export function CommandPalette({ websiteId }: { websiteId: string | null }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const boxRef = useFocusTrap<HTMLDivElement>(open, () => setOpen(false));
   useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
 
   const targets = [
@@ -2151,20 +2272,22 @@ export function CommandPalette({ websiteId }: { websiteId: string | null }) {
   if (!open) return null;
   const go = (href: string) => { setOpen(false); router.push(href); };
   return (
-    <div role="dialog" aria-label="Command palette" onClick={() => setOpen(false)} style={{
+    <div role="dialog" aria-modal="true" aria-label="Command palette" onClick={() => setOpen(false)} style={{
       position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,.35)",
       display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "10vh 16px 16px",
     }}>
-      <div onClick={(e) => e.stopPropagation()} style={{
+      <div ref={boxRef} tabIndex={-1} onClick={(e) => e.stopPropagation()} style={{
         width: "min(560px, 100%)", background: "var(--surface)", color: "var(--text)",
         border: "1px solid var(--border)", borderRadius: 14, overflow: "hidden",
         boxShadow: "0 18px 50px rgba(0,0,0,.25)",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderBottom: "1px solid var(--border)" }}>
           <Search size={16} style={{ color: "var(--muted)" }} />
-          <input ref={inputRef} value={query} placeholder="Jump to a screen"
-            aria-label="Jump to a screen"
-            style={{ flex: 1, border: 0, outline: "none", background: "transparent", color: "inherit", fontSize: 16 }}
+          <input ref={inputRef} value={query} placeholder={t("Jump to a screen")}
+            aria-label={t("Jump to a screen")} role="combobox" aria-expanded="true"
+            aria-controls="command-palette-list"
+            aria-activedescendant={targets[highlight] ? `command-palette-${highlight}` : undefined}
+            style={{ flex: 1, border: 0, background: "transparent", color: "inherit", fontSize: 16, minHeight: 44 }}
             onChange={(e) => { setQuery(e.target.value); setHighlight(0); }}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") { e.preventDefault(); setHighlight((h) => Math.min(targets.length - 1, h + 1)); }
@@ -2173,18 +2296,20 @@ export function CommandPalette({ websiteId }: { websiteId: string | null }) {
             }} />
           <span className="small muted">Esc</span>
         </div>
-        <div style={{ maxHeight: 320, overflowY: "auto", padding: 6 }}>
+        <div id="command-palette-list" role="listbox" aria-label={t("Jump to a screen")} style={{ maxHeight: 320, overflowY: "auto", padding: 6 }}>
           {targets.length === 0 ? (
-            <p className="small muted" style={{ padding: "10px 12px", margin: 0 }}>No screen matches that.</p>
+            <p className="small muted" style={{ padding: "10px 12px", margin: 0 }}>{t("No screen matches that.")}</p>
           ) : targets.map((target, i) => (
-            <button key={target.href} type="button" onClick={() => go(target.href)}
+            <button key={target.href} id={`command-palette-${i}`} type="button" role="option"
+              aria-selected={i === highlight} tabIndex={-1}
+              onClick={() => go(target.href)}
               onMouseEnter={() => setHighlight(i)}
               style={{
                 display: "block", width: "100%", textAlign: "left", border: 0, cursor: "pointer",
-                padding: "10px 12px", borderRadius: 8, color: "inherit", fontSize: 14,
+                padding: "10px 12px", minHeight: 44, borderRadius: 8, color: "inherit", fontSize: 14,
                 background: i === highlight ? "var(--sunken)" : "transparent",
               }}>
-              {target.label}
+              {t(target.label)}
             </button>
           ))}
         </div>
@@ -2221,7 +2346,7 @@ export function GapViews({ websiteId }: { websiteId: string }) {
         description="Bots, flags, groups, report building, imports, notifications and the rest of the site toolkit in one place."
         actions={<PeriodPicker value={days} onChange={setDays} />} />
       <div role="tablist" aria-label="More tools sections"
-        style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+        style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }} onKeyDown={tabListKeyDown}>
         {TABS.map(({ value, label, Icon }) => (
           <button key={value} role="tab" aria-selected={tab === value} type="button"
             className={`btn ${tab === value ? "primary" : "outline"} sm`}

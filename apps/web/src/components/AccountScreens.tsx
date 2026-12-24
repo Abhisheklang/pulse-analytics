@@ -5,7 +5,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, KeyRound, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api, Me, Website } from "@/lib/api";
-import { PageHead, Notice, fmtDate } from "./pulse-shared";
+import { PageHead, Notice, fmtDate, copyText, COPY_FAILED, PULSE_VERSION } from "./pulse-shared";
+import {
+  getTimeFormat, setTimeFormat as storeTimeFormat, localeNames, locales,
+  useLanguage, useT, type Locale, type TimeFormat,
+} from "@/i18n";
 import { LoadError } from "./Reports";
 import { ShareManager, Toggle } from "./Shares";
 
@@ -14,7 +18,7 @@ export type TwoFactorStatus = {
   requiredBy: string[]; backupCodesLeft: number; confirmedAt: string | null;
 };
 
-export const APPEARANCE_OPTIONS = [
+const APPEARANCE_OPTIONS = [
   { value: "midnight", label: "Midnight indigo", color: "#4f46e5" },
   { value: "teal", label: "Teal", color: "#0f766e" },
   { value: "amber", label: "Amber", color: "#b45309" },
@@ -30,8 +34,13 @@ export function applyAppearance() {
   const option = APPEARANCE_OPTIONS.find((item) => item.value === appearance);
   if (option && appearance !== "midnight") {
     document.documentElement.style.setProperty("--primary", option.color);
+    /* Accent colours are deep enough for white button text in both themes. */
+    document.documentElement.style.setProperty("--on-primary", "#ffffff");
+    document.documentElement.style.setProperty("--primary-hover", option.color);
   } else {
     document.documentElement.style.removeProperty("--primary");
+    document.documentElement.style.removeProperty("--on-primary");
+    document.documentElement.style.removeProperty("--primary-hover");
   }
 }
 
@@ -46,6 +55,7 @@ function PreferenceRow({ label, hint, value, options, onChange, onReset }: {
   options: { value: string; label: string }[];
   onChange: (value: string) => void; onReset: () => void;
 }) {
+  const t = useT();
   return (
     <div style={{
       display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center",
@@ -57,16 +67,17 @@ function PreferenceRow({ label, hint, value, options, onChange, onReset }: {
       </div>
       <CustomSelect label={label} value={value} options={options}
         onChange={onChange} minWidth={210} align="right" />
-      <Button variant="quiet" size="sm" onClick={onReset}>Reset</Button>
+      <Button variant="quiet" size="sm" onClick={onReset}>{t("Reset")}</Button>
     </div>
   );
 }
 
 export function PreferencesView() {
+  const t = useT();
+  const { locale, setLocale } = useLanguage();
   const [range, setRange] = useState("30d");
   const [timezone, setTimezone] = useState("local");
-  const [timeFormat, setTimeFormat] = useState("language");
-  const [language, setLanguage] = useState("en");
+  const [timeFormat, setTimeFormat] = useState<TimeFormat>("language");
   const [theme, setTheme] = useState("system");
   const [appearance, setAppearance] = useState("midnight");
   const [notice, setNotice] = useState("");
@@ -74,8 +85,7 @@ export function PreferencesView() {
   useEffect(() => {
     setRange(window.localStorage.getItem("pulse_default_range") || "30d");
     setTimezone(window.localStorage.getItem("pulse_timezone") || "local");
-    setTimeFormat(window.localStorage.getItem("pulse_time_format") || "language");
-    setLanguage(window.localStorage.getItem("pulse_language") || "en");
+    setTimeFormat(getTimeFormat());
     setTheme(window.localStorage.getItem("pulse_theme") || "system");
     setAppearance(window.localStorage.getItem("pulse_appearance") || "midnight");
   }, []);
@@ -85,68 +95,74 @@ export function PreferencesView() {
     if (value === "local" && key === "pulse_timezone") window.localStorage.removeItem(key);
     else window.localStorage.setItem(key, value);
     applyAppearance();
-    setNotice(`${label} saved in this browser.`);
+    setNotice(`${t(label)}: ${t("Done")}.`);
   };
+  const saveTimeFormat = (value: string) => {
+    const next = value as TimeFormat;
+    setTimeFormat(next);
+    storeTimeFormat(next);
+    setNotice(`${t("Time format")}: ${t("Done")}.`);
+  };
+  const saveLanguage = (value: string) => {
+    setLocale(value as Locale);
+    setNotice(`${t("Language")}: ${t("Done")}.`);
+  };
+  const rangeOptions = [
+    { value: "today", label: "Today" }, { value: "24h", label: "Last 24 hours" },
+    { value: "7d", label: "Last 7 days" }, { value: "30d", label: "Last 30 days" },
+    { value: "90d", label: "Last 90 days" }, { value: "12month", label: "Last 12 months" },
+  ].map((o) => ({ ...o, label: t(o.label) }));
 
   return (
     <>
       <PageHead title="Preferences"
         description="How Pulse looks and reads in this browser. These choices are stored on this device, not on the server." />
       <Notice text={notice} />
-      <section className="card" aria-label="Preferences">
-        <PreferenceRow label="Default date range"
-          hint="The range analytics screens open with when the address has no range."
-          value={range}
-          options={[
-            { value: "today", label: "Today" }, { value: "24h", label: "Last 24 hours" },
-            { value: "7d", label: "Last 7 days" }, { value: "30d", label: "Last 30 days" },
-            { value: "90d", label: "Last 90 days" }, { value: "12month", label: "Last 12 months" },
-          ]}
+      <section className="card" aria-label={t("Preferences")}>
+        <PreferenceRow label={t("Default date range")}
+          hint={t("The range analytics screens open with when the address has no range.")}
+          value={range} options={rangeOptions}
           onChange={(value) => save("pulse_default_range", value, setRange, "Default date range")}
           onReset={() => save("pulse_default_range", "30d", setRange, "Default date range")} />
-        <PreferenceRow label="Timezone"
-          hint="Days and hours in reports are grouped in this timezone."
+        <PreferenceRow label={t("Timezone")}
+          hint={t("Days and hours in reports are grouped in this timezone.")}
           value={timezone}
           options={TIMEZONES.map((zone) => ({
-            value: zone, label: zone === "local" ? "Your timezone" : zone.replace(/_/g, " "),
+            value: zone, label: zone === "local" ? t("Your timezone") : zone.replace(/_/g, " "),
           }))}
           onChange={(value) => save("pulse_timezone", value, setTimezone, "Timezone")}
           onReset={() => save("pulse_timezone", "local", setTimezone, "Timezone")} />
-        <PreferenceRow label="Time format"
-          hint="How clock times are written where Pulse shows them."
+        <PreferenceRow label={t("Time format")}
+          hint={t("How clock times are written where Pulse shows them.")}
           value={timeFormat}
           options={[
-            { value: "language", label: "Follow language" },
-            { value: "12h", label: "12 hour" }, { value: "24h", label: "24 hour" },
+            { value: "language", label: t("Follow language") },
+            { value: "12h", label: t("12 hour") }, { value: "24h", label: t("24 hour") },
           ]}
-          onChange={(value) => save("pulse_time_format", value, setTimeFormat, "Time format")}
-          onReset={() => save("pulse_time_format", "language", setTimeFormat, "Time format")} />
-        <PreferenceRow label="Language"
-          hint="Saved for this browser. Interface text is in English in this build."
-          value={language}
-          options={[
-            { value: "en", label: "English" }, { value: "hi", label: "Hindi" },
-            { value: "es", label: "Spanish" }, { value: "de", label: "German" },
-            { value: "fr", label: "French" },
-          ]}
-          onChange={(value) => save("pulse_language", value, setLanguage, "Language")}
-          onReset={() => save("pulse_language", "en", setLanguage, "Language")} />
-        <PreferenceRow label="Theme"
-          hint="Light, dark, or whatever this device is set to."
+          onChange={saveTimeFormat}
+          onReset={() => saveTimeFormat("language")} />
+        <PreferenceRow label={t("Language")}
+          hint={t("Navigation, settings and common actions use this language. Some screens are still in English.")}
+          value={locale}
+          options={locales.map((code) => ({ value: code, label: localeNames[code] }))}
+          onChange={saveLanguage}
+          onReset={() => saveLanguage("en")} />
+        <PreferenceRow label={t("Theme")}
+          hint={t("Light, dark, or whatever this device is set to.")}
           value={theme}
           options={[
-            { value: "system", label: "System" }, { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
+            { value: "system", label: t("System") }, { value: "light", label: t("Light") },
+            { value: "dark", label: t("Dark") },
           ]}
           onChange={(value) => save("pulse_theme", value, setTheme, "Theme")}
           onReset={() => save("pulse_theme", "system", setTheme, "Theme")} />
-        <PreferenceRow label="Accent colour"
-          hint="The main colour for buttons, links and charts."
+        <PreferenceRow label={t("Accent colour")}
+          hint={t("The main colour for buttons, links and charts.")}
           value={appearance}
           options={APPEARANCE_OPTIONS.map(({ value, label }) => ({ value, label }))}
           onChange={(value) => save("pulse_appearance", value, setAppearance, "Accent colour")}
           onReset={() => save("pulse_appearance", "midnight", setAppearance, "Accent colour")} />
-        <p className="muted small" style={{ marginBottom: 0 }}>Pulse version 0.1.0</p>
+        <p className="muted small" style={{ marginBottom: 0 }}>Pulse {PULSE_VERSION}</p>
       </section>
     </>
   );
@@ -223,8 +239,8 @@ export function TwoFactorSetupFlow({ onDone, onCancel }: {
   };
 
   const copy = async (value: string, label: string) => {
-    await navigator.clipboard.writeText(value).catch(() => undefined);
-    setCopied(label);
+    if (await copyText(value)) { setCopied(label); setError(""); }
+    else { setCopied(""); setError(COPY_FAILED); }
   };
 
   if (backupCodes.length) {
@@ -293,8 +309,13 @@ export function TwoFactorSetupFlow({ onDone, onCancel }: {
         </Button>
         {onCancel && (
           <Button variant="quiet" onClick={async () => {
-            await api("/api/2fa/setup/cancel", { method: "POST", body: JSON.stringify({}) }).catch(() => undefined);
-            onCancel();
+            try {
+              await api("/api/2fa/setup/cancel", { method: "POST", body: JSON.stringify({}) });
+              onCancel();
+            } catch (err) {
+              setError(`Setup could not be cancelled: ${
+                err instanceof Error ? err.message : "the server did not answer"}. The pending secret may still be active.`);
+            }
           }}>Cancel setup</Button>
         )}
       </div>
@@ -390,6 +411,9 @@ export function SecurityView() {
             )}
             {status.enabled ? (
               <Button variant="danger" disabled={status.required}
+                title={status.required
+                  ? "Required by " + status.requiredBy.join(", ") + ", so it cannot be turned off here"
+                  : undefined}
                 onClick={() => setDisableOpen(true)}>
                 Turn off two-factor sign-in
               </Button>
@@ -579,11 +603,12 @@ export function ApiKeysView() {
                   <input id="plain-key" className="input" readOnly value={plainKey}
                     style={{ fontFamily: "ui-monospace, monospace" }} />
                   <Button variant="outline" onClick={async () => {
-                    await navigator.clipboard.writeText(plainKey).catch(() => undefined);
-                    setCopied(true);
-                  }}>{copied ? <Check size={15} /> : <Copy size={15} />} Copy</Button>
+                    if (await copyText(plainKey)) { setCopied(true); setError(""); }
+                    else { setCopied(false); setError(COPY_FAILED); }
+                  }}>{copied ? <Check size={15} /> : <Copy size={15} />} {copied ? "Copied" : "Copy"}</Button>
                 </div>
               </div>
+              {error && <p className="error-text" role="alert">{error}</p>}
               <Button variant="primary" onClick={() => { setCreateOpen(false); setPlainKey(""); setCopied(false); }}>
                 Done
               </Button>
@@ -598,7 +623,7 @@ export function ApiKeysView() {
                 <p className="muted small">A name you will recognise when you review keys later.</p>
               </div>
               <div className="field" style={{ marginBottom: 14 }}>
-                <label>Scope</label>
+                <span className="field-label">Scope</span>
                 <CustomSelect label="API key scope" value={scope}
                   options={API_KEY_SCOPE_OPTIONS} onChange={setScope} />
                 <p className="muted small">
@@ -697,7 +722,6 @@ export function WebsiteSettingsView({ websiteId, adminContext = false }: {
   const router = useRouter();
   const [site, setSite] = useState<WebsiteDetail | null>(null);
   const [name, setName] = useState("");
-  const [scope, setScope] = useState("read");
   const [domain, setDomain] = useState("");
   const [teams, setTeams] = useState<{ id: string; name: string }[]>([]);
   const [transferTo, setTransferTo] = useState("me");
@@ -712,7 +736,7 @@ export function WebsiteSettingsView({ websiteId, adminContext = false }: {
     try {
       const [detail, teamList] = await Promise.all([
         api<WebsiteDetail>(`/api/websites/${websiteId}`),
-        api<{ id: string; name: string }[]>("/api/teams").catch(() => []),
+        api<{ id: string; name: string }[]>("/api/teams"),
       ]);
       setSite(detail); setName(detail.name); setDomain(detail.domain || "");
       setTeams(teamList);
@@ -770,8 +794,8 @@ export function WebsiteSettingsView({ websiteId, adminContext = false }: {
   );
 
   const copy = async (value: string, label: string) => {
-    await navigator.clipboard.writeText(value).catch(() => undefined);
-    setCopied(label);
+    if (await copyText(value)) { setCopied(label); setError(""); }
+    else { setCopied(""); setError(COPY_FAILED); }
   };
 
   return (
@@ -849,7 +873,7 @@ export function WebsiteSettingsView({ websiteId, adminContext = false }: {
           <Toggle label="Heatmaps" checked={recorder.heatmaps}
             onChange={(value) => saveRecorder({ ...recorder, heatmaps: value })} />
           <div className="field">
-            <label>Visitors recorded</label>
+            <span className="field-label">Visitors recorded</span>
             <CustomSelect label="Sample rate" value={String(recorder.sampleRate)}
               options={[
                 { value: "0.05", label: "1 in 20" }, { value: "0.15", label: "About 1 in 7" },
@@ -859,7 +883,7 @@ export function WebsiteSettingsView({ websiteId, adminContext = false }: {
               onChange={(value) => saveRecorder({ ...recorder, sampleRate: Number(value) })} />
           </div>
           <div className="field">
-            <label>Text masking</label>
+            <span className="field-label">Text masking</span>
             <CustomSelect label="Text masking" value={recorder.masking}
               options={[
                 { value: "moderate", label: "Mask marked and sensitive text" },
@@ -891,7 +915,7 @@ export function WebsiteSettingsView({ websiteId, adminContext = false }: {
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="field">
-            <label>Transfer to</label>
+            <span className="field-label">Transfer to</span>
             <CustomSelect label="Transfer to" value={transferTo} minWidth={220}
               options={[
                 { value: "me", label: "Me personally" },

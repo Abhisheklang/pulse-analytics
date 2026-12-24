@@ -7,7 +7,7 @@
 import { Pulse } from "@pulselytics/node";
 
 export function createPulseClient(config) {
-  return new Pulse({ userAgent: "pulse-remix-sdk/0.1.0", ...config });
+  return new Pulse({ userAgent: "pulse-remix-sdk/1.2.4", ...config });
 }
 
 // Call from a useEffect on location change in the root route.
@@ -51,7 +51,7 @@ export function createPulseResourceRoute(config = {}) {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "user-agent": request.headers.get("user-agent") || "pulse-remix-sdk/0.1.0",
+        "user-agent": request.headers.get("user-agent") || "pulse-remix-sdk/1.2.4",
         ...(config.apiKey ? { "x-pulse-api-key": config.apiKey } : {}),
       },
       body,

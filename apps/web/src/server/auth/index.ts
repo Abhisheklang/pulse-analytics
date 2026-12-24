@@ -4,14 +4,16 @@ import { prisma } from "../db";
 import { forbidden, unauthorized } from "../errors";
 import { twoFactorStatus } from "../twofactor";
 import { sharePasswordFingerprint } from "../batch-b";
+import { appSecret } from "../app-secret";
+import {
+  apiKeyScopeViolation, boardWidgetEntityIds, loginPairLimit,
+  type ApiKeyScope,
+} from "../auth-policy";
 
-const secret = () => {
-  const value = process.env.APP_SECRET;
-  if (process.env.NODE_ENV === "production" && (!value || value.length < 32)) {
-    throw new Error("APP_SECRET must be set to a long random value in production");
-  }
-  return new TextEncoder().encode(value || "pulse-development-secret");
-};
+export { apiKeyScopeViolation, boardWidgetEntityIds, loginPairLimit };
+export type { ApiKeyScope };
+
+const secret = () => new TextEncoder().encode(appSecret());
 export const SESSION_COOKIE = "pulse_token";
 
 export function hashPassword(password: string) {
@@ -44,7 +46,6 @@ export type SessionUser = {
 // sign-in first and can only complete that enrolment.
 export type AuthVia = "session" | "api-key";
 export type AuthScope = "full" | "setup";
-export type ApiKeyScope = "read" | "write";
 
 export function publicUser(user: {
   id: string; username: string; role: string; displayName: string | null;
@@ -120,7 +121,8 @@ export async function getAuthUser(req: Request) {
     const apiKey = await prisma.apiKey.findUnique({ where: { keyHash }, include: { user: true } });
     if (!apiKey || apiKey.user.deletedAt) return null;
     if (!apiKey.lastUsedAt || Date.now() - apiKey.lastUsedAt.getTime() > 5 * 60 * 1000) {
-      await prisma.apiKey.update({ where: { id: apiKey.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
+      await prisma.apiKey.update({ where: { id: apiKey.id }, data: { lastUsedAt: new Date() } })
+        .catch((error) => console.error("API key last-used update failed", error));
     }
     return Object.assign(apiKey.user, {
       authVia: "api-key" as AuthVia, authScope: "full" as AuthScope,
@@ -147,32 +149,14 @@ export async function getAuthUser(req: Request) {
 
 export type AuthUser = NonNullable<Awaited<ReturnType<typeof getAuthUser>>>;
 
-// A read-only key may use safe methods on analytics surfaces. Operator
-// surfaces stay closed even on GET: they carry tokens, delivery targets,
-// share slugs, exports or visitor-level privacy data. Ask Pulse is the one
-// query that arrives as POST, so it is allowed by name. A write key keeps
-// the older data rights, but session-only and admin surfaces still refuse
-// every API key.
-const READ_KEY_CLOSED = [
-  /\/api\/admin(\/|$)/,
-  /\/api\/pulse\/(settings|scheduler|audit)(\/|$)/,
-  /\/api\/pulse\/websites\/[^/]+\/(privacy|import|exports|webhooks|deploy-token|alerts|reports|status-page)(\/|$)/,
-  /\/api\/websites\/[^/]+\/(export|shares|shields)(\/|$)/,
-  /\/(links|pixels|boards)\/[^/]+\/shares(\/|$)/,
-  /\/api\/users(\/|$)/,
-];
-
 export function assertApiKeyScope(req: Request, user: {
   authVia: AuthVia; apiKeyScope?: ApiKeyScope | null;
 }) {
-  if (user.authVia !== "api-key" || user.apiKeyScope !== "read") return;
-  const pathname = new URL(req.url).pathname;
-  if (READ_KEY_CLOSED.some((pattern) => pattern.test(pathname))) {
-    throw forbidden("This read-only API key cannot open operator surfaces. Use a read and write key, or sign in.");
-  }
-  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return;
-  if (req.method === "POST" && /\/api\/pulse\/websites\/[^/]+\/ask$/.test(pathname)) return;
-  throw forbidden("This API key is read-only. Create a read and write key for changes.");
+  if (user.authVia !== "api-key") return;
+  const violation = apiKeyScopeViolation(
+    req.method, new URL(req.url).pathname, user.apiKeyScope,
+  );
+  if (violation) throw forbidden(violation);
 }
 
 export async function requireUser(req: Request, options: {
@@ -276,14 +260,6 @@ export async function canCreateInTeam(user: { id: string; role: string }, teamId
   return teamRank(await teamRoleOf(user.id, teamId)) >= 2;
 }
 
-export async function canViewWebsite(user: { id: string; role: string }, website: OwnedEntity) {
-  return canViewEntity(user, website);
-}
-
-export async function canUpdateWebsite(user: { id: string; role: string }, website: OwnedEntity) {
-  return canUpdateEntity(user, website);
-}
-
 export async function getWebsiteForUser(user: { id: string; role: string }, websiteId: string, update = false) {
   const website = await prisma.website.findFirst({ where: { id: websiteId, deletedAt: null } });
   if (!website) return null;
@@ -347,33 +323,75 @@ export async function getShareFromRequest(req: Request): Promise<ShareRecord | n
   }
 }
 
-export function boardWidgetEntityIds(parameters: unknown) {
-  const ids = { website: new Set<string>(), link: new Set<string>(), pixel: new Set<string>() };
-  const rows = (parameters as { rows?: unknown })?.rows;
-  if (!Array.isArray(rows)) return ids;
-  for (const row of rows as { columns?: unknown }[]) {
-    if (!Array.isArray(row?.columns)) continue;
-    for (const column of row.columns as { widget?: { entityType?: string; entityId?: string } }[]) {
-      const widget = column?.widget;
-      if (!widget?.entityId) continue;
-      if (widget.entityType === "website") ids.website.add(widget.entityId);
-      if (widget.entityType === "link") ids.link.add(widget.entityId);
-      if (widget.entityType === "pixel") ids.pixel.add(widget.entityId);
+// Board widgets name other entities. Two checks keep a board share from
+// becoming a read grant on somebody else's website (website ids are
+// public in tracker snippets):
+// 1. On board write and share creation, every widget target must be
+//    viewable by the caller (assertBoardWidgetsAccessible).
+// 2. On share resolution, the board owner must still be able to view the
+//    target, so revoking the owner's access revokes the share grant too,
+//    and boards saved before check 1 existed grant nothing.
+export async function assertBoardWidgetsAccessible(
+  user: { id: string; role: string }, parameters: unknown,
+) {
+  const ids = boardWidgetEntityIds(parameters);
+  const check = async (
+    kind: "website" | "link" | "pixel", entityId: string,
+  ) => {
+    const entity = kind === "website"
+      ? await prisma.website.findFirst({ where: { id: entityId, deletedAt: null } })
+      : kind === "link"
+        ? await prisma.link.findFirst({ where: { id: entityId, deletedAt: null } })
+        : await prisma.pixel.findFirst({ where: { id: entityId, deletedAt: null } });
+    if (!entity || !(await canViewEntity(user, entity))) {
+      throw forbidden("A board widget points at a website, link or pixel you cannot view");
     }
+  };
+  for (const id of ids.website) await check("website", id);
+  for (const id of ids.link) await check("link", id);
+  for (const id of ids.pixel) await check("pixel", id);
+}
+
+async function boardOwnerCanView(
+  board: { userId: string | null; teamId: string | null; createdBy: string | null },
+  entity: OwnedEntity & { id: string },
+) {
+  if (board.userId && entity.userId === board.userId) return true;
+  if (board.teamId && entity.teamId === board.teamId) return true;
+  for (const ownerId of [board.userId, board.createdBy]) {
+    if (!ownerId) continue;
+    const owner = await prisma.user.findUnique({
+      where: { id: ownerId }, select: { id: true, role: true, deletedAt: true },
+    });
+    if (owner && !owner.deletedAt && await canViewEntity(owner, entity)) return true;
   }
-  return ids;
+  return false;
+}
+
+async function boardShareGrants(
+  boardId: string, kind: "website" | "link" | "pixel", entityId: string,
+) {
+  const board = await prisma.board.findFirst({ where: { id: boardId, deletedAt: null } });
+  if (!board) return false;
+  if (!boardWidgetEntityIds(board.parameters)[kind].has(entityId)) return false;
+  const entity = kind === "website"
+    ? await prisma.website.findFirst({ where: { id: entityId, deletedAt: null } })
+    : kind === "link"
+      ? await prisma.link.findFirst({ where: { id: entityId, deletedAt: null } })
+      : await prisma.pixel.findFirst({ where: { id: entityId, deletedAt: null } });
+  if (!entity) return false;
+  return boardOwnerCanView(board, entity);
 }
 
 // A website read is allowed for a website share on that website, or a board
-// share whose layout includes a widget for that website.
+// share whose layout includes a widget for that website and whose owner
+// can still view that website.
 export async function shareCanViewWebsite(req: Request, websiteId: string) {
   const share = await getShareFromRequest(req);
   if (!share) return false;
   if (share.shareType === SHARE_TYPES.website) return share.entityId === websiteId;
   if (share.shareType === SHARE_TYPES.board) {
-    const board = await prisma.board.findFirst({ where: { id: share.entityId, deletedAt: null } });
-    if (!board) return false;
-    return boardWidgetEntityIds(board.parameters).website.has(websiteId);
+    return boardShareGrants(share.entityId, "website", websiteId);
   }
   return false;
 }
@@ -385,9 +403,7 @@ export async function shareCanViewEntity(
   if (!share) return false;
   if (share.shareType === SHARE_TYPES[kind] && share.entityId === entityId) return true;
   if (share.shareType === SHARE_TYPES.board && kind !== "board") {
-    const board = await prisma.board.findFirst({ where: { id: share.entityId, deletedAt: null } });
-    if (!board) return false;
-    return boardWidgetEntityIds(board.parameters)[kind].has(entityId);
+    return boardShareGrants(share.entityId, kind, entityId);
   }
   return false;
 }
@@ -434,19 +450,39 @@ export async function hasSharePasswordCookie(
   }
 }
 
+// Login throttling. The pair bucket (username and address) is strict.
+// When no trusted proxy is configured every caller shares one address,
+// so a strict pair bucket would let anyone lock the real user out; in
+// that case the limit is far higher and the scrypt cost does the slowing.
+// A separate username bucket caps distributed guessing against one
+// account without giving one caller a cheap account lockout.
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 
-export function checkLoginRate(key: string) {
+export function checkLoginRate(key: string, limit = 20) {
   const now = Date.now();
+  if (loginAttempts.size > 10000) {
+    for (const [entryKey, entry] of loginAttempts) {
+      if (entry.resetAt < now) loginAttempts.delete(entryKey);
+    }
+    if (loginAttempts.size > 10000) loginAttempts.clear();
+  }
   const entry = loginAttempts.get(key);
   if (!entry || entry.resetAt < now) {
     loginAttempts.set(key, { count: 1, resetAt: now + 15 * 60 * 1000 });
     return true;
   }
   entry.count += 1;
-  return entry.count <= 20;
+  return entry.count <= limit;
 }
 
 export function clearLoginRate(key: string) {
   loginAttempts.delete(key);
+}
+
+// Unknown usernames run the same scrypt work as known ones, so response
+// timing does not reveal whether an account exists.
+const TIMING_EQUALISER_HASH = `${"0".repeat(32)}:${"0".repeat(128)}`;
+export function verifyPasswordTiming(password: string) {
+  verifyPassword(password, TIMING_EQUALISER_HASH);
+  return false;
 }

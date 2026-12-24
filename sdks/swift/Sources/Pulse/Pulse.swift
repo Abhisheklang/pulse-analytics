@@ -42,7 +42,7 @@ public func pulseHashRatio(_ text: String) -> Double {
 }
 
 public final class Pulse {
-    public static let version = "0.1.0"
+    public static let version = "1.2.4"
 
     private let config: PulseConfig
     private let session: URLSession

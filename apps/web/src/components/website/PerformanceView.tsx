@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
 import { BarSeries, StatCells } from "@/components/AnalyticsControls";
@@ -23,9 +23,9 @@ const VITAL_LABELS: Record<string, { name: string; hint: string; unit: string }>
 };
 
 const RATING_STYLE: Record<string, { label: string; color: string; background: string }> = {
-  good: { label: "Good", color: "#15803d", background: "#dcfce7" },
+  good: { label: "Good", color: "var(--success-text)", background: "var(--success-bg)" },
   "needs-work": { label: "Needs work", color: "#a16207", background: "#fef9c3" },
-  poor: { label: "Poor", color: "#b91c1c", background: "#fee2e2" },
+  poor: { label: "Poor", color: "var(--danger-text)", background: "var(--danger-bg)" },
   "no-data": { label: "No data", color: "var(--muted)", background: "var(--sunken)" },
 };
 

@@ -5,6 +5,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { prisma } from "./db";
 import { ApiError, badRequest } from "./errors";
 import { uuidFromString } from "./wave5";
+import { appSecret } from "./app-secret";
 
 // Google connections: GA4 import, Search Console reads and (in the auth
 // routes) Google sign-in. Original code written against Google's public
@@ -103,13 +104,7 @@ export function googleSigninRedirectUri(req: Request) {
 // the two-factor key so one ciphertext cannot be replayed as the other.
 
 function tokenKey() {
-  const value = process.env.APP_SECRET;
-  if (process.env.NODE_ENV === "production" && (!value || value.length < 32)) {
-    throw new Error("APP_SECRET must be set to a long random value in production");
-  }
-  return createHash("sha256")
-    .update(`pulse-google-tokens:${value || "pulse-development-secret"}`)
-    .digest();
+  return createHash("sha256").update(`pulse-google-tokens:${appSecret()}`).digest();
 }
 
 export function encryptToken(plain: string) {
@@ -134,7 +129,7 @@ export function decryptToken(stored: string) {
 // The state value, PKCE verifier and nonce travel in a short lived signed
 // httpOnly cookie. The callback must present a state that matches the
 // cookie, which is what stops a forged callback from connecting an
-// attacker's Google account to someone else's website.
+// a different Google account to someone else's website.
 
 export const OAUTH_STATE_COOKIE = "pulse_oauth_state";
 
@@ -162,11 +157,7 @@ export function randomToken(bytes = 24) {
 }
 
 function stateSecret() {
-  const value = process.env.APP_SECRET;
-  if (process.env.NODE_ENV === "production" && (!value || value.length < 32)) {
-    throw new Error("APP_SECRET must be set to a long random value in production");
-  }
-  return new TextEncoder().encode(`pulse-oauth-state:${value || "pulse-development-secret"}`);
+  return new TextEncoder().encode(`pulse-oauth-state:${appSecret()}`);
 }
 
 export async function signOAuthState(payload: OAuthStatePayload) {

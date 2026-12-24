@@ -14,8 +14,31 @@ export function errorResponse(error: unknown) {
   console.error(error);
   return NextResponse.json({ error: { message: "Something went wrong", code: "server-error", status: 500 } }, { status: 500 });
 }
+
+// Bodies are capped while streaming, not after a full read, so an
+// oversized payload is refused without buffering it whole.
 export async function readJson(req: Request) {
-  const text = await req.text();
-  if (text.length > 1_000_000) throw new ApiError(413, "payload-too-large", "Payload too large");
+  const declared = Number(req.headers.get("content-length") || 0);
+  if (declared > 1_000_000) throw new ApiError(413, "payload-too-large", "Payload too large");
+  let text = "";
+  if (req.body) {
+    const reader = req.body.getReader();
+    const decoder = new TextDecoder();
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 1_000_000) {
+        await reader.cancel().catch(() => undefined);
+        throw new ApiError(413, "payload-too-large", "Payload too large");
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+  } else {
+    text = await req.text();
+    if (text.length > 1_000_000) throw new ApiError(413, "payload-too-large", "Payload too large");
+  }
   try { return text ? JSON.parse(text) : {}; } catch { throw badRequest("Invalid JSON"); }
 }

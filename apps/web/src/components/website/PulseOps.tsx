@@ -6,7 +6,7 @@ import { api, formatNumber } from "@/lib/api";
 import { BarSeries, StatCells } from "@/components/AnalyticsControls";
 import { formatMoney, LoadError } from "@/components/Reports";
 import { Toggle } from "@/components/Shares";
-import { fmtDate, Notice, PageHead, PeriodPicker } from "@/components/pulse-shared";
+import { copyText, fmtDate, Notice, PageHead, PeriodPicker } from "@/components/pulse-shared";
 
 // Revenue tracking, Uptime, Web Vitals, Data Quality and Badge and
 // Webhooks for one website.
@@ -236,7 +236,7 @@ export function UptimeView({ websiteId }: { websiteId: string }) {
             </p>
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Check every</label>
+            <span className="field-label">Check every</span>
             <CustomSelect label="Check interval" value={form.intervalMinutes}
               options={[
                 { value: "1", label: "1 minute" }, { value: "5", label: "5 minutes" },
@@ -332,8 +332,8 @@ const VITAL_POOR: Record<string, number> = { lcp: 4000, inp: 500, cls: 0.25, fcp
 
 function vitalCell(metric: string, value: number) {
   if (!value) return <span className="muted">No data</span>;
-  const color = value <= VITAL_GOOD[metric] ? "#15803d"
-    : value <= VITAL_POOR[metric] ? "#b45309" : "#b91c1c";
+  const color = value <= VITAL_GOOD[metric] ? "var(--success-text)"
+    : value <= VITAL_POOR[metric] ? "var(--warn-text)" : "var(--danger-text)";
   const text = metric === "cls" ? value.toFixed(3) : `${formatNumber(value)} ms`;
   return <span style={{ color, fontWeight: 600 }}>{text}</span>;
 }
@@ -471,7 +471,7 @@ export function VitalsView({ websiteId }: { websiteId: string }) {
           <section className="card" aria-label="Vitals script">
             <h2 style={{ fontSize: 16, marginTop: 0 }}>Collect vitals</h2>
             <p className="muted small">Add this after the tracker script on your site.</p>
-            <pre className="small" style={{
+            <pre className="small" aria-label="New deploy token" style={{
               background: "var(--sunken)", borderRadius: 12, padding: 12, overflowX: "auto", margin: 0,
             }}>{`<script defer src="/pulse-vitals.js" data-website-id="${websiteId}"></script>`}</pre>
           </section>
@@ -507,7 +507,9 @@ export function QualityView({ websiteId }: { websiteId: string }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     api<NonNullable<typeof bot>>(`/api/pulse/websites/${websiteId}/bot-filter`)
-      .then(setBot).catch(() => setBot(null));
+      .then(setBot)
+      .catch((err) => setBotError(
+        `Bot filter state could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
   }, [websiteId]);
   const toggleBots = async (filterBots: boolean) => {
     try {
@@ -671,9 +673,13 @@ export function BadgeWebhooksView({ websiteId }: { websiteId: string }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     api<NonNullable<typeof deploy>>(`/api/pulse/websites/${websiteId}/deploy-token`)
-      .then(setDeploy).catch(() => setDeploy(null));
+      .then(setDeploy)
+      .catch((err) => setError(
+        `Deploy marker could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
     api<NonNullable<typeof statusPage>>(`/api/pulse/websites/${websiteId}/status-page`)
-      .then(setStatusPage).catch(() => setStatusPage(null));
+      .then(setStatusPage)
+      .catch((err) => setError(
+        `Status page settings could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
   }, [websiteId]);
 
   const changeStatusPage = async (action: string, message: string) => {
@@ -701,12 +707,9 @@ export function BadgeWebhooksView({ websiteId }: { websiteId: string }) {
   };
 
   const copy = async (text: string, label: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setNotice(`${label} copied.`);
-    } catch {
-      setNotice(`Copy this ${label.toLowerCase()}: ${text}`);
-    }
+    setNotice(await copyText(text)
+      ? `${label} copied.`
+      : `Copy did not work in this browser. Copy this ${label.toLowerCase()} by hand: ${text}`);
   };
 
   // Set after mount so the first client render matches the server.
@@ -785,7 +788,7 @@ export function BadgeWebhooksView({ websiteId }: { websiteId: string }) {
               onChange={(e) => setForm({ ...form, url: e.target.value })} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Forward</label>
+            <span className="field-label">Forward</span>
             <CustomSelect label="Events to forward" value={form.events}
               options={[
                 { value: "both", label: "Pageviews and events" },
@@ -873,7 +876,7 @@ export function BadgeWebhooksView({ websiteId }: { websiteId: string }) {
         </p>
         {deploy?.token && (
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>New deploy token, copy it now</label>
+            <span className="field-label">New deploy token, copy it now</span>
             <pre className="small" style={{
               background: "var(--sunken)", borderRadius: 12, padding: 12, margin: 0,
               whiteSpace: "pre-wrap", overflowWrap: "anywhere",

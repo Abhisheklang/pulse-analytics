@@ -10,12 +10,19 @@ const operations = JSON.parse(readFileSync(join(root, "operations.json"), "utf8"
 // Operations where every input field is optional, so the input argument
 // itself may be omitted.
 const OPTIONAL_INPUT = new Set([
-  "cancelTwoFactorSetup", "getBoards", "getLinks", "getMe", "getMyApiKeys",
-  "getMyTeams", "getMyWebsites", "getPixels", "getPulseAudit",
-  "getPulseDashboards", "getPulseExperimentsConfig", "getPulseOnboarding",
-  "getPulseRollup", "getPulseScheduler", "getPulseSettings", "getPublicGaps",
-  "getSubscription", "getTeams", "getTwoFactorStatus",
-  "initiateTwoFactorSetup", "listWebsites", "logout", "sso", "verify",
+  "cancelTwoFactorSetup", "getAuthProviders", "getBoards", "getDashboard",
+  "getGoogleStatus", "getHeartbeat", "getLinks", "getMe", "getMyApiKeys",
+  "getMyTeams", "getMyWebsites", "getOpenApiSpec", "getPinnedSites",
+  "getPixels", "getPulseAudit", "getPulseDashboards",
+  "getPulseExperimentsConfig", "getPulseOnboarding", "getPulseRollup",
+  "getPulseScheduler", "getPulseSettings", "getPublicGaps", "getSamlMetadata",
+  "getSsoSettings", "getTeams", "getTelemetryScript", "getTwoFactorStatus",
+  "googleConnectCallback", "googleSignInCallback", "initiateTwoFactorSetup",
+  "listAdminEmailLog", "listAdminTeams", "listAdminUsers",
+  "listAdminWebsites", "listGoogleProperties", "listTeamInvites",
+  "listWebsites", "logout", "oidcSignInCallback", "postSamlLogin", "sso",
+  "startGoogleConnect", "startGoogleSignIn", "startOidcSignIn",
+  "startSamlLogin", "verify",
 ]);
 
 // Older positional calling forms kept for upgraders. Pattern A takes

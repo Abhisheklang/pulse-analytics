@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthUser } from "@/server/auth";
 import { ApiError, errorResponse, readJson } from "@/server/errors";
-import { CORS_HEADERS } from "@/server/ingestion";
+import { clientIp, CORS_HEADERS } from "@/server/ingestion";
 import { handlePublicGapRoute } from "@/server/gaps";
 
 // Tracker-facing gap endpoints: flag evaluation and remote config, group
@@ -10,7 +10,10 @@ import { handlePublicGapRoute } from "@/server/gaps";
 // by readJson.
 const hits = new Map<string, { count: number; resetAt: number }>();
 function rateLimit(req: Request) {
-  const key = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  // Only the trusted-proxy configuration decides the address; a raw
+  // x-forwarded-for header is caller-controlled and rotating it must not
+  // mint a fresh bucket.
+  const key = clientIp(req);
   const now = Date.now();
   const entry = hits.get(key);
   if (!entry || entry.resetAt < now) {

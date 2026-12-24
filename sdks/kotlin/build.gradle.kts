@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.pulselytics"
-version = "0.1.0"
+version = "1.2.4"
 
 repositories {
     mavenCentral()

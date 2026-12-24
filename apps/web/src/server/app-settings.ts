@@ -6,11 +6,13 @@ import { prisma } from "./db";
 // fallback instead of taking the caller down with it.
 
 export async function getJsonSetting<T>(key: string, fallback: T): Promise<T> {
-  const row = await prisma.appSetting.findUnique({ where: { key } }).catch(() => null);
+  const row = await prisma.appSetting.findUnique({ where: { key } })
+    .catch((error) => { console.error(`App setting read failed for ${key}`, error); return null; });
   if (!row) return fallback;
   try {
     return JSON.parse(row.value) as T;
-  } catch {
+  } catch (error) {
+    console.error(`App setting ${key} holds invalid JSON, using fallback`, error);
     return fallback;
   }
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ApiError, errorResponse } from "@/server/errors";
 import {
-  buildSamlAuthnRequest, effectiveSsoConfig, requireSamlConfig,
+  buildSamlAuthnRequest, effectiveSsoConfig, requireSamlConfig, requireSamlOrigin,
   samlAcsUrl, samlSpEntityId,
 } from "@/server/sso";
 
@@ -11,6 +11,7 @@ export async function GET(req: Request) {
   try {
     const { saml } = await effectiveSsoConfig();
     const config = requireSamlConfig(saml);
+    requireSamlOrigin();
     if (!config.idpCertificate) {
       throw new ApiError(503, "config-required",
         "SAML needs the identity provider signing certificate before sign-in can start.");

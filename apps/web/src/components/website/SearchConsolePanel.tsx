@@ -56,7 +56,8 @@ export function SearchConsolePanel({ websiteId }: { websiteId: string }) {
     await api("/api/google/status", {
       method: "PUT",
       body: JSON.stringify({ websiteId, searchConsoleSite: value }),
-    }).catch(() => undefined);
+    }).catch((err) => setError(
+      `Search Console site choice could not be saved: ${err instanceof Error ? err.message : "the server did not answer"}`));
   };
 
   const table = (title: string, rows: Row[], key: "query" | "page") => (

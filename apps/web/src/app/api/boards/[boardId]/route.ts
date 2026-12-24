@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db";
-import { canCreateInTeam, canUpdateEntity, canViewEntity, getAuthUser, requireUser, shareCanViewEntity } from "@/server/auth";
+import { assertBoardWidgetsAccessible, canCreateInTeam, canUpdateEntity, canViewEntity, getAuthUser, requireUser, shareCanViewEntity } from "@/server/auth";
+import { twoFactorStatus } from "@/server/twofactor";
 import { ApiError, errorResponse, forbidden, notFound, readJson, unauthorized } from "@/server/errors";
 import { parseBoardParameters } from "@/server/entities";
 type Ctx = { params: Promise<{ boardId: string }> };
@@ -15,7 +16,11 @@ export async function GET(req: Request, ctx: Ctx) {
     const { boardId } = await ctx.params;
     const row = await load(boardId);
     const signedIn = await getAuthUser(req);
-    const user = signedIn?.authScope === "setup" ? null : signedIn;
+    let user = signedIn?.authScope === "setup" ? null : signedIn;
+    if (user?.authVia === "session") {
+      const status = await twoFactorStatus(user);
+      if (status.required && !status.enabled) user = null;
+    }
     const allowed = row && ((user && !user.passwordChangeRequired && await canViewEntity(user, row))
       || await shareCanViewEntity(req, "board", boardId));
     if (!user && !allowed) throw unauthorized();
@@ -47,6 +52,9 @@ export async function POST(req: Request, ctx: Ctx) {
       } else {
         ownership = { userId: user.id, teamId: null };
       }
+    }
+    if (body.parameters !== undefined) {
+      await assertBoardWidgetsAccessible(user, parseBoardParameters(body.parameters));
     }
     const updated = await prisma.board.update({
       where: { id: row.id },

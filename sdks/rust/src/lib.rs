@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-pub const VERSION: &str = "0.1.0";
+pub const VERSION: &str = "1.2.4";
 
 /// FNV-1a over UTF-8 bytes, mapped to [0, 1). Deterministic.
 pub fn hash_ratio(text: &str) -> f64 {

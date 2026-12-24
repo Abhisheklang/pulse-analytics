@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { publicStatusData } from "@/server/batch3";
+import { LocalDateTime } from "@/components/pulse-shared";
 
 export const dynamic = "force-dynamic";
 
@@ -16,12 +17,15 @@ export default async function StatusPage({
 }) {
   const { websiteId } = await params;
   const { token } = await searchParams;
-  const data = await publicStatusData(websiteId, token || null).catch(() => null);
+  const data = await publicStatusData(websiteId, token || null).catch((err) => {
+    console.error("status page load failed", err);
+    return null;
+  });
   if (!data) notFound();
   const stateLabel = data.state === "up" ? "Up"
     : data.state === "down" ? "Down"
       : data.state === "not-monitored" ? "Not monitored" : "No checks yet";
-  const stateColor = data.state === "up" ? "#15803d" : data.state === "down" ? "#b91c1c" : "#838383";
+  const stateColor = data.state === "up" ? "var(--success-text)" : data.state === "down" ? "var(--danger-text)" : "var(--muted)";
   return (
     <main style={{ maxWidth: 720, margin: "0 auto", padding: "48px 20px" }}>
       <p className="muted small" style={{ marginBottom: 4 }}>Status</p>
@@ -35,7 +39,7 @@ export default async function StatusPage({
           <strong style={{ fontSize: 20 }}>{stateLabel}</strong>
           <span className="muted small">
             {data.lastCheckedAt
-              ? `Last checked ${new Date(data.lastCheckedAt).toLocaleString()}`
+              ? <>Last checked <LocalDateTime value={data.lastCheckedAt} /></>
               : "No checks recorded yet"}
 
           </span>
@@ -66,9 +70,9 @@ export default async function StatusPage({
             <table className="data-table" style={{ minWidth: 0 }}>
               <thead><tr><th>When</th><th>Result</th></tr></thead>
               <tbody>
-                {data.recentChecks.slice(0, 10).map((check, index) => (
+                {data.recentChecks.slice(0, 10).map((check: { createdAt: string; up: boolean }, index: number) => (
                   <tr key={index}>
-                    <td>{new Date(check.createdAt).toLocaleString()}</td>
+                    <td><LocalDateTime value={check.createdAt} /></td>
                     <td>{check.up ? "Up" : "Down"}</td>
                   </tr>
                 ))}
@@ -81,13 +85,13 @@ export default async function StatusPage({
         <section className="card" style={{ marginTop: 16 }} aria-label="Incidents">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Incidents</h2>
           <ul className="timeline">
-            {data.incidents.map((incident, index) => (
+            {data.incidents.map((incident: { startedAt: string; endedAt: string | null }, index: number) => (
               <li key={index}>
                 <span className="timeline-dot warn" aria-hidden />
                 <span>
-                  Down from {new Date(incident.startedAt).toLocaleString()}
+                  Down from <LocalDateTime value={incident.startedAt} />
                   {incident.endedAt
-                    ? ` to ${new Date(incident.endedAt).toLocaleString()}`
+                    ? <> to <LocalDateTime value={incident.endedAt} /></>
                     : ", still open"}
                 </span>
               </li>

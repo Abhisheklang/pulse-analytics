@@ -4,7 +4,7 @@
 // No cookies are read, set, or sent. The session cache token returned
 // by the server is kept in memory only.
 
-const SDK_VERSION = "0.1.0";
+const SDK_VERSION = "1.2.4";
 
 function cleanBaseUrl(value) {
   return String(value || "http://localhost:3000").replace(/\/+$/, "");

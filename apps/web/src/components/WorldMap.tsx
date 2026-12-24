@@ -36,11 +36,11 @@ export default function WorldMap({ rows }: { rows: { x: string; y: number }[] })
         <span className="muted small" style={{ flex: 1 }}>
           {hover || "One tile per country, shaded by pageviews."}
         </span>
-        <button className="btn quiet sm" aria-label="Zoom map out"
+        <button type="button" className="btn quiet sm" aria-label="Zoom map out"
           onClick={() => setZoom((z) => Math.max(1, Math.round((z - 0.5) * 10) / 10))}>
           <Minus size={14} />
         </button>
-        <button className="btn quiet sm" aria-label="Zoom map in"
+        <button type="button" className="btn quiet sm" aria-label="Zoom map in"
           onClick={() => setZoom((z) => Math.min(3, Math.round((z + 0.5) * 10) / 10))}>
           <Plus size={14} />
         </button>
@@ -57,7 +57,7 @@ export default function WorldMap({ rows }: { rows: { x: string; y: number }[] })
                 onMouseEnter={() => setHover(`${code}: ${formatNumber(value)} pageviews`)}
                 onMouseLeave={() => setHover("")}>
                 <rect x={col * tile + 1} y={row * tile + 1} width={tile - 2} height={tile - 2} rx={4}
-                  fill={value ? `rgba(79, 70, 229, ${strength})` : "var(--surface-muted, #f1f1f4)"}
+                  fill={value ? `rgba(79, 70, 229, ${strength})` : "var(--sunken)"}
                   stroke="var(--border)" />
                 <text x={col * tile + tile / 2} y={row * tile + tile / 2 + 3}
                   textAnchor="middle" fontSize={8}
@@ -70,6 +70,10 @@ export default function WorldMap({ rows }: { rows: { x: string; y: number }[] })
           })}
         </svg>
       </div>
+      <p className="sr-only">
+        Top countries by pageviews: {[...rows].sort((a, b) => b.y - a.y).slice(0, 10)
+          .map((row) => `${row.x} ${formatNumber(row.y)}`).join(", ") || "none yet"}.
+      </p>
       {unmapped.length > 0 && (
         <p className="muted small" style={{ marginBottom: 0 }}>
           Also seen: {unmapped.map((row) => `${row.x} (${formatNumber(row.y)})`).join(", ")}

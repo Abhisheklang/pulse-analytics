@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { MetricList } from "@pulse/ui";
 import { api } from "@/lib/api";
 import { LoadError, PieChart, ReportHeader, useReportQuery } from "@/components/Reports";

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db";
-import { canViewEntity, requireUser } from "@/server/auth";
+import { assertBoardWidgetsAccessible, canViewEntity, requireUser } from "@/server/auth";
 import { ApiError, errorResponse, forbidden, notFound, readJson } from "@/server/errors";
 type Ctx = { params: Promise<{ boardId: string }> };
 
@@ -16,6 +16,7 @@ export async function POST(req: Request, ctx: Ctx) {
       name: z.string().min(1).max(100).optional(),
       description: z.string().max(500).nullable().optional(),
     }).parse(await readJson(req).catch(() => ({})));
+    await assertBoardWidgetsAccessible(user, row.parameters);
     const copy = await prisma.board.create({
       data: {
         name: body.name?.trim() || `${row.name} copy`,

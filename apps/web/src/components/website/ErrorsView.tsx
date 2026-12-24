@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Bug, Check, EyeOff, RotateCcw, Search } from "lucide-react";
@@ -20,10 +21,10 @@ type Stats = {
 
 export function statusChip(status: string) {
   const tone = status === "resolved"
-    ? { background: "#dcfce7", color: "#15803d" }
+    ? { background: "var(--success-bg)", color: "var(--success-text)" }
     : status === "ignored"
       ? { background: "var(--sunken)", color: "var(--muted)" }
-      : { background: "#fee2e2", color: "#b91c1c" };
+      : { background: "var(--danger-bg)", color: "var(--danger-text)" };
   return (
     <span className="small" style={{
       ...tone, borderRadius: 999, padding: "2px 10px", fontWeight: 600, whiteSpace: "nowrap",
@@ -96,7 +97,7 @@ export function ErrorsView({ websiteId }: { websiteId: string }) {
             </div>
           </div>
           <div className="field">
-            <label>Status</label>
+            <span className="field-label">Status</span>
             <CustomSelect label="Issue status" value={status}
               options={[
                 { value: "", label: "All statuses" },
@@ -141,7 +142,7 @@ export function ErrorsView({ websiteId }: { websiteId: string }) {
                     <td className="num">{formatNumber(row.occurrences)}</td>
                     <td className="num">{formatNumber(row.visitors)}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      {new Date(row.lastSeenAt).toLocaleString(undefined, {
+                      {formatDateTime(row.lastSeenAt, {
                         month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                       })}
                     </td>
@@ -242,9 +243,9 @@ export function ErrorDetailView({ websiteId, issueId }: { websiteId: string; iss
               {statusChip(issue.status)}
             </div>
             <p className="muted small">
-              First seen {new Date(issue.firstSeenAt).toLocaleString()} · Last seen{" "}
-              {new Date(issue.lastSeenAt).toLocaleString()}
-              {issue.resolvedAt ? ` · Resolved ${new Date(issue.resolvedAt).toLocaleString()}` : ""}
+              First seen {formatDateTime(issue.firstSeenAt)} · Last seen{" "}
+              {formatDateTime(issue.lastSeenAt)}
+              {issue.resolvedAt ? ` · Resolved ${formatDateTime(issue.resolvedAt)}` : ""}
             </p>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {issue.status !== "resolved" && (
@@ -284,7 +285,7 @@ export function ErrorDetailView({ websiteId, issueId }: { websiteId: string; iss
                 <>
                   <dl className="kv-grid">
                     <div><dt>Page</dt><dd>{issue.latest.urlPath || "Unknown"}</dd></div>
-                    <div><dt>When</dt><dd>{new Date(issue.latest.createdAt).toLocaleString()}</dd></div>
+                    <div><dt>When</dt><dd>{formatDateTime(issue.latest.createdAt)}</dd></div>
                     <div><dt>Browser</dt><dd>{[issue.latest.browser, issue.latest.os, issue.latest.device].filter(Boolean).join(", ") || "Unknown"}</dd></div>
                     <div><dt>Release</dt><dd>{issue.latest.release || "Not set"}{issue.latest.environment ? `, ${issue.latest.environment}` : ""}</dd></div>
                     <div><dt>Handled</dt><dd>{issue.latest.handled ? "Yes, reported by the site" : "No, uncaught"}</dd></div>
@@ -338,7 +339,7 @@ export function ErrorDetailView({ websiteId, issueId }: { websiteId: string; iss
                     {events.map((event) => (
                       <tr key={event.id}>
                         <td style={{ whiteSpace: "nowrap" }}>
-                          {new Date(event.createdAt).toLocaleString(undefined, {
+                          {formatDateTime(event.createdAt, {
                             month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                           })}
                           {event.handled && <div className="small muted">Handled</div>}

@@ -71,23 +71,56 @@ const CAMPAIGNS = [
 ] as { source: string; medium: string; campaign: string; term: string | null; content: string }[];
 const REFERRERS: [(string | null), number][] = [[null, 42], ["google.com", 26], ["github.com", 9], ["x.com", 7], ["news.ycombinator.com", 6], ["duckduckgo.com", 5], ["bing.com", 5]];
 
+// Seeded accounts never carry a known password. Each new account gets a
+// generated password, printed once in the seed output, and must change
+// it at first sign-in. An operator can pin a password for automation
+// with PULSE_SEED_<USERNAME>_PASSWORD; that value is theirs, not a
+// published default. Re-running the seed does not reset passwords of
+// accounts that already exist.
+const generatedCredentials: string[] = [];
+
+function seedPassword(username: string) {
+  const pinned = process.env[`PULSE_SEED_${username.toUpperCase()}_PASSWORD`];
+  if (pinned) return pinned;
+  const generated = randomBytes(18).toString("base64url");
+  generatedCredentials.push(`${username}: ${generated}`);
+  return generated;
+}
+
+async function seededUser(
+  username: string,
+  create: { role: string; displayName: string },
+  update: Record<string, unknown> = {},
+) {
+  const existing = await prisma.user.findUnique({ where: { username } });
+  if (existing) {
+    return prisma.user.update({
+      where: { username },
+      data: { ...update, deletedAt: null },
+    });
+  }
+  return prisma.user.create({
+    data: {
+      username, passwordHash: hashPassword(seedPassword(username)),
+      role: create.role, displayName: create.displayName,
+      passwordChangeRequired: true,
+    },
+  });
+}
+
 async function main() {
-  const admin = await prisma.user.upsert({
-    where: { username: "admin" },
-    create: {
-      username: "admin", passwordHash: hashPassword("change-me-now"),
-      role: "admin", displayName: "Admin", passwordChangeRequired: true,
-    },
-    update: {},
-  });
-  const demo = await prisma.user.upsert({
-    where: { username: "demo" },
-    create: {
-      username: "demo", passwordHash: hashPassword("demo-password"),
-      role: "user", displayName: "Demo",
-    },
-    update: {},
-  });
+  // Entrypoint seeding runs with PULSE_SEED_IF_EMPTY=1: once any account
+  // exists the seed is a no-op, so restarts never reset demo data or
+  // credentials. A manual seed run still refreshes the demo dataset.
+  if (process.env.PULSE_SEED_IF_EMPTY === "1") {
+    const existingUsers = await prisma.user.count();
+    if (existingUsers > 0) {
+      console.log("Seed skipped: accounts already exist.");
+      return;
+    }
+  }
+  const admin = await seededUser("admin", { role: "admin", displayName: "Admin" });
+  const demo = await seededUser("demo", { role: "user", displayName: "Demo" });
   await prisma.pulseOnboarding.upsert({
     where: { userId: admin.id }, create: { userId: admin.id }, update: {},
   });
@@ -438,25 +471,30 @@ async function main() {
   // Teams, links, pixels, boards, shares and the personal dashboard.
   const extraUsers: Record<string, { id: string }> = {};
   for (const person of [
-    { username: "maya", displayName: "Maya", password: "maya-password" },
-    { username: "arjun", displayName: "Arjun", password: "arjun-password" },
-    { username: "sara", displayName: "Sara", password: "sara-password" },
+    { username: "maya", displayName: "Maya" },
+    { username: "arjun", displayName: "Arjun" },
+    { username: "sara", displayName: "Sara" },
   ]) {
-    extraUsers[person.username] = await prisma.user.upsert({
-      where: { username: person.username },
-      create: {
-        username: person.username, passwordHash: hashPassword(person.password),
-        role: "user", displayName: person.displayName,
-      },
-      update: { displayName: person.displayName, deletedAt: null },
-    });
+    extraUsers[person.username] = await seededUser(
+      person.username,
+      { role: "user", displayName: person.displayName },
+      { displayName: person.displayName },
+    );
   }
   const teamId = uuidFrom("team:northwind");
-  await prisma.team.upsert({
-    where: { id: teamId },
-    create: { id: teamId, name: "Northwind Team", accessCode: "northwind-team-demo" },
-    update: { name: "Northwind Team", accessCode: "northwind-team-demo", deletedAt: null },
-  });
+  const existingTeam = await prisma.team.findUnique({ where: { id: teamId } });
+  if (!existingTeam) {
+    const accessCode = randomBytes(12).toString("base64url");
+    generatedCredentials.push(`northwind team access code: ${accessCode}`);
+    await prisma.team.create({
+      data: { id: teamId, name: "Northwind Team", accessCode },
+    });
+  } else {
+    await prisma.team.update({
+      where: { id: teamId },
+      data: { name: "Northwind Team", deletedAt: null },
+    });
+  }
   await prisma.teamUser.deleteMany({ where: { teamId } });
   await prisma.teamUser.createMany({
     data: [
@@ -1377,18 +1415,15 @@ async function main() {
     console.log("Batch three data seeded: search keywords, engagement and monthly cohorts.");
   }
 
-  // Account security seed: Maya has two-factor sign-in on with a known demo
-  // secret so the verify step can be tried, demo has an API key whose plain
-  // value is derived from APP_SECRET and never printed, and a view-only
-  // account exists for checking read-only access. Policies start off.
-  const viewer = await prisma.user.upsert({
-    where: { username: "viewer" },
-    create: {
-      username: "viewer", passwordHash: hashPassword("viewer-password"),
-      role: "view-only", displayName: "Viewer",
-    },
-    update: { role: "view-only", deletedAt: null, twoFactorRequired: false },
-  });
+  // Account security seed: Maya has two-factor sign-in on with a
+  // generated secret printed once in the seed output, demo has a
+  // generated read-only API key printed once, and a view-only account
+  // exists for checking read-only access. Policies start off.
+  const viewer = await seededUser(
+    "viewer",
+    { role: "view-only", displayName: "Viewer" },
+    { role: "view-only", twoFactorRequired: false },
+  );
   await prisma.user.updateMany({
     where: { username: { in: ["admin", "demo", "maya", "arjun", "sara"] } },
     data: { twoFactorRequired: false },
@@ -1399,7 +1434,20 @@ async function main() {
     create: { key: "two_factor_required_global", value: "false" },
     update: { value: "false" },
   });
-  const mayaSecret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+  const existingTwoFactor = await prisma.twoFactorAuth.findUnique({
+    where: { userId: extraUsers.maya.id },
+  });
+  const base32 = (buffer: Buffer) => {
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let bits = 0; let value = 0; let out = "";
+    for (const byte of buffer) {
+      value = (value << 8) | byte; bits += 8;
+      while (bits >= 5) { out += alphabet[(value >>> (bits - 5)) & 31]; bits -= 5; }
+    }
+    if (bits > 0) out += alphabet[(value << (5 - bits)) & 31];
+    return out;
+  };
+  const mayaSecret = base32(randomBytes(20));
   const cipherKey = createHash("sha256")
     .update(`pulse-two-factor:${process.env.APP_SECRET || "pulse-development-secret"}`)
     .digest();
@@ -1408,40 +1456,46 @@ async function main() {
   const cipherBody = Buffer.concat([cipher.update(mayaSecret, "utf8"), cipher.final()]);
   const mayaSecretEncrypted = ["v1", iv.toString("base64"),
     cipher.getAuthTag().toString("base64"), cipherBody.toString("base64")].join(":");
-  await prisma.twoFactorAuth.upsert({
-    where: { userId: extraUsers.maya.id },
-    create: {
-      userId: extraUsers.maya.id, secretEncrypted: mayaSecretEncrypted,
-      enabled: true, confirmedAt: new Date(now - 6 * 86400000),
-    },
-    update: {
-      secretEncrypted: mayaSecretEncrypted, pendingSecretEncrypted: null,
-      enabled: true, confirmedAt: new Date(now - 6 * 86400000),
-    },
-  });
-  await prisma.twoFactorBackupCode.deleteMany({ where: { userId: extraUsers.maya.id } });
-  await prisma.twoFactorBackupCode.createMany({
-    data: ["MAYA-0001", "MAYA-0002", "MAYA-0003"].map((code, index) => ({
-      id: uuidFrom(`maya-backup:${index}`), userId: extraUsers.maya.id,
-      codeHash: createHash("sha256").update(code.replace("-", "")).digest("hex"),
-    })),
-  });
+  const backupCodes = [0, 1, 2].map(() =>
+    randomBytes(4).toString("hex").toUpperCase().replace(/(.{4})(.{4})/, "$1-$2"));
+  if (!existingTwoFactor?.enabled) {
+    await prisma.twoFactorAuth.upsert({
+      where: { userId: extraUsers.maya.id },
+      create: {
+        userId: extraUsers.maya.id, secretEncrypted: mayaSecretEncrypted,
+        enabled: true, confirmedAt: new Date(now - 6 * 86400000),
+      },
+      update: {
+        secretEncrypted: mayaSecretEncrypted, pendingSecretEncrypted: null,
+        enabled: true, confirmedAt: new Date(now - 6 * 86400000),
+      },
+    });
+    await prisma.twoFactorBackupCode.deleteMany({ where: { userId: extraUsers.maya.id } });
+    await prisma.twoFactorBackupCode.createMany({
+      data: backupCodes.map((code, index) => ({
+        id: uuidFrom(`maya-backup:${index}`), userId: extraUsers.maya.id,
+        codeHash: createHash("sha256").update(code.replace("-", "")).digest("hex"),
+      })),
+    });
+    generatedCredentials.push(`maya two-factor secret: ${mayaSecret}`);
+    generatedCredentials.push(`maya backup codes: ${backupCodes.join(", ")}`);
+  }
   await prisma.twoFactorOtpUsed.deleteMany({ where: { userId: extraUsers.maya.id } });
   await prisma.twoFactorRateLimit.deleteMany({ where: { userId: extraUsers.maya.id } });
-  const demoKeyPlain = `pulse_${createHash("sha256")
-    .update(`demo-api-key:${process.env.APP_SECRET || "pulse-development-secret"}`)
-    .digest("hex").slice(0, 48)}`;
-  await prisma.apiKey.upsert({
-    where: { keyHash: createHash("sha256").update(demoKeyPlain).digest("hex") },
-    create: {
+  const demoKeyPlain = `pulse_${randomBytes(24).toString("hex")}`;
+  await prisma.apiKey.deleteMany({
+    where: { userId: demo.id, name: "Reporting script" },
+  });
+  await prisma.apiKey.create({
+    data: {
       id: uuidFrom("api-key:demo-reporting"), userId: demo.id,
       name: "Reporting script", scope: "read", keyPrefix: demoKeyPlain.slice(0, 14),
       keyHash: createHash("sha256").update(demoKeyPlain).digest("hex"),
       lastUsedAt: new Date(now - 5 * 3600000),
       createdAt: new Date(now - 9 * 86400000),
     },
-    update: { name: "Reporting script", scope: "read", lastUsedAt: new Date(now - 5 * 3600000) },
   });
+  generatedCredentials.push(`demo reporting API key (read-only): ${demoKeyPlain}`);
   await prisma.pulseAuditLog.createMany({
     data: [
       { id: uuidFrom("audit:security-1"), userId: admin.id, username: "admin", action: "user.create", websiteId: null, details: { username: "viewer", role: "view-only" }, createdAt: new Date(now - 4 * 86400000) },
@@ -1454,7 +1508,13 @@ async function main() {
   console.log("Account security seeded: two-factor for maya, a demo API key, view-only account.");
 
   console.log("Team, links, pixels, boards, shares and dashboard seeded.");
-  console.log("Seed complete. Sign in as demo / demo-password, or admin / change-me-now (password change required).");
+  console.log("Seed complete.");
+  if (generatedCredentials.length) {
+    console.log("Generated credentials, shown once. Store them now; every seeded account must change its password at first sign-in:");
+    for (const line of generatedCredentials) console.log(`  ${line}`);
+  } else {
+    console.log("Existing accounts kept their passwords. No new credentials were generated.");
+  }
 }
 
 main()

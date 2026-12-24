@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { CustomSelect, MetricList } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
 import { StatCells } from "@/components/AnalyticsControls";
@@ -64,7 +64,7 @@ export function AttributionView({ websiteId }: { websiteId: string }) {
       <section className="card" style={{ marginBottom: 16 }} aria-label="Conversion settings">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="field">
-            <label>Conversion</label>
+            <span className="field-label">Conversion</span>
             <CustomSelect label="Conversion type" value={conversionType}
               options={[
                 { value: "event", label: "Triggered event" },
@@ -80,7 +80,7 @@ export function AttributionView({ websiteId }: { websiteId: string }) {
               onChange={(e) => setConversion(e.target.value)} />
           </div>
           <div className="field">
-            <label>Revenue currency</label>
+            <span className="field-label">Revenue currency</span>
             <CustomSelect label="Revenue currency" value={currency}
               options={["USD", "EUR", "GBP"].map((c) => ({ value: c, label: c }))}
               onChange={setCurrency} />

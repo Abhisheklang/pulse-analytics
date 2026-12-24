@@ -1,4 +1,5 @@
 "use client";
+import { copyText } from "./pulse-shared";
 import { useState } from "react";
 import { Check, Code2, Copy, Lock, LockOpen } from "lucide-react";
 import { Button } from "@pulse/ui";
@@ -58,11 +59,11 @@ export function ShareExtras({ share, onChanged }: {
   };
 
   const copySnippet = async () => {
-    try {
-      await navigator.clipboard.writeText(snippet);
+    if (await copyText(snippet)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
+    } else {
+      setCopied(false);
       setShowSnippet(true);
     }
   };

@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Globe, Languages, Menu, Settings2 } from "lucide-react";
 import { Button, CustomSelect, DateRangePicker, Dialog, Logo, presetRange } from "@pulse/ui";
-import { api, BoardLayout, ShareLink } from "@/lib/api";
+import { BoardLayout, ShareLink } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { OverviewView } from "@/components/website/OverviewView";
+import { localeNames, locales, useLanguage, useT, type Locale } from "@/i18n";
+import { applyAppearance } from "./AccountScreens";
 
 // Share and embed links are opened cold by people outside the app, and
 // only one section renders at a time. Overview is the landing section
@@ -81,6 +83,8 @@ export default function SharePage({ slug, path, embed = false }: {
   slug: string; path: string[]; embed?: boolean;
 }) {
   const router = useRouter();
+  const t = useT();
+  const { locale, setLocale } = useLanguage();
   const [share, setShare] = useState<ShareLink | null>(null);
   const [entity, setEntity] = useState<Entity | null>(null);
   const [token, setToken] = useState("");
@@ -89,12 +93,28 @@ export default function SharePage({ slug, path, embed = false }: {
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [checking, setChecking] = useState(false);
-  const [navOpen, setNavOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(true);
   const [theme, setTheme] = useState("system");
-  const [language, setLanguage] = useState("en");
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [timezone, setTimezone] = useState("local");
   const [range, setRange] = useState(() => presetRange("30d"));
+  const [defaultRange, setDefaultRange] = useState("30d");
+  useEffect(() => {
+    setNavOpen(window.innerWidth > 820);
+    applyAppearance();
+    const params = new URLSearchParams(window.location.search);
+    const label = params.get("rangeLabel") || "";
+    const known: Record<string, string> = {
+      "Today": "today", "Last 7 days": "7d",
+      "Last 30 days": "30d", "Last 90 days": "90d",
+    };
+    if (known[label]) setDefaultRange(known[label]);
+    else if (params.get("startAt") && params.get("endAt")) {
+      const days = Math.round((Number(params.get("endAt"))
+        - Number(params.get("startAt"))) / 86400000);
+      setDefaultRange(days <= 1 ? "today" : days <= 7 ? "7d" : days <= 30 ? "30d" : "90d");
+    }
+  }, []);
   const section = path[0] || "";
 
   useEffect(() => {
@@ -124,7 +144,6 @@ export default function SharePage({ slug, path, embed = false }: {
         const pinned = result.share.parameters?.theme;
         const savedTheme = window.localStorage.getItem("pulse_theme") || "system";
         setTheme(pinned && pinned !== "system" ? pinned : savedTheme);
-        setLanguage(window.localStorage.getItem("pulse_language") || "en");
         setTimezone(window.localStorage.getItem("pulse_timezone") || "local");
       } catch (err) {
         window.sessionStorage.removeItem("pulse_share_token");
@@ -141,9 +160,11 @@ export default function SharePage({ slug, path, embed = false }: {
   }, [slug, embed]);
 
   useEffect(() => {
+    /* Accent comes from the saved appearance; theme may be pinned by
+       the share owner, which wins over the saved theme here. */
+    applyAppearance();
     if (theme === "system") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = theme;
-    return () => { delete document.documentElement.dataset.theme; };
   }, [theme]);
 
   // Disallowed sub-paths bounce back to the share root.
@@ -186,18 +207,18 @@ export default function SharePage({ slug, path, embed = false }: {
       <div className="login-wrap">
         <div className="login-card">
           <Logo size={40} />
-          <h1 style={{ fontSize: 22 }}>This share link needs a password</h1>
+          <h1 style={{ fontSize: 22 }}>{t("This share link needs a password")}</h1>
           <p className="muted">Enter the password from whoever sent you this link.</p>
           {passwordError && <p className="error-text" role="alert">{passwordError}</p>}
           <div className="field" style={{ marginBottom: 14 }}>
-            <label htmlFor="share-password">Password</label>
+            <label htmlFor="share-password">{t("Password")}</label>
             <input id="share-password" className="input" type="password" value={password}
               autoComplete="current-password"
               onChange={(event) => setPassword(event.target.value)}
               onKeyDown={(event) => { if (event.key === "Enter") submitPassword(); }} />
           </div>
           <Button variant="primary" disabled={checking || !password} onClick={submitPassword}>
-            Open shared view
+            {t("Open shared view")}
           </Button>
         </div>
       </div>
@@ -215,14 +236,14 @@ export default function SharePage({ slug, path, embed = false }: {
               ? "This link has expired. Ask whoever sent it for a new one."
               : "It may have been deleted, or the address may be wrong."}
           </p>
-          <Link prefetch={false} className="btn primary" href="/login">Sign in to Pulse</Link>
+          <Link prefetch={false} className="btn primary" href="/login">{t("Sign in to Pulse")}</Link>
         </div>
       </div>
     );
   }
 
   if (!share || !entity || !token) {
-    return <div className="card empty" style={{ margin: 24 }}>Loading shared view</div>;
+    return <div className="card empty" style={{ margin: 24 }}>{t("Loading shared view")}</div>;
   }
 
   const allowFiltering = Boolean(share.parameters?.allowFiltering);
@@ -235,11 +256,11 @@ export default function SharePage({ slug, path, embed = false }: {
         <>
           <div className="page-header">
             <div>
-              <h1>Visitor profile</h1>
+              <h1>{t("Visitor profile")}</h1>
               <p>Everything recorded for this visitor on this website.</p>
             </div>
             <Link prefetch={false} className="btn outline" href={`/share/${slug}/sessions`}>
-              All sessions
+              {t("All sessions")}
             </Link>
           </div>
           <SessionProfile websiteId={entity.id} sessionId={path[1]} />
@@ -267,7 +288,9 @@ export default function SharePage({ slug, path, embed = false }: {
   return (
     <div className="share-shell">
       <header className="share-topbar">
-        <button className="btn quiet sm hamburger" aria-label="Open navigation"
+        <button type="button" className="btn quiet sm hamburger"
+          aria-label={t(navOpen ? "Close navigation" : "Open navigation")}
+          aria-expanded={navOpen}
           onClick={() => setNavOpen(!navOpen)} style={{ display: "inline-flex" }}>
           <Menu size={18} />
         </button>
@@ -275,47 +298,43 @@ export default function SharePage({ slug, path, embed = false }: {
           <Logo size={28} /> pulse
         </span>
         <span className="muted small">
-          Shared view · {entity.name}
+          {t("Shared view")} · {entity.name}
           {entity.domain ? ` · ${entity.domain}` : ""}
         </span>
         <span style={{ flex: 1 }} />
         {!pinnedTheme && (
-          <CustomSelect label="Theme" value={theme}
+          <CustomSelect label={t("Theme")} value={theme}
             onChange={(value) => { setTheme(value); window.localStorage.setItem("pulse_theme", value); }}
             options={[
-              { value: "system", label: "Theme: system" },
-              { value: "light", label: "Theme: light" },
-              { value: "dark", label: "Theme: dark" },
+              { value: "system", label: t("Theme: system") },
+              { value: "light", label: t("Theme: light") },
+              { value: "dark", label: t("Theme: dark") },
             ]} />
         )}
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-          title="Your choice is saved on this device. The shared view itself is in English for now.">
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <Languages size={16} />
-          <CustomSelect label="Language preference" value={language}
-            onChange={(value) => { setLanguage(value); window.localStorage.setItem("pulse_language", value); }}
-            options={[
-              { value: "en", label: "English" },
-              { value: "hi", label: "Hindi" },
-              { value: "de", label: "German" },
-              { value: "fr", label: "French" },
-            ]} />
+          <CustomSelect label={t("Language")} value={locale}
+            onChange={(value) => setLocale(value as Locale)}
+            options={locales.map((code) => ({ value: code, label: localeNames[code] }))} />
         </span>
         <Button variant="outline" size="sm" onClick={() => setPrefsOpen(true)}>
-          <Settings2 size={14} /> Preferences
+          <Settings2 size={14} /> {t("Preferences")}
         </Button>
       </header>
 
-      <div className="share-body">
-        <aside className="share-nav" style={{ display: navOpen || entity.type === "website" ? undefined : "none" }}>
+      <div className={`share-body ${navOpen ? "" : "nav-hidden"}`}>
+        <aside className={`share-nav ${navOpen ? "" : "nav-hidden"}`} aria-label={t("Shared view")}>
           {entity.type === "website" ? SECTIONS.map((group) => (
             <div key={group.group}>
-              <div className="nav-heading">{group.group}</div>
+              <div className="nav-heading">{t(group.group)}</div>
               {group.items.map((item) => (
                 <Link prefetch={false} key={item.path || "overview"}
-                  href={embed ? `/embed/${slug}` : item.path ? `/share/${slug}/${item.path}` : `/share/${slug}`}
-                  onClick={() => setNavOpen(false)}
+                  href={embed
+                    ? (item.path ? `/embed/${slug}?section=${item.path}` : `/embed/${slug}`)
+                    : item.path ? `/share/${slug}/${item.path}` : `/share/${slug}`}
+                  onClick={() => { if (window.innerWidth <= 820) setNavOpen(false); }}
                   className={`nav-row ${section === item.path ? "active" : ""}`}>
-                  <Globe size={16} /> {item.label}
+                  <Globe size={16} /> {t(item.label)}
                 </Link>
               ))}
             </div>
@@ -356,17 +375,17 @@ export default function SharePage({ slug, path, embed = false }: {
       </div>
 
       {prefsOpen && (
-        <Dialog title="Preferences" onClose={() => setPrefsOpen(false)}>
+        <Dialog title={t("Preferences")} onClose={() => setPrefsOpen(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Timezone</label>
-            <CustomSelect label="Timezone" value={timezone}
+            <span className="field-label">{t("Timezone")}</span>
+            <CustomSelect label={t("Timezone")} value={timezone}
               onChange={(value) => {
                 setTimezone(value);
                 if (value === "local") window.localStorage.removeItem("pulse_timezone");
                 else window.localStorage.setItem("pulse_timezone", value);
               }}
               options={[
-                { value: "local", label: "Your timezone" },
+                { value: "local", label: t("Your timezone") },
                 { value: "UTC", label: "UTC" },
                 { value: "Asia/Kolkata", label: "Asia/Kolkata" },
                 { value: "Europe/London", label: "Europe/London" },
@@ -374,8 +393,8 @@ export default function SharePage({ slug, path, embed = false }: {
               ]} />
           </div>
           <div className="field" style={{ marginBottom: 16 }}>
-            <label>Default date range</label>
-            <CustomSelect label="Default date range" value="30d"
+            <span className="field-label">{t("Default date range")}</span>
+            <CustomSelect label={t("Default date range")} value={defaultRange}
               onChange={(value) => {
                 const next = presetRange(value);
                 const params = new URLSearchParams(window.location.search);
@@ -385,18 +404,17 @@ export default function SharePage({ slug, path, embed = false }: {
                 window.location.search = params.toString();
               }}
               options={[
-                { value: "today", label: "Today" },
-                { value: "7d", label: "Last 7 days" },
-                { value: "30d", label: "Last 30 days" },
-                { value: "90d", label: "Last 90 days" },
+                { value: "today", label: t("Today") },
+                { value: "7d", label: t("Last 7 days") },
+                { value: "30d", label: t("Last 30 days") },
+                { value: "90d", label: t("Last 90 days") },
               ]} />
           </div>
           <p className="muted small">
-            Language choice is saved on this device. The shared view itself
-            is in English for now.
+            {t("Navigation, settings and common actions use this language. Some screens are still in English.")}
           </p>
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
-            <Button variant="primary" onClick={() => setPrefsOpen(false)}>Done</Button>
+            <Button variant="primary" onClick={() => setPrefsOpen(false)}>{t("Done")}</Button>
           </div>
         </Dialog>
       )}

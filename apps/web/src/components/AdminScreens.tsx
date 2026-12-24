@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api } from "@/lib/api";
-import { PageHead, Notice, fmtDate } from "./pulse-shared";
+import { PageHead, Notice, fmtDate, tabListKeyDown } from "./pulse-shared";
 import { LoadError } from "./Reports";
 import { Toggle } from "./Shares";
 import { EmailLogAdmin } from "./EmailLogAdmin";
@@ -138,7 +138,7 @@ export function AdminUsersView() {
             <p className="muted small">At least 8 characters. Share it with the user through a safe channel.</p>
           </div>
           <div className="field" style={{ marginBottom: 14 }}>
-            <label>Role</label>
+            <span className="field-label">Role</span>
             <CustomSelect label="Role" value={role} options={ROLE_OPTIONS} onChange={setRole} />
           </div>
           {error && <p className="error-text" role="alert">{error}</p>}
@@ -240,7 +240,7 @@ export function AdminUserDetailView({ userId }: { userId: string }) {
         actions={<Link className="btn outline" href="/admin/users">All users</Link>} />
       <LoadError error={error} onRetry={load} />
       <Notice text={notice} />
-      <div className="tabs" role="tablist" aria-label="User sections" style={{ marginBottom: 16 }}>
+      <div className="tabs" role="tablist" aria-label="User sections" style={{ marginBottom: 16 }} onKeyDown={tabListKeyDown}>
         {[
           ["details", "Details"], ["websites", "Websites"], ["teams", "Teams"],
           ["security", "Security"],
@@ -267,7 +267,7 @@ export function AdminUserDetailView({ userId }: { userId: string }) {
           </div>
           <div className="grid-2" style={{ marginBottom: 14 }}>
             <div className="field">
-              <label>Role</label>
+              <span className="field-label">Role</span>
               <CustomSelect label="Role" value={role} options={ROLE_OPTIONS} onChange={setRole} />
             </div>
             <div className="field">

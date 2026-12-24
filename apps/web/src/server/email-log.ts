@@ -33,7 +33,7 @@ async function record(
       status,
       error: error ? error.slice(0, 500) : null,
     },
-  }).catch(() => undefined);
+  }).catch((error) => console.error("Email log write failed", error));
 }
 
 export async function sendLoggedEmail(input: {

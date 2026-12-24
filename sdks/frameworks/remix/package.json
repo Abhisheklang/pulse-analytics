@@ -1,6 +1,6 @@
 {
   "name": "@pulselytics/remix",
-  "version": "0.1.0",
+  "version": "1.2.4",
   "license": "MIT",
   "description": "Remix wrapper for Pulse analytics.",
   "type": "module",
@@ -18,7 +18,7 @@
     "README.md"
   ],
   "dependencies": {
-    "@pulselytics/node": "^0.1.0"
+    "@pulselytics/node": "^1.2.4"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs"

@@ -31,7 +31,7 @@ export async function uniqueSlug(
     return slug;
   }
   for (let i = 0; i < 10; i++) {
-    const slug = randomSlug(10);
+    const slug = randomSlug(16);
     if (!(await check(slug))) return slug;
   }
   throw new ApiError(500, "server-error", "Could not allocate a slug");
@@ -56,7 +56,7 @@ export const sharePasswordSchema = z.string().min(8).max(200).nullable().optiona
 export const shareCreateSchema = z.object({
   name: z.string().min(1).max(100),
   parameters: shareParametersSchema.optional(),
-  slug: z.string().min(3).max(60).optional(),
+  slug: z.string().min(10).max(60).optional(),
   expiresAt: shareExpirySchema,
   password: sharePasswordSchema,
   embeddable: z.boolean().optional(),

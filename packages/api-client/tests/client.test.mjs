@@ -25,15 +25,15 @@ function fakeFetch(response = { ok: true }) {
 
 test("operation table covers the full surface", () => {
   const ids = Object.keys(operations);
-  assert.equal(ids.length, 348);
+  assert.equal(ids.length, 406);
   const byMethod = {};
   for (const op of Object.values(operations)) {
     byMethod[op.method] = (byMethod[op.method] ?? 0) + 1;
     assert.equal(op.operationId.length > 0, true);
     assert.match(op.path, /^\/api\//);
   }
-  assert.deepEqual(byMethod, { get: 186, post: 109, delete: 29, put: 14, patch: 10 });
-  assert.equal(API_VERSION, "3.5.0");
+  assert.deepEqual(byMethod, { get: 214, post: 130, delete: 35, put: 17, patch: 10 });
+  assert.equal(API_VERSION, "1.2.4");
   assert.equal(DEFAULT_BASE_URL, "http://localhost:3000");
   assert.equal(API_KEY_HEADER, "x-pulse-api-key");
 });

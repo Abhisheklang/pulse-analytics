@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
@@ -56,7 +57,10 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
       setProfile(profileData);
       api<{ visitId: string; startedAt: string; durationSeconds: number; pages: string[] }[]>(
         `/api/websites/${websiteId}/sessions/${sessionId}/replays`,
-      ).then(setSessionReplays).catch(() => setSessionReplays([]));
+      ).then(setSessionReplays)
+        .catch((err) => setError(
+          `Replays for this visitor could not be loaded: ${
+            err instanceof Error ? err.message : "the server did not answer"}`));
       setActivity(activityData);
       setProperties(propertyData);
       setError("");
@@ -112,7 +116,7 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
             {sessionReplays.map((replay) => (
               <div key={replay.visitId} style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
                 <span style={{ flex: 1, minWidth: 200 }}>
-                  {new Date(replay.startedAt).toLocaleString()} · {formatDuration(replay.durationSeconds)}
+                  {formatDateTime(replay.startedAt)} · {formatDuration(replay.durationSeconds)}
                   <span className="muted small"> · {replay.pages.join(", ") || "Unknown page"}</span>
                 </span>
                 <Link prefetch={false} className="btn outline sm"
@@ -135,8 +139,8 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
             <div><dt>System</dt><dd>{profile.os || "Unknown"}</dd></div>
             <div><dt>Device</dt><dd>{profile.device || "Unknown"}{profile.screen ? `, ${profile.screen}` : ""}</dd></div>
             <div><dt>Language</dt><dd>{profile.language || "Unknown"}</dd></div>
-            <div><dt>First seen</dt><dd>{profile.firstSeen ? new Date(profile.firstSeen).toLocaleString() : "Unknown"}</dd></div>
-            <div><dt>Last seen</dt><dd>{profile.lastSeen ? new Date(profile.lastSeen).toLocaleString() : "Unknown"}</dd></div>
+            <div><dt>First seen</dt><dd>{profile.firstSeen ? formatDateTime(profile.firstSeen) : "Unknown"}</dd></div>
+            <div><dt>Last seen</dt><dd>{profile.lastSeen ? formatDateTime(profile.lastSeen) : "Unknown"}</dd></div>
             <div><dt>Entry page</dt><dd>{profile.entryPage || "Unknown"}</dd></div>
             <div><dt>Referrer</dt><dd>{profile.referrerDomain || "Direct"}</dd></div>
             {(profile.utmSource || profile.utmCampaign) && (
@@ -170,7 +174,7 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
                       <strong>{row.eventType === 2 ? row.eventName : row.urlPath}</strong>
-                      <span className="muted small">{new Date(row.createdAt).toLocaleString()}</span>
+                      <span className="muted small">{formatDateTime(row.createdAt)}</span>
                       {row.properties.length > 0 && (
                         <button className="btn quiet sm" aria-expanded={expanded === row.id}
                           onClick={() => setExpanded(expanded === row.id ? null : row.id)}>

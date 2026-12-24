@@ -6,6 +6,7 @@ import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api, formatNumber, Team, Website } from "@/lib/api";
 import { Sparkline } from "@/components/TrafficChart";
 import { PinnedSitesBar, sortPinnedFirst, usePinnedSites } from "@/components/PinnedSites";
+import { copyText, COPY_FAILED } from "@/components/pulse-shared";
 
 type ChartData = Record<string, { visitors: number; pageviews: number; series: number[] }>;
 
@@ -23,13 +24,14 @@ export default function WebsitesPage() {
   const [created, setCreated] = useState<Website | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
   const [teamId, setTeamId] = useState("personal");
+  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const [sites, chartData, teamList] = await Promise.all([
         api<Website[]>("/api/websites"),
         api<ChartData>("/api/websites/charts"),
-        api<Team[]>("/api/teams").catch(() => [] as Team[]),
+        api<Team[]>("/api/teams"),
       ]);
       setWebsites(sites);
       setCharts(chartData);
@@ -176,8 +178,12 @@ export default function WebsitesPage() {
                 background: "var(--sunken)", borderRadius: 12, padding: 14, overflowX: "auto",
                 fontSize: 12, whiteSpace: "pre-wrap", wordBreak: "break-all",
               }}>{snippet}</pre>
+              {error && <p className="error-text" role="alert">{error}</p>}
               <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-                <Button variant="outline" onClick={() => navigator.clipboard?.writeText(snippet)}>Copy snippet</Button>
+                <Button variant="outline" onClick={async () => {
+                  if (await copyText(snippet)) { setCopied(true); setError(""); }
+                  else { setCopied(false); setError(COPY_FAILED); }
+                }}>{copied ? "Copied" : "Copy snippet"}</Button>
                 <Link prefetch={false} className="btn primary" href={`/websites/${created.id}`}>Open report</Link>
               </div>
             </>
@@ -193,7 +199,7 @@ export default function WebsitesPage() {
               </div>
               {teams.length > 0 && (
                 <div className="field" style={{ marginBottom: 16 }}>
-                  <label>Owner</label>
+                  <span className="field-label">Owner</span>
                   <CustomSelect label="Owner" value={teamId} onChange={setTeamId} options={[
                     { value: "personal", label: "Personal" },
                     ...teams.map((team) => ({ value: team.id, label: team.name })),

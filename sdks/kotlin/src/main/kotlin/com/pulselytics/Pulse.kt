@@ -416,7 +416,7 @@ class Pulse(private val config: Config) : AutoCloseable {
     }
 
     companion object {
-        const val VERSION = "0.1.0"
+        const val VERSION = "1.2.4"
 
         /** FNV-1a over UTF-8 bytes, mapped to [0, 1). Deterministic. */
         fun hashRatio(text: String): Double {

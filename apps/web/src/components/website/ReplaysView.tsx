@@ -1,4 +1,6 @@
 "use client";
+import { copyText, COPY_FAILED, tabListKeyDown } from "@/components/pulse-shared";
+import { formatDateTime } from "@/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -100,7 +102,7 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
             <Toggle label="Heatmaps" checked={recorder.heatmaps}
               onChange={(v) => saveRecorder({ ...recorder, heatmaps: v })} />
             <div className="field">
-              <label>Visitors recorded</label>
+              <span className="field-label">Visitors recorded</span>
               <CustomSelect label="Sample rate" value={String(recorder.sampleRate)}
                 options={[
                   { value: "0.05", label: "1 in 20" },
@@ -112,7 +114,7 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
                 onChange={(v) => saveRecorder({ ...recorder, sampleRate: Number(v) })} />
             </div>
             <div className="field">
-              <label>Text masking</label>
+              <span className="field-label">Text masking</span>
               <CustomSelect label="Masking level" value={recorder.masking}
                 options={[
                   { value: "moderate", label: "Moderate" },
@@ -131,8 +133,8 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
               background: "var(--sunken)", padding: "8px 12px", borderRadius: 10,
             }}>{snippet}</code>
             <Button variant="outline" size="sm" onClick={async () => {
-              await navigator.clipboard.writeText(snippet).catch(() => undefined);
-              setCopied(true);
+              if (await copyText(snippet)) { setCopied(true); setError(""); }
+              else { setCopied(false); setError(COPY_FAILED); }
             }}><Copy size={15} /> {copied ? "Copied" : "Copy"}</Button>
           </div>
         </section>
@@ -140,7 +142,7 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
 
       <section className="card" aria-label="Recorded visits">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 12 }}>
-          <div style={{ display: "flex", gap: 6 }} role="tablist" aria-label="Replay filter">
+          <div style={{ display: "flex", gap: 6 }} role="tablist" aria-label="Replay filter" onKeyDown={tabListKeyDown}>
             {[["all", "All replays"], ["saved", "Saved"]].map(([value, label]) => (
               <button key={value} type="button" role="tab" aria-selected={tab === value}
                 className={`btn sm ${tab === value ? "primary" : "outline"}`}
@@ -157,7 +159,7 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
             </div>
           </div>
           <div className="field">
-            <label>Minimum length</label>
+            <span className="field-label">Minimum length</span>
             <CustomSelect label="Minimum duration" value={minDuration}
               options={[
                 { value: "0", label: "Any length" },
@@ -190,7 +192,7 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
                 {rows.map((row) => (
                   <tr key={row.visitId}>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      {new Date(row.startedAt).toLocaleString(undefined, {
+                      {formatDateTime(row.startedAt, {
                         month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                       })}
                       {row.savedName && (
@@ -334,7 +336,7 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
         <div>
           <h1>Replay</h1>
           <p>
-            {new Date(detail.startedAt).toLocaleString()} · {formatDuration(detail.durationSeconds)}
+            {formatDateTime(detail.startedAt)} · {formatDuration(detail.durationSeconds)}
             {" · "}{detail.pages.join(", ") || "Unknown page"}
             {detail.savedName ? ` · Saved as ${detail.savedName}` : ""}
           </p>

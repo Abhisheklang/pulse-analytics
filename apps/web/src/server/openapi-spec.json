@@ -2,8 +2,8 @@
  "openapi": "3.0.3",
  "info": {
   "title": "Pulse API",
-  "version": "1.0.0",
-  "description": "Pulse Analytics REST API. Sign in with a session or use a scoped API key."
+  "version": "1.2.4",
+  "description": "REST API for a self-hosted Pulse instance. Authenticate with a personal API key in the x-pulse-api-key header, or with a login token or API key as an Authorization Bearer value, or with the pulse_token session cookie set at sign-in. Operations that need no credential say so with an empty security list. The gaps operations under /api/pulse/websites/{websiteId}/gaps/... and /api/public/gaps/... are served by catch-all dispatchers, so each documented sub-path is a real operation even though there is no per-operation route file."
  },
  "servers": [
   {
@@ -12833,48 +12833,8 @@
      "404": {
       "description": "Not found"
      }
-    }
-   }
-  },
-  "/api/websites/{websiteId}/replays/{replayId}": {
-   "get": {
-    "operationId": "getWebsiteReplay",
-    "summary": "getWebsiteReplay",
-    "parameters": [
-     {
-      "name": "websiteId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "replayId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "OK"
-     },
-     "400": {
-      "description": "Bad request"
-     },
-     "401": {
-      "description": "Not signed in"
-     },
-     "403": {
-      "description": "Not allowed"
-     },
-     "404": {
-      "description": "Not found"
-     }
-    }
+    },
+    "security": []
    }
   },
   "/api/websites/{websiteId}/replays": {
@@ -13202,96 +13162,6 @@
      },
      "404": {
       "description": "Not found"
-     }
-    }
-   }
-  },
-  "/api/websites/{websiteId}/replays/saved/{replayId}": {
-   "get": {
-    "operationId": "getWebsiteReplaySaved",
-    "summary": "getWebsiteReplaySaved",
-    "parameters": [
-     {
-      "name": "websiteId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "replayId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "OK"
-     },
-     "400": {
-      "description": "Bad request"
-     },
-     "401": {
-      "description": "Not signed in"
-     },
-     "403": {
-      "description": "Not allowed"
-     },
-     "404": {
-      "description": "Not found"
-     }
-    }
-   },
-   "post": {
-    "operationId": "saveWebsiteReplay",
-    "summary": "saveWebsiteReplay",
-    "parameters": [
-     {
-      "name": "websiteId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     },
-     {
-      "name": "replayId",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "OK"
-     },
-     "400": {
-      "description": "Bad request"
-     },
-     "401": {
-      "description": "Not signed in"
-     },
-     "403": {
-      "description": "Not allowed"
-     },
-     "404": {
-      "description": "Not found"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object"
-       }
-      }
      }
     }
    }
@@ -15381,6 +15251,48 @@
       }
      }
     ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createSavedReplay",
+    "summary": "Save a session replay by visit id",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Body carries visitId and name.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "OK"
@@ -17737,6 +17649,48 @@
       "description": "Not found"
      }
     }
+   },
+   "post": {
+    "operationId": "lookupPrivacyVisitor",
+    "summary": "Look up everything stored about one visitor",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Privacy tooling. Needs update access to the website.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
    }
   },
   "/api/pulse/websites/{websiteId}/reports": {
@@ -18054,7 +18008,8 @@
      "404": {
       "description": "Not found"
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/pulse/dashboards": {
@@ -18167,7 +18122,8 @@
      "404": {
       "description": "Not found"
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/pulse/onboarding": {
@@ -19256,7 +19212,15 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "cronSecret": []
+     },
+     {
+      "session": []
+     }
+    ]
    }
   },
   "/api/pulse/cron/reports": {
@@ -19290,7 +19254,15 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "cronSecret": []
+     },
+     {
+      "session": []
+     }
+    ]
    }
   },
   "/api/pulse/cron/uptime": {
@@ -19324,7 +19296,15 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "cronSecret": []
+     },
+     {
+      "session": []
+     }
+    ]
    }
   },
   "/api/pulse/settings/test-email": {
@@ -22449,7 +22429,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/users": {
@@ -22922,40 +22903,8 @@
      "404": {
       "description": "Not found"
      }
-    }
-   }
-  },
-  "/api/auth/subscription": {
-   "get": {
-    "operationId": "getSubscription",
-    "summary": "getSubscription",
-    "parameters": [
-     {
-      "name": "teamId",
-      "in": "query",
-      "required": false,
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "OK"
-     },
-     "400": {
-      "description": "Bad request"
-     },
-     "401": {
-      "description": "Not signed in"
-     },
-     "403": {
-      "description": "Not allowed"
-     },
-     "404": {
-      "description": "Not found"
-     }
-    }
+    },
+    "security": []
    }
   },
   "/api/auth/login": {
@@ -22989,7 +22938,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/auth/logout": {
@@ -23037,7 +22987,8 @@
      "404": {
       "description": "Not found"
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/auth/verify": {
@@ -23095,7 +23046,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/realtime/{websiteId}": {
@@ -23378,7 +23330,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/send": {
@@ -23412,7 +23365,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/pulse/websites/{websiteId}/reports/{scheduleId}/preview": {
@@ -23569,7 +23523,15 @@
        }
       }
      }
-    }
+    },
+    "security": [
+     {
+      "cronSecret": []
+     },
+     {
+      "session": []
+     }
+    ]
    }
   },
   "/api/pulse/websites/{websiteId}/broken-pages": {
@@ -27423,7 +27385,8 @@
      "404": {
       "description": "Not found"
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/public/gaps/flags/evaluate": {
@@ -27457,7 +27420,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/public/gaps/flags/config": {
@@ -27498,7 +27462,8 @@
      "404": {
       "description": "Not found"
      }
-    }
+    },
+    "security": []
    },
    "post": {
     "operationId": "postPublicGapsFlagsConfig",
@@ -27530,7 +27495,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/public/gaps/flags/convert": {
@@ -27564,7 +27530,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/public/gaps/groups/identify": {
@@ -27598,7 +27565,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/public/gaps/counters": {
@@ -27632,7 +27600,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/public/gaps/ai/ingest": {
@@ -27666,7 +27635,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/public/gaps/captcha/challenge": {
@@ -27700,7 +27670,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/public/gaps/captcha/validate": {
@@ -27734,7 +27705,8 @@
        }
       }
      }
-    }
+    },
+    "security": []
    }
   },
   "/api/public/gaps/captcha/verify": {
@@ -27768,6 +27740,2114 @@
        }
       }
      }
+    },
+    "security": []
+   }
+  },
+  "/api/admin/2fa/global": {
+   "post": {
+    "operationId": "setGlobalTwoFactorRequirement",
+    "summary": "Set whether two-factor sign-in is required for everyone",
+    "parameters": [],
+    "description": "Admin session required.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/admin/email-log": {
+   "get": {
+    "operationId": "listAdminEmailLog",
+    "summary": "List the outgoing email log",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Admin session required.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/admin/email-log/suppression": {
+   "post": {
+    "operationId": "addEmailSuppression",
+    "summary": "Add an address to the email suppression list",
+    "parameters": [],
+    "description": "Admin session required.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "removeEmailSuppression",
+    "summary": "Remove an address from the email suppression list",
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Admin session required. The address goes in the email query parameter.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/admin/teams": {
+   "get": {
+    "operationId": "listAdminTeams",
+    "summary": "List all teams",
+    "parameters": [],
+    "description": "Admin session required.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/admin/teams/{teamId}/2fa": {
+   "post": {
+    "operationId": "setAdminTeamTwoFactorRequirement",
+    "summary": "Set whether two-factor sign-in is required for a team",
+    "parameters": [
+     {
+      "name": "teamId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Admin session required.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/admin/users": {
+   "get": {
+    "operationId": "listAdminUsers",
+    "summary": "List all users",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "pageSize",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Admin session required.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/admin/users/{userId}/2fa": {
+   "get": {
+    "operationId": "getAdminUserTwoFactor",
+    "summary": "Read a user two-factor status",
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Admin session required.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "setAdminUserTwoFactorRequirement",
+    "summary": "Set whether two-factor sign-in is required for a user",
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Admin session required.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "resetAdminUserTwoFactor",
+    "summary": "Reset a user two-factor enrolment",
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Admin session required. Removes the enrolment and backup codes.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/admin/websites": {
+   "get": {
+    "operationId": "listAdminWebsites",
+    "summary": "List all websites",
+    "parameters": [],
+    "description": "Admin session required.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/auth/google": {
+   "get": {
+    "operationId": "startGoogleSignIn",
+    "summary": "Start Google sign-in",
+    "parameters": [],
+    "description": "Browser redirect flow. Redirects to Google; not a JSON call.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/auth/google/callback": {
+   "get": {
+    "operationId": "googleSignInCallback",
+    "summary": "Google sign-in callback",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Browser redirect flow. Google sends the browser here; sets the session cookie and redirects into the app.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/auth/oidc": {
+   "get": {
+    "operationId": "startOidcSignIn",
+    "summary": "Start OIDC sign-in",
+    "parameters": [],
+    "description": "Browser redirect flow. Redirects to the identity provider; not a JSON call.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/auth/oidc/callback": {
+   "get": {
+    "operationId": "oidcSignInCallback",
+    "summary": "OIDC sign-in callback",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Browser redirect flow. The identity provider sends the browser here; sets the session cookie and redirects into the app.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/auth/providers": {
+   "get": {
+    "operationId": "getAuthProviders",
+    "summary": "List enabled sign-in providers",
+    "parameters": [],
+    "description": "Booleans and labels only, for the login screen.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/auth/saml/acs": {
+   "post": {
+    "operationId": "samlAssertionConsumerService",
+    "summary": "SAML assertion consumer service",
+    "parameters": [],
+    "description": "The identity provider posts the SAML response here as form data. Browser flow, not a JSON call.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/auth/saml/login": {
+   "get": {
+    "operationId": "startSamlLogin",
+    "summary": "Start SAML sign-in",
+    "parameters": [],
+    "description": "Browser redirect flow. Redirects to the identity provider; not a JSON call.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "postSamlLogin",
+    "summary": "Start SAML sign-in by POST",
+    "parameters": [],
+    "description": "Same redirect as the GET form, for identity providers that post.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/auth/saml/metadata": {
+   "get": {
+    "operationId": "getSamlMetadata",
+    "summary": "Read SAML service provider metadata",
+    "parameters": [],
+    "description": "XML metadata document for the identity provider.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/dashboard": {
+   "get": {
+    "operationId": "getDashboard",
+    "summary": "Read the caller home dashboard",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "saveDashboard",
+    "summary": "Save the caller home dashboard",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/google/callback": {
+   "get": {
+    "operationId": "googleConnectCallback",
+    "summary": "Google connection callback",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Browser redirect flow for connecting a Google account to a website. The browser arrives here signed in.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/google/connect": {
+   "get": {
+    "operationId": "startGoogleConnect",
+    "summary": "Start connecting a Google account",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Browser redirect flow. Redirects to Google.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/google/disconnect": {
+   "post": {
+    "operationId": "disconnectGoogle",
+    "summary": "Disconnect the Google account",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/google/forget": {
+   "post": {
+    "operationId": "forgetGoogleConnection",
+    "summary": "Forget stored Google connection data",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/google/import": {
+   "post": {
+    "operationId": "importFromGoogle",
+    "summary": "Import history from Google Analytics",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/google/properties": {
+   "get": {
+    "operationId": "listGoogleProperties",
+    "summary": "List Google properties for a website",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/google/status": {
+   "get": {
+    "operationId": "getGoogleStatus",
+    "summary": "Read Google connection status",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "put": {
+    "operationId": "updateGoogleStatus",
+    "summary": "Update Google connection settings",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/heartbeat": {
+   "get": {
+    "operationId": "getHeartbeat",
+    "summary": "Check the server is answering",
+    "parameters": [],
+    "description": "Returns ok true. No credential needed.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/me/pinned-sites": {
+   "get": {
+    "operationId": "getPinnedSites",
+    "summary": "List the caller pinned sites",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "togglePinnedSite",
+    "summary": "Pin or unpin one site",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "put": {
+    "operationId": "setPinnedSites",
+    "summary": "Replace the caller pinned sites",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/openapi": {
+   "get": {
+    "operationId": "getOpenApiSpec",
+    "summary": "Read this OpenAPI document",
+    "parameters": [],
+    "description": "The document itself, as JSON.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/settings/sso": {
+   "get": {
+    "operationId": "getSsoSettings",
+    "summary": "Read single sign-on settings",
+    "parameters": [],
+    "description": "Admin session required.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "put": {
+    "operationId": "updateSsoSettings",
+    "summary": "Update single sign-on settings",
+    "parameters": [],
+    "description": "Admin session required.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/pulse/websites/{websiteId}/privacy/visitor/erase": {
+   "post": {
+    "operationId": "erasePrivacyVisitor",
+    "summary": "Erase everything stored about one visitor",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Privacy erasure. Deletes the visitor sessions, events and related rows for this website. Needs update access to the website.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/scripts/telemetry": {
+   "get": {
+    "operationId": "getTelemetryScript",
+    "summary": "Telemetry script endpoint",
+    "parameters": [],
+    "description": "Telemetry is off. Returns a script that collects nothing.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/share/{slug}/authenticate": {
+   "post": {
+    "operationId": "authenticateShare",
+    "summary": "Unlock a password protected share link",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Sets the share password cookie when the password in the body is right.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/teams/invites": {
+   "get": {
+    "operationId": "listTeamInvites",
+    "summary": "List team invitations",
+    "parameters": [
+     {
+      "name": "teamId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "websiteId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createTeamInvite",
+    "summary": "Invite someone to a team",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/teams/invites/accept": {
+   "post": {
+    "operationId": "acceptTeamInvite",
+    "summary": "Accept a team invitation",
+    "parameters": [],
+    "description": "Public with the invitation token in the body. Signed-in users accept onto their account; everyone else picks a username and password.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/teams/invites/{inviteId}": {
+   "delete": {
+    "operationId": "deleteTeamInvite",
+    "summary": "Delete a team invitation",
+    "parameters": [
+     {
+      "name": "inviteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/teams/invites/{inviteId}/resend": {
+   "post": {
+    "operationId": "resendTeamInvite",
+    "summary": "Resend a team invitation",
+    "parameters": [
+     {
+      "name": "inviteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/websites/{websiteId}/goals/scroll-depth": {
+   "get": {
+    "operationId": "getWebsiteScrollDepthGoals",
+    "summary": "List scroll depth goals",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createWebsiteScrollDepthGoal",
+    "summary": "Create a scroll depth goal",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteWebsiteScrollDepthGoal",
+    "summary": "Delete a scroll depth goal",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/websites/{websiteId}/google-ads": {
+   "get": {
+    "operationId": "getWebsiteGoogleAds",
+    "summary": "Read Google Ads campaigns for a website",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "customerId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Session sign-in only; API keys are refused because this reads connected Google data.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/websites/{websiteId}/gtm-snippet": {
+   "get": {
+    "operationId": "getWebsiteGtmSnippet",
+    "summary": "Read the Google Tag Manager snippet for a website",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/websites/{websiteId}/replays/{visitId}": {
+   "get": {
+    "operationId": "getWebsiteReplay",
+    "summary": "Read one session replay by visit id",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "visitId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/websites/{websiteId}/replays/saved/{savedId}": {
+   "get": {
+    "operationId": "getWebsiteReplaySaved",
+    "summary": "Read one saved replay",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "savedId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "The savedId value may be the saved row id or the replay visit id.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "saveWebsiteReplay",
+    "summary": "Save or rename the replay named in the path",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "savedId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "The savedId value may be the saved row id or the replay visit id.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteSavedReplay",
+    "summary": "Delete one saved replay",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "savedId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "The savedId value may be the saved row id or the replay visit id.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/websites/{websiteId}/search-console": {
+   "get": {
+    "operationId": "getWebsiteSearchConsole",
+    "summary": "Read Search Console data for a website",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "siteUrl",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Session sign-in only; API keys are refused because this reads connected Google data.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/websites/{websiteId}/shields": {
+   "get": {
+    "operationId": "getWebsiteShields",
+    "summary": "List traffic shields for a website",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createWebsiteShield",
+    "summary": "Create a traffic shield",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteWebsiteShield",
+    "summary": "Delete a traffic shield",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/websites/{websiteId}/tracker-config": {
+   "get": {
+    "operationId": "getWebsiteTrackerConfig",
+    "summary": "Read public tracker settings for a website",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "description": "Tracker behaviour settings only, for data-remote-config tags. No secrets.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/websites/{websiteId}/verify-install": {
+   "post": {
+    "operationId": "verifyWebsiteInstall",
+    "summary": "Check the tracker snippet is live on the site",
+    "parameters": [
+     {
+      "name": "websiteId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
     }
    }
   }
@@ -27777,18 +29857,34 @@
    "apiKey": {
     "type": "apiKey",
     "in": "header",
-    "name": "x-api-key"
+    "name": "x-pulse-api-key",
+    "description": "Personal API key created in Pulse settings."
+   },
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Login token from POST /api/auth/login, or a personal API key."
    },
    "session": {
     "type": "apiKey",
     "in": "cookie",
-    "name": "pulse-session"
+    "name": "pulse_token",
+    "description": "Session cookie set by the sign-in endpoints."
+   },
+   "cronSecret": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "x-cron-secret",
+    "description": "Value of the CRON_SECRET environment variable. Cron operations also accept an admin session."
    }
   }
  },
  "security": [
   {
    "apiKey": []
+  },
+  {
+   "bearer": []
   },
   {
    "session": []

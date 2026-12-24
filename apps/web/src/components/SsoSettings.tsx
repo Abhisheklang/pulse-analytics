@@ -119,8 +119,9 @@ export function SsoSettings() {
     extra: React.InputHTMLAttributes<HTMLInputElement> = {},
   ) => (
     <div className="field" style={{ marginBottom: 12 }}>
-      <label>{label}</label>
-      <input className="input" value={value}
+      <label htmlFor={`sso-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>{label}</label>
+      <input id={`sso-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+        className="input" value={value}
         onChange={(event) => onChange(event.target.value)} {...extra} />
     </div>
   );
@@ -212,8 +213,8 @@ export function SsoSettings() {
               (v) => setSaml({ ...saml, idpSsoUrl: v }),
               { placeholder: "https://idp.example.com/sso/saml", autoComplete: "off" })}
             <div className="field" style={{ marginBottom: 12 }}>
-              <label>Identity provider signing certificate</label>
-              <textarea className="input" rows={5} value={saml.idpCertificate}
+              <label htmlFor="sso-idp-certificate">Identity provider signing certificate</label>
+              <textarea id="sso-idp-certificate" className="input" rows={5} value={saml.idpCertificate}
                 onChange={(event) => setSaml({ ...saml, idpCertificate: event.target.value })}
                 placeholder="-----BEGIN CERTIFICATE-----" />
             </div>

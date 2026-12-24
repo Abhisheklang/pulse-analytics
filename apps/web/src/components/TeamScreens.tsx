@@ -1,4 +1,5 @@
 "use client";
+import { copyText, COPY_FAILED } from "./pulse-shared";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -224,7 +225,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       </div>
 
       {error && <p className="error-text" role="alert">{error}</p>}
-      {saved && <p className="small" style={{ color: "#15803d" }}>{saved}</p>}
+      {saved && <p className="small" style={{ color: "var(--success-text)" }}>{saved}</p>}
 
       {canManage && (
         <section className="card" style={{ marginBottom: 16 }}>
@@ -253,8 +254,8 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 6 }}>
                 <code style={{ background: "var(--sunken)", padding: "6px 10px", borderRadius: 10 }}>{team.accessCode}</code>
                 <Button variant="outline" size="sm" onClick={async () => {
-                  await navigator.clipboard.writeText(team.accessCode || "").catch(() => undefined);
-                  setCopied(true);
+                  if (await copyText(team.accessCode || "")) { setCopied(true); setError(""); }
+                  else { setCopied(false); setError(COPY_FAILED); }
                 }}>
                   {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
                 </Button>
@@ -395,7 +396,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
               onChange={(e) => setUsername(e.target.value)} />
           </div>
           <div className="field" style={{ marginBottom: 16 }}>
-            <label>Role</label>
+            <span className="field-label">Role</span>
             <CustomSelect label="Member role" value={newRole} onChange={setNewRole}
               options={TEAM_ROLE_OPTIONS.filter((o) => rank(o.value) <= myRank)} />
           </div>

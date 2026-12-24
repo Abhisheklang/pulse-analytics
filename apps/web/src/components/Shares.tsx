@@ -1,4 +1,5 @@
 "use client";
+import { copyText } from "./pulse-shared";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Link2, Plus, Share2, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
@@ -113,12 +114,12 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
 
   const copy = async (share: ShareLink) => {
     const url = `${window.location.origin}/share/${share.slug}`;
-    try {
-      await navigator.clipboard.writeText(url);
+    if (await copyText(url)) {
       setCopied(share.id);
       setTimeout(() => setCopied(""), 2000);
-    } catch {
-      setError(`Copy this link: ${url}`);
+    } else {
+      setCopied("");
+      setError(`Copy did not work in this browser. Copy this link by hand: ${url}`);
     }
   };
 

@@ -36,7 +36,7 @@ export function InsightsView({ websiteId }: { websiteId: string }) {
     }
   }, [websiteId, days]);
   useEffect(() => { load(); }, [load]);
-  const toneColor = (tone: string) => tone === "good" ? "#15803d" : tone === "warn" ? "#b45309" : "var(--muted)";
+  const toneColor = (tone: string) => tone === "good" ? "var(--success-text)" : tone === "warn" ? "var(--warn-text)" : "var(--muted)";
   return (
     <>
       <PageHead title="Insights"
@@ -88,7 +88,9 @@ export function AskView({ websiteId }: { websiteId: string }) {
   useEffect(() => {
     api<{ examples: string[]; capabilities: string[] }>(`/api/pulse/websites/${websiteId}/ask`)
       .then((data) => { setExamples(data.examples); setCapabilities(data.capabilities); })
-      .catch(() => undefined);
+      .catch((err) => setError(
+        `Example questions could not be loaded: ${
+          err instanceof Error ? err.message : "the server did not answer"}. You can still type a question.`));
   }, [websiteId]);
   const ask = async (text: string) => {
     const trimmed = text.trim();
@@ -237,13 +239,23 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
   useEffect(() => { load(); }, [load]);
 
   const create = async () => {
+    const threshold = Number(form.threshold);
+    const windowHours = Number(form.windowHours);
+    if (form.condition !== "nodata" && (!Number.isFinite(threshold) || threshold < 0)) {
+      setError("Threshold needs to be a number, 0 or more. Nothing was saved.");
+      return;
+    }
+    if (!Number.isFinite(windowHours) || windowHours <= 0) {
+      setError("Window needs to be a number of hours above 0. Nothing was saved.");
+      return;
+    }
     try {
       await api(`/api/pulse/websites/${websiteId}/alerts`, {
         method: "POST",
         body: JSON.stringify({
           name: form.name, metric: form.metric, condition: form.condition,
-          threshold: Number(form.threshold) || 0,
-          windowHours: Number(form.windowHours) || 24,
+          threshold,
+          windowHours,
           cooldownMinutes: Number(form.cooldownMinutes),
           ...channel,
         }),
@@ -365,13 +377,13 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
           </div>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             <div className="field">
-              <label>Metric</label>
+              <span className="field-label">Metric</span>
               <CustomSelect label="Metric" value={form.metric}
                 options={[{ value: "pageviews", label: "Pageviews" }, { value: "visitors", label: "Visitors" }]}
                 onChange={(metric) => setForm({ ...form, metric })} />
             </div>
             <div className="field">
-              <label>Condition</label>
+              <span className="field-label">Condition</span>
               <CustomSelect label="Condition" value={form.condition} options={CONDITION_OPTIONS}
                 onChange={(condition) => setForm({ ...form, condition })} />
             </div>
@@ -393,7 +405,7 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
             </div>
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Cooldown</label>
+            <span className="field-label">Cooldown</span>
             <CustomSelect label="Cooldown" value={form.cooldownMinutes} options={COOLDOWN_OPTIONS}
               onChange={(cooldownMinutes) => setForm({ ...form, cooldownMinutes })} />
             <p className="muted small" style={{ margin: "6px 0 0" }}>
@@ -665,7 +677,7 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
               onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>How often</label>
+            <span className="field-label">How often</span>
             <CustomSelect label="Frequency" value={form.frequency}
               options={[
                 { value: "daily", label: "Daily, last day" },
@@ -677,14 +689,14 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
           <div className="grid-2" style={{ marginBottom: 12 }}>
             {form.frequency === "weekly" && (
               <div className="field">
-                <label>Send on</label>
+                <span className="field-label">Send on</span>
                 <CustomSelect label="Send weekday" value={form.sendWeekday} options={WEEKDAY_OPTIONS}
                   onChange={(sendWeekday) => setForm({ ...form, sendWeekday })} />
               </div>
             )}
             {form.frequency === "monthly" && (
               <div className="field">
-                <label>Send on day of month</label>
+                <span className="field-label">Send on day of month</span>
                 <CustomSelect label="Send day of month" value={form.sendDayOfMonth}
                   options={Array.from({ length: 31 }, (_, index) => ({
                     value: String(index + 1), label: `Day ${index + 1}`,
@@ -697,12 +709,12 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
               </div>
             )}
             <div className="field">
-              <label>At hour</label>
+              <span className="field-label">At hour</span>
               <CustomSelect label="Send hour" value={form.sendHour} options={HOUR_OPTIONS}
                 onChange={(sendHour) => setForm({ ...form, sendHour })} />
             </div>
             <div className="field">
-              <label>Timezone</label>
+              <span className="field-label">Timezone</span>
               <CustomSelect label="Timezone" value={form.timezone} options={TIMEZONE_OPTIONS}
                 onChange={(timezone) => setForm({ ...form, timezone })} />
             </div>
@@ -829,7 +841,7 @@ export function DebuggerView({ websiteId }: { websiteId: string }) {
             onChange={(e) => setSearch(e.target.value)} />
         </div>
         <div className="field">
-          <label>Type</label>
+          <span className="field-label">Type</span>
           <CustomSelect label="Event type" value={type}
             options={[
               { value: "all", label: "Pageviews and events" },
@@ -1015,7 +1027,7 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
               </p>
             </div>
             <div className="field">
-              <label>Status</label>
+              <span className="field-label">Status</span>
               <CustomSelect label={`Status for ${experiment.name}`} value={experiment.status}
                 options={[
                   { value: "draft", label: "Draft" },
@@ -1113,7 +1125,7 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
             </div>
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Start as</label>
+            <span className="field-label">Start as</span>
             <CustomSelect label="Starting status" value={form.status}
               options={[
                 { value: "draft", label: "Draft" },

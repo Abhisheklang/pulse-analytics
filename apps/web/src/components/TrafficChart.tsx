@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/i18n";
 import { useState } from "react";
 
 export type SeriesPoint = { x: string; pageviews: number; visitors: number };
@@ -21,15 +22,23 @@ export default function TrafficChart({ data, height = 280, annotations = [], vie
   const labelEvery = Math.max(1, Math.ceil(data.length / 8));
   const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   const hovered = hover !== null ? data[hover] : null;
+  const totalVisitors = data.reduce((sum, d) => sum + d.visitors, 0);
+  const totalViews = data.reduce((sum, d) => sum + d.pageviews, 0);
+  const peak = data.reduce((best, d) => (d.pageviews > best.pageviews ? d : best), data[0]);
+  const summary = `${viewsLabel} and visitors chart. ${data.length} points, `
+    + `${totalVisitors.toLocaleString()} visitors and ${totalViews.toLocaleString()} `
+    + `${viewsLabel.toLowerCase()} in total. Busiest point ${fmtDate(peak.x)} with `
+    + `${peak.visitors.toLocaleString()} visitors and ${peak.pageviews.toLocaleString()} `
+    + `${viewsLabel.toLowerCase()}.`;
   return (
     <div>
-      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label={`${viewsLabel} and visitors chart`}>
+      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label={summary}>
         {ticks.map((tick) => {
           const y = padTop + innerH - (tick / max) * innerH;
           return (
             <g key={tick}>
-              <line x1={padLeft} x2={width - 12} y1={y} y2={y} stroke="#d9d9d9" strokeWidth="1" />
-              <text x={padLeft - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#838383">{tick.toLocaleString()}</text>
+              <line x1={padLeft} x2={width - 12} y1={y} y2={y} stroke="var(--border)" strokeWidth="1" />
+              <text x={padLeft - 8} y={y + 4} textAnchor="end" fontSize="12" fill="var(--muted)">{tick.toLocaleString()}</text>
             </g>
           );
         })}
@@ -65,18 +74,19 @@ export default function TrafficChart({ data, height = 280, annotations = [], vie
               <rect x={x} y={base - visitorsH - viewsH} width={barW} height={viewsH} rx="2"
                 fill="#7c3aed" opacity={hover === i ? 0.7 : 0.4} />
               {i % labelEvery === 0 && (
-                <text x={x + barW / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="#838383">{fmtDate(point.x)}</text>
+                <text x={x + barW / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="var(--muted)">{fmtDate(point.x)}</text>
               )}
             </g>
           );
         })}
       </svg>
+      <p className="sr-only">{summary}</p>
       <div style={{ display: "flex", gap: 20, justifyContent: "center", alignItems: "center", minHeight: 24 }}>
         <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#4f46e5", marginRight: 6 }} />Visitors</span>
         <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#7c3aed", marginRight: 6 }} />{viewsLabel}</span>
         {hovered && (
           <span className="small muted">
-            {new Date(hovered.x).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric" })}: {hovered.visitors.toLocaleString()} visitors, {hovered.pageviews.toLocaleString()} {viewsLabel.toLowerCase()}
+            {formatDateTime(hovered.x, { month: "short", day: "numeric", hour: "numeric" })}: {hovered.visitors.toLocaleString()} visitors, {hovered.pageviews.toLocaleString()} {viewsLabel.toLowerCase()}
           </span>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import { prisma } from "./db";
+import { periodDays } from "./period";
 import { badRequest } from "./errors";
 import { downtimeMinutes, filterBotsFor, statusData } from "./pulse";
 import { audit } from "./wave5";
@@ -8,11 +9,6 @@ import { audit } from "./wave5";
 // events from the tracker, monthly first-visit cohorts and the public
 // status page. Tracker event names for engagement are reserved; the
 // ingestion layer strips every property it does not recognise for them.
-
-function periodDays(query: URLSearchParams, fallback = 30) {
-  const days = Number(query.get("days") || fallback);
-  return [7, 30, 90].includes(days) ? days : fallback;
-}
 
 async function botClause(websiteId: string) {
   return (await filterBotsFor(websiteId)) ? "AND s.is_bot = false" : "";
@@ -61,7 +57,7 @@ export function keywordFromReferrer(domain: string | null, query: string | null)
 }
 
 export async function searchKeywordsReport(websiteId: string, query: URLSearchParams) {
-  const days = periodDays(query);
+  const days = periodDays(query, 30, [7, 30, 90]);
   const end = new Date();
   const start = new Date(end.getTime() - days * 86400000);
   const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
@@ -165,16 +161,8 @@ export async function searchKeywordsReport(websiteId: string, query: URLSearchPa
 
 // ---------- Engagement: scroll, outbound, downloads, forms ----------
 
-export const ENGAGEMENT_EVENTS = {
-  pageTime: "page-time",
-  scroll: "scroll-depth",
-  outbound: "outbound-click",
-  download: "file-download",
-  form: "form-submit",
-} as const;
-
 export async function engagementReport(websiteId: string, query: URLSearchParams) {
-  const days = periodDays(query);
+  const days = periodDays(query, 30, [7, 30, 90]);
   const end = new Date();
   const start = new Date(end.getTime() - days * 86400000);
   const clause = await botClause(websiteId);

@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, Waypoints, X } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -166,7 +166,7 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
                         <span>{formatNumber(step.visitors)} visitors</span>
                         <span className="muted small">{step.conversionFromFirst}% of first step</span>
                         {i > 0 && (
-                          <span className="small" style={{ color: step.dropoff ? "#b91c1c" : "#15803d" }}>
+                          <span className="small" style={{ color: step.dropoff ? "var(--danger-text)" : "var(--success-text)" }}>
                             {step.conversionFromPrevious}% continued, {formatNumber(step.dropoff)} dropped off
                           </span>
                         )}
@@ -266,9 +266,13 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
             </div>
           ))}
           <Button variant="outline" size="sm" disabled={steps.length >= 8}
+            title={steps.length >= 8 ? "8 steps is the limit for one funnel" : undefined}
             onClick={() => setSteps([...steps, { type: "page", value: "" }])}>
             <Plus size={16} /> Add step
           </Button>
+          {steps.length >= 8 && (
+            <span className="muted small" style={{ marginLeft: 8 }}>8 steps is the limit for one funnel</span>
+          )}
 
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 20 }}>
             <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }}>Cancel</Button>

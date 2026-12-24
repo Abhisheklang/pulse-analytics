@@ -6,6 +6,11 @@ import { createPartialToken, createToken, SESSION_COOKIE } from "./auth";
 import { twoFactorStatus } from "./twofactor";
 import { assertPublicUrl } from "./netguard";
 import { decryptToken, encryptToken, publicOrigin } from "./google";
+import { registerSamlRequest } from "./saml";
+
+export {
+  claimSamlAssertion, registerSamlRequest, verifySamlResponse,
+} from "./saml";
 
 // Single sign-on beyond the shared-secret token exchange in
 // /api/auth/sso. Two protocols:
@@ -57,7 +62,8 @@ export async function loadStoredSsoConfig(): Promise<SsoConfig> {
   try {
     const parsed = JSON.parse(row.value) as SsoConfig;
     return { oidc: parsed.oidc || null, saml: parsed.saml || null };
-  } catch {
+  } catch (error) {
+    console.error("Stored SSO config is not valid JSON", error);
     return { oidc: null, saml: null };
   }
 }
@@ -116,7 +122,10 @@ export async function effectiveSsoConfig() {
 }
 
 function safeDecrypt(value: string) {
-  try { return decryptToken(value); } catch { return ""; }
+  try { return decryptToken(value); } catch (error) {
+    console.error("Stored SSO secret could not be decrypted", error);
+    return "";
+  }
 }
 
 export function encryptSsoSecret(plain: string) {
@@ -353,6 +362,16 @@ export function samlAcsUrl(req: Request) {
   return `${publicOrigin(req)}/api/auth/saml/acs`;
 }
 
+// The expected Recipient and SP entity id must not be derived from a
+// caller-controlled Host header. In production SAML requires APP_URL so
+// both values are operator-fixed.
+export function requireSamlOrigin() {
+  if (process.env.NODE_ENV === "production" && !(process.env.APP_URL || "").trim()) {
+    throw new ApiError(503, "config-required",
+      "SAML needs APP_URL set to the public address of this Pulse install, so assertion checks do not trust the request Host header.");
+  }
+}
+
 const xmlEscape = (value: string) => value
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -383,73 +402,14 @@ export function requireSamlConfig(saml: Awaited<ReturnType<typeof effectiveSsoCo
 
 export { badRequest };
 
-// Verify a SAML response with xml-crypto against the configured IdP
-// certificate. Only content inside a signed reference is trusted, which
-// is the standard defence against signature wrapping: an unsigned
-// assertion smuggled beside a signed one is never read.
-export function verifySamlResponse(args: {
-  xml: string; certificate: string; idpEntityId: string;
-  spEntityId: string; acsUrl: string; now?: Date;
-}): { email: string } {
-  const { SignedXml } = require("xml-crypto") as typeof import("xml-crypto");
-  const { DOMParser } = require("@xmldom/xmldom") as typeof import("@xmldom/xmldom");
-  const cert = args.certificate.includes("BEGIN CERTIFICATE")
-    ? args.certificate
-    : `-----BEGIN CERTIFICATE-----\n${args.certificate.replace(/\s+/g, "").replace(/(.{64})/g, "$1\n")}\n-----END CERTIFICATE-----`;
-  const doc = new DOMParser().parseFromString(args.xml, "text/xml");
-  const signatures = doc.getElementsByTagNameNS("http://www.w3.org/2000/09/xmldsig#", "Signature");
-  if (!signatures.length) throw new ApiError(401, "unauthorized", "The SAML response is not signed.");
-  let signedXml = "";
-  for (let i = 0; i < signatures.length; i++) {
-    const sig = new SignedXml({ publicCert: cert });
-    sig.loadSignature(signatures[i] as never);
-    if (sig.checkSignature(args.xml)) {
-      signedXml = sig.getSignedReferences().join("\n");
-      break;
-    }
-  }
-  if (!signedXml) throw new ApiError(401, "unauthorized", "The SAML signature did not verify.");
-  const signed = new DOMParser().parseFromString(`<root>${signedXml}</root>`, "text/xml");
-  const text = (local: string) => {
-    const nodes = signed.getElementsByTagNameNS("*", local);
-    return nodes.length ? (nodes[0].textContent || "").trim() : "";
-  };
-  const issuer = text("Issuer");
-  if (issuer && issuer !== args.idpEntityId) {
-    throw new ApiError(401, "unauthorized", "The SAML issuer does not match the configured identity provider.");
-  }
-  const audience = text("Audience");
-  if (audience && audience !== args.spEntityId) {
-    throw new ApiError(401, "unauthorized", "The SAML assertion was issued for a different service.");
-  }
-  const conditions = signed.getElementsByTagNameNS("*", "Conditions")[0];
-  const now = (args.now ?? new Date()).getTime();
-  const notBefore = conditions?.getAttribute("NotBefore");
-  const notOnOrAfter = conditions?.getAttribute("NotOnOrAfter");
-  if (notBefore && now < Date.parse(notBefore) - 300_000) {
-    throw new ApiError(401, "unauthorized", "The SAML assertion is not valid yet.");
-  }
-  if (notOnOrAfter && now > Date.parse(notOnOrAfter) + 300_000) {
-    throw new ApiError(401, "unauthorized", "The SAML assertion has expired.");
-  }
-  const confirmation = signed.getElementsByTagNameNS("*", "SubjectConfirmationData")[0];
-  const recipient = confirmation?.getAttribute("Recipient");
-  if (recipient && recipient !== args.acsUrl) {
-    throw new ApiError(401, "unauthorized", "The SAML assertion was addressed to a different endpoint.");
-  }
-  const email = text("NameID").toLowerCase();
-  if (!email.includes("@")) {
-    throw new ApiError(401, "unauthorized", "The SAML assertion has no email NameID.");
-  }
-  return { email };
-}
-
 export function buildSamlAuthnRequest(args: {
   idpSsoUrl: string; spEntityId: string; acsUrl: string;
 }): string {
   const { deflateRawSync } = require("node:zlib") as typeof import("node:zlib");
   const { randomUUID } = require("node:crypto") as typeof import("node:crypto");
-  const xml = `<samlp:AuthnRequest xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" ID="_${randomUUID()}" Version="2.0" IssueInstant="${new Date().toISOString()}" Destination="${xmlEscape(args.idpSsoUrl)}" AssertionConsumerServiceURL="${xmlEscape(args.acsUrl)}" ProtocolBinding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"><saml:Issuer>${xmlEscape(args.spEntityId)}</saml:Issuer><samlp:NameIDPolicy Format="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress" AllowCreate="false"/></samlp:AuthnRequest>`;
+  const requestId = `_${randomUUID()}`;
+  registerSamlRequest(requestId);
+  const xml = `<samlp:AuthnRequest xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" ID="${requestId}" Version="2.0" IssueInstant="${new Date().toISOString()}" Destination="${xmlEscape(args.idpSsoUrl)}" AssertionConsumerServiceURL="${xmlEscape(args.acsUrl)}" ProtocolBinding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"><saml:Issuer>${xmlEscape(args.spEntityId)}</saml:Issuer><samlp:NameIDPolicy Format="urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress" AllowCreate="false"/></samlp:AuthnRequest>`;
   const encoded = deflateRawSync(Buffer.from(xml)).toString("base64");
   const url = new URL(args.idpSsoUrl);
   url.searchParams.set("SAMLRequest", encoded);

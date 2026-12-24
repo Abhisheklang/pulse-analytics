@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Ban, RefreshCw, Trash2 } from "lucide-react";
 import { Button, CustomSelect } from "@pulse/ui";
@@ -103,7 +104,7 @@ export function EmailLogAdmin() {
                     </td>
                     <td>{row.kind}</td>
                     <td>{row.status}</td>
-                    <td>{new Date(row.createdAt).toLocaleString()}</td>
+                    <td>{formatDateTime(row.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

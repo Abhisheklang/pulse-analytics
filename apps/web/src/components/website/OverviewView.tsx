@@ -1,6 +1,8 @@
 "use client";
+import { tabListKeyDown } from "@/components/pulse-shared";
+import { formatDateTime } from "@/i18n";
 import Link from "next/link";
-import { use, useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { Radio } from "lucide-react";
 import { Button, DateRangePicker, Dialog, MetricList } from "@pulse/ui";
 import { api, formatDuration, formatNumber, shareBasePath, Website } from "@/lib/api";
@@ -72,6 +74,7 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
   const [expanded, setExpanded] = useState<{ title: string; rows: ExpandedMetric[] } | null>(null);
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [anomaly, setAnomaly] = useState<{ status: string; note: string } | null>(null);
+  const [sideError, setSideError] = useState("");
   const [uptime, setUptime] = useState<{
     state: string; uptime24h: number | null; uptime30d: number | null;
     downtime24hMinutes: number; downtime30dMinutes: number;
@@ -101,15 +104,19 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
       setActive(activeData.visitors);
       setWeekly(weeklyData);
       setAnnotations(annotationData);
-      // The anomaly line is a side note: if it fails, the overview stands.
+      // The anomaly line is a side note: if it fails, the overview stands
+      // and the failure is named instead of looking like no anomaly.
       api<{ status: string; note: string }>(`/api/pulse/websites/${websiteId}/anomaly`)
-        .then(setAnomaly).catch(() => setAnomaly(null));
+        .then(setAnomaly)
+        .catch((err) => setSideError(
+          `Anomaly check could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
       // Down time on the dashboard. Share viewers do not get the monitor
-      // details, so a refusal here simply leaves the strip out.
+      // details, so it is not requested for them at all.
       if (!shareBasePath()) {
         api<NonNullable<typeof uptime>>(`/api/pulse/websites/${websiteId}/uptime`)
           .then((result) => setUptime(result.monitor ? result : null))
-          .catch(() => setUptime(null));
+          .catch((err) => setSideError(
+            `Uptime strip could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
       }
       setMetrics(Object.fromEntries(types.map((type, i) => [type, metricData[i]])));
       setError("");
@@ -131,7 +138,7 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
         <div>
           <h1 style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             {website ? website.name : "Website"}
-            <span className="small" style={{ color: "#15803d", fontWeight: 600 }}>
+            <span className="small" style={{ color: "var(--success-text)", fontWeight: 600 }}>
               <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#16a34a", marginRight: 6 }} />
               {active} online
             </span>
@@ -148,10 +155,11 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
 
       <FilterBar websiteId={websiteId} filters={filters} onChange={setFilters} />
 
+      {sideError && <p className="error-text" role="alert">{sideError}</p>}
       {anomaly && (
         <p className="small" role="status" style={{
           margin: "0 0 16px", padding: "10px 14px",
-          borderLeft: `3px solid ${anomaly.status === "spike" || anomaly.status === "drop" ? "#b45309" : "var(--border)"}`,
+          borderLeft: `3px solid ${anomaly.status === "spike" || anomaly.status === "drop" ? "var(--warn-text)" : "var(--border)"}`,
           background: "var(--sunken)", borderRadius: 8,
         }}>
           {anomaly.note}
@@ -161,14 +169,14 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
       {uptime && (
         <p className="small" role="status" style={{
           margin: "0 0 16px", padding: "10px 14px",
-          borderLeft: `3px solid ${uptime.state === "down" ? "#b91c1c" : "#15803d"}`,
+          borderLeft: `3px solid ${uptime.state === "down" ? "var(--danger-text)" : "var(--success-text)"}`,
           background: "var(--sunken)", borderRadius: 8,
           display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center",
         }}>
           <span>
             <strong>{uptime.state === "down" ? "Site is down" : "Site is up"}</strong>
             {uptime.currentDownSince
-              ? ` since ${new Date(uptime.currentDownSince).toLocaleString()}` : ""}
+              ? ` since ${formatDateTime(uptime.currentDownSince)}` : ""}
             {` · ${downtimeText(uptime.downtime24hMinutes)} in the last 24 hours`}
             {` · ${downtimeText(uptime.downtime30dMinutes)} in the last 30 days`}
             {uptime.uptime30d !== null ? ` · ${uptime.uptime30d}% uptime over 30 days` : ""}
@@ -224,7 +232,7 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
       <div className="grid-2">
         {PANELS.map((panel) => (
           <section key={panel.key} className="card" aria-label={panel.title}>
-            <div className="tabs" role="tablist" aria-label={panel.title}>
+            <div className="tabs" role="tablist" aria-label={panel.title} onKeyDown={tabListKeyDown}>
               {panel.tabs.map((tab) => (
                 <button key={tab.type} role="tab" aria-selected={activeTabs[panel.key] === tab.type}
                   className={`tab ${activeTabs[panel.key] === tab.type ? "active" : ""}`}

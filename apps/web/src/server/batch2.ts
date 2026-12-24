@@ -1,5 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "./db";
+import { periodDays } from "./period";
 import { mapChunked } from "./parallel";
 import { badRequest, notFound, unauthorized } from "./errors";
 import { accessibleWhere } from "./auth";
@@ -10,11 +11,6 @@ import { audit } from "./wave5";
 // Batch two operator features: broken page report, campaign link builder,
 // side by side website comparison, bot filter setting and the deploy
 // annotation webhook.
-
-function periodDays(query: URLSearchParams, fallback = 30) {
-  const days = Number(query.get("days") || fallback);
-  return [1, 7, 30, 90].includes(days) ? days : fallback;
-}
 
 // ---------- Broken pages ----------
 
@@ -187,7 +183,7 @@ export async function compareWebsites(
       const metricParams = new URLSearchParams(params);
       metricParams.set("type", type);
       return getMetrics(site.id, range, metricParams, site.resetAt)
-        .catch(() => []);
+        .catch((error) => { console.error("Compare metrics failed", error); return []; });
     };
     const [topPages, topReferrers, seriesRows] = await Promise.all([
       topFor("path"), topFor("referrer"),
@@ -340,7 +336,7 @@ export async function acceptDeployAnnotation(
     && timingSafeEqual(Buffer.from(expected), Buffer.from(givenHash));
   if (!matches) {
     // Guessing is throttled, but a correct token always works, so an
-    // attacker who knows the website id cannot lock out real deploys.
+    // a caller who knows the website id cannot lock out real deploys.
     if (failures && failures.resetAt > now && failures.count >= 20) {
       throw unauthorized("Too many failed deploy posts. Try again later");
     }
@@ -400,7 +396,7 @@ export async function acceptDeployAnnotation(
     { id: "", username: "deploy-webhook" },
     "annotation.deploy", websiteId,
     { annotationId: annotation.id, note: annotation.note },
-  ).catch(() => undefined);
+  ).catch((error) => console.error("Audit log write failed", error));
   return {
     ok: true, duplicate: false,
     annotation: {

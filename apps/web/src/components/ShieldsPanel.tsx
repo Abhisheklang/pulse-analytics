@@ -113,7 +113,7 @@ export function ShieldsPanel({ websiteId }: { websiteId: string }) {
         </ul>
       )}
       <div className="field" style={{ marginBottom: 12 }}>
-        <label>Shield by</label>
+        <span className="field-label">Shield by</span>
         <CustomSelect label="Shield by" value={kind} options={KIND_OPTIONS}
           onChange={(next) => setKind(next as ShieldRule["kind"])} />
       </div>

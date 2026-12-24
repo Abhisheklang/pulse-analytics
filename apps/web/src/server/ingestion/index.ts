@@ -4,6 +4,7 @@ import { badRequest, notFound } from "../errors";
 import { recordError } from "../wave5";
 import { forwardEvent } from "../pulse";
 import { isShielded } from "../shields";
+import { appSecretOrNull } from "../app-secret";
 import {
   RateTracker, classifyBot, isOriginAllowed, isTrustedIp, maskPath,
   matchExclusion, matchesAnyPattern, networkFromHeaders, parseBotConfig,
@@ -80,12 +81,17 @@ export function trustProxyHeaders() {
 
 export function clientIp(req: Request) {
   const header = process.env.CLIENT_IP_HEADER;
-  const raw = (header && req.headers.get(header))
-    || (trustProxyHeaders()
-      ? req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip")
-      : null)
-    || "127.0.0.1";
-  return raw.split(",")[0].trim();
+  if (header) {
+    // Only the configured header: a fallback to x-forwarded-for would be
+    // spoofable whenever the proxy passes caller headers through.
+    const value = req.headers.get(header);
+    return value ? value.split(",")[0].trim() : "127.0.0.1";
+  }
+  if (process.env.TRUSTED_PROXIES === "true") {
+    const raw = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip");
+    if (raw) return raw.split(",")[0].trim();
+  }
+  return "127.0.0.1";
 }
 
 export function geoHeaders(req: Request) {
@@ -117,9 +123,7 @@ export function networkHeaders(req: Request): NetworkFields {
 type CachePayload = VisitCache;
 
 function cacheSecret() {
-  const value = process.env.APP_SECRET;
-  if (process.env.NODE_ENV === "production" && (!value || value.length < 32)) return null;
-  return value || "pulse-development-secret";
+  return appSecretOrNull();
 }
 
 export function signCache(payload: CachePayload) {
@@ -422,7 +426,7 @@ export async function handleSend(req: Request, body: SendBody) {
       where: { websiteId, sessionId },
       orderBy: { createdAt: "desc" },
       select: { visitId: true, createdAt: true },
-    }).catch(() => null);
+    }).catch((error) => { console.error("Last event lookup failed", error); return null; });
     if (last) {
       lastEvent = { visitId: last.visitId, at: last.createdAt.getTime() };
     }
@@ -624,12 +628,12 @@ export async function handleSend(req: Request, body: SendBody) {
     websiteId, eventType, eventName,
     urlPath: event.urlPath, hostname: event.hostname, sessionId,
     data: Object.fromEntries(properties.slice(0, 20)),
-  }).catch(() => undefined);
+  }).catch((error) => console.error("Event webhook forwarding failed", error));
   if (!isBot && eventName !== "page-time") await evaluateNotificationRules(websiteId, {
     eventName: eventName ?? "", path: event.urlPath ?? undefined,
     distinctId: distinctId ?? undefined,
     sessionId,
-  }).catch(() => undefined);
+  }).catch((error) => console.error("Notification rule evaluation failed", error));
   if (typeof data.revenue === "number" && eventType === 2) {
     await prisma.revenue.create({
       data: {

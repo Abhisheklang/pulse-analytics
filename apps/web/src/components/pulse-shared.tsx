@@ -1,12 +1,48 @@
 "use client";
+import { useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
+import { formatDateTime, useT } from "@/i18n";
+
+export const PULSE_VERSION = "1.2.4";
+
+/* Copies text and reports whether it really worked. The async clipboard
+   API needs a secure origin, which a self-hosted install on plain HTTP
+   or a LAN address may not have, so fall back to a temporary textarea
+   and only claim success when one of the two actually copied. */
+export async function copyText(value: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    /* Fall through to the textarea path. */
+  }
+  try {
+    const area = document.createElement("textarea");
+    area.value = value;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+export const COPY_FAILED = "Copy did not work in this browser. Select the text and copy it by hand.";
 
 export function PageHead({ title, description, actions }: {
   title: string; description: string; actions?: React.ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="page-header">
-      <div><h1>{title}</h1><p>{description}</p></div>
+      <div><h1>{t(title)}</h1><p>{t(description)}</p></div>
       {actions && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           {actions}
@@ -16,7 +52,7 @@ export function PageHead({ title, description, actions }: {
   );
 }
 
-export const PERIOD_OPTIONS = [
+const PERIOD_OPTIONS = [
   { value: "7", label: "Last 7 days" },
   { value: "30", label: "Last 30 days" },
   { value: "90", label: "Last 90 days" },
@@ -25,13 +61,15 @@ export const PERIOD_OPTIONS = [
 export function PeriodPicker({ value, onChange }: {
   value: string; onChange: (value: string) => void;
 }) {
+  const t = useT();
   return (
-    <CustomSelect label="Period" value={value} options={PERIOD_OPTIONS}
+    <CustomSelect label={t("Period")} value={value}
+      options={PERIOD_OPTIONS.map((o) => ({ ...o, label: t(o.label) }))}
       onChange={onChange} minWidth={160} align="right" />
   );
 }
 
-export const CHANNEL_OPTIONS = [
+const CHANNEL_OPTIONS = [
   { value: "webhook", label: "Webhook" },
   { value: "slack", label: "Slack" },
   { value: "discord", label: "Discord" },
@@ -59,7 +97,7 @@ export function ChannelFields({ value, onChange, idPrefix }: {
   return (
     <>
       <div className="field" style={{ marginBottom: 12 }}>
-        <label>Deliver by</label>
+        <span className="field-label">Deliver by</span>
         <CustomSelect label="Delivery channel" value={value.channel}
           options={CHANNEL_OPTIONS}
           onChange={(channel) => onChange({ ...value, channel })} />
@@ -91,7 +129,7 @@ export function ChannelFields({ value, onChange, idPrefix }: {
 }
 
 export function fmtDate(value: string | null | undefined) {
-  return value ? new Date(value).toLocaleString() : "Never";
+  return value ? formatDateTime(value) : "Never";
 }
 
 export function changeText(value: number, prev: number) {
@@ -101,6 +139,44 @@ export function changeText(value: number, prev: number) {
 }
 
 export function Notice({ text }: { text: string }) {
-  if (!text) return null;
-  return <p className="small" role="status" style={{ margin: "0 0 16px" }}>{text}</p>;
+  /* Always mounted so screen readers hear the text when it appears. */
+  return (
+    <p className="small" role="status" aria-live="polite"
+      style={text ? { margin: "0 0 16px" } : { margin: 0, height: 0, overflow: "hidden" }}>
+      {text}
+    </p>
+  );
+}
+
+/* Date and time that follows the saved language and time format, for
+   server-rendered pages (status) where storage is not available during
+   the first render. */
+export function LocalDateTime({ value }: { value: string | number }) {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    const update = () => setText(formatDateTime(value));
+    update();
+    window.addEventListener("pulse-time-format-change", update);
+    window.addEventListener("pulse-language-change", update);
+    return () => {
+      window.removeEventListener("pulse-time-format-change", update);
+      window.removeEventListener("pulse-language-change", update);
+    };
+  }, [value]);
+  return <time dateTime={new Date(value).toISOString()}>{text || new Date(value).toISOString().slice(0, 16).replace("T", " ")}</time>;
+}
+
+/* Arrow key movement for tab strips: Left and Right move between tabs
+   and select the tab landed on, Home and End jump to the ends. */
+export function tabListKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  const tabs = [...event.currentTarget.querySelectorAll<HTMLElement>("[role='tab']")];
+  const index = tabs.indexOf(document.activeElement as HTMLElement);
+  if (index < 0 || !tabs.length) return;
+  event.preventDefault();
+  const next = event.key === "Home" ? 0
+    : event.key === "End" ? tabs.length - 1
+      : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+  tabs[next].focus();
+  tabs[next].click();
 }

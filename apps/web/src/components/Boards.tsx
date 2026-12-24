@@ -364,7 +364,11 @@ export function BoardEditor({ layout, onChange, entities, range }: {
             <span style={{ flex: 1 }} />
             <Button variant="quiet" size="sm" onClick={() => moveRow(row.id, -1)} aria-label="Move row up"><ArrowUp size={14} /></Button>
             <Button variant="quiet" size="sm" onClick={() => moveRow(row.id, 1)} aria-label="Move row down"><ArrowDown size={14} /></Button>
+            {row.columns.length >= 3 && (
+              <span className="muted small">3 columns is the limit for one row</span>
+            )}
             <Button variant="outline" size="sm" disabled={row.columns.length >= 3}
+              title={row.columns.length >= 3 ? "3 columns is the limit for one row" : undefined}
               onClick={() => updateRow(row.id, (r) => ({ ...r, columns: [...r.columns, { id: newId("c"), width: 6, widget: null }] }))}>
               <Plus size={14} /> Add column
             </Button>
@@ -493,7 +497,7 @@ function WidgetPicker({ entities, range, initial, onClose, onPick }: {
         <div>
           {entry.entity !== "none" && (
             <div className="field" style={{ marginBottom: 10 }}>
-              <label>{entry.entity === "website" ? "Website" : entry.entity === "link" ? "Link" : "Pixel"}</label>
+              <span className="field-label">{entry.entity === "website" ? "Website" : entry.entity === "link" ? "Link" : "Pixel"}</span>
               {matching.length ? (
                 <CustomSelect label="Widget entity" value={chosenEntity?.id || ""}
                   onChange={setEntityId}
@@ -503,7 +507,7 @@ function WidgetPicker({ entities, range, initial, onClose, onPick }: {
           )}
           {type === "dimension-table" && (
             <div className="field" style={{ marginBottom: 10 }}>
-              <label>Breakdown</label>
+              <span className="field-label">Breakdown</span>
               <CustomSelect label="Breakdown dimension" value={dimension} onChange={setDimension}
                 options={DIMENSION_OPTIONS} />
             </div>

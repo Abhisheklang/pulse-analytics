@@ -1,6 +1,7 @@
 "use client";
+import { formatDateTime } from "@/i18n";
 import { useRouter } from "next/navigation";
-import { use, useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
 import { CustomSelect, DateRangePicker } from "@pulse/ui";
 import { api, formatDuration, formatNumber, sessionHref } from "@/lib/api";
@@ -132,7 +133,7 @@ export function SessionsView({ websiteId }: { websiteId: string }) {
                       <td className="num">{formatNumber(row.visits)}</td>
                       <td className="num">{formatNumber(row.views)}</td>
                       <td className="num">{formatNumber(row.events)}</td>
-                      <td className="muted">{new Date(row.lastSeen).toLocaleString()}</td>
+                      <td className="muted">{formatDateTime(row.lastSeen)}</td>
                     </tr>
                   ))}
                 </tbody>

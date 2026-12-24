@@ -93,7 +93,7 @@ export function ScrollGoalsPanel({ websiteId }: { websiteId: string }) {
         reached 75% of a long article.
       </p>
       <div className="field" style={{ marginBottom: 12 }}>
-        <label>Period</label>
+        <span className="field-label">Period</span>
         <CustomSelect label="Period" value={days} options={DAY_OPTIONS}
           onChange={setDays} minWidth={160} />
       </div>
@@ -119,7 +119,7 @@ export function ScrollGoalsPanel({ websiteId }: { websiteId: string }) {
         </ul>
       )}
       <div className="field" style={{ marginBottom: 12 }}>
-        <label>Depth</label>
+        <span className="field-label">Depth</span>
         <CustomSelect label="Depth" value={depth} options={DEPTH_OPTIONS}
           onChange={setDepth} minWidth={200} />
       </div>

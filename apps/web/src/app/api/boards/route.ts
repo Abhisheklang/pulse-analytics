@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db";
-import { accessibleWhere, canCreateInTeam, requireUser } from "@/server/auth";
+import { accessibleWhere, assertBoardWidgetsAccessible, canCreateInTeam, requireUser } from "@/server/auth";
 import { ApiError, errorResponse, forbidden, readJson } from "@/server/errors";
 import { parseBoardParameters } from "@/server/entities";
 
@@ -41,11 +41,13 @@ export async function POST(req: Request) {
     if (body.teamId && !(await canCreateInTeam(user, body.teamId))) {
       throw forbidden("You cannot create boards in that team");
     }
+    const parameters = parseBoardParameters(body.parameters);
+    await assertBoardWidgetsAccessible(user, parameters);
     const row = await prisma.board.create({
       data: {
         name: body.name.trim(), description: body.description || null,
         type: body.type || "mixed",
-        parameters: parseBoardParameters(body.parameters) as object,
+        parameters: parameters as object,
         userId: body.teamId ? null : user.id, teamId: body.teamId || null,
         createdBy: user.id,
       },

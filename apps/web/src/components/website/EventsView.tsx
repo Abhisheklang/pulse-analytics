@@ -1,8 +1,10 @@
 "use client";
+import { tabListKeyDown } from "@/components/pulse-shared";
+import { formatDateTime } from "@/i18n";
 import Link from "next/link";
-import { use, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Search } from "lucide-react";
-import { Button, DateRangePicker, Dialog } from "@pulse/ui";
+import { DateRangePicker, Dialog } from "@pulse/ui";
 import { api, formatNumber, sessionHref } from "@/lib/api";
 import { filterQuery, rangeQuery } from "@/lib/filters";
 import { BarSeries, FilterBar, Pagination, StatCells, useRangeFilters } from "@/components/AnalyticsControls";
@@ -99,7 +101,7 @@ export function EventsView({ websiteId }: { websiteId: string }) {
         <BarSeries data={series} label="Events over time" />
       </section>
 
-      <div className="tabs" role="tablist" aria-label="Events views" style={{ marginBottom: 16 }}>
+      <div className="tabs" role="tablist" aria-label="Events views" style={{ marginBottom: 16 }} onKeyDown={tabListKeyDown}>
         <button role="tab" aria-selected={tab === "events"} className={`tab ${tab === "events" ? "active" : ""}`}
           onClick={() => setTab("events")}>Event names</button>
         <button role="tab" aria-selected={tab === "activity"} className={`tab ${tab === "activity" ? "active" : ""}`}
@@ -145,7 +147,7 @@ export function EventsView({ websiteId }: { websiteId: string }) {
                           <td><strong>{row.name}</strong></td>
                           <td className="num">{formatNumber(row.events)}</td>
                           <td className="num">{formatNumber(row.visitors)}</td>
-                          <td className="muted">{new Date(row.lastSeen).toLocaleString()}</td>
+                          <td className="muted">{formatDateTime(row.lastSeen)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -183,7 +185,7 @@ export function EventsView({ websiteId }: { websiteId: string }) {
                         </td>
                         <td className="muted">{[row.city, row.country].filter(Boolean).join(", ") || "Unknown"}</td>
                         <td className="muted">{[row.browser, row.device].filter(Boolean).join(", ") || "Unknown"}</td>
-                        <td className="muted">{new Date(row.createdAt).toLocaleString()}</td>
+                        <td className="muted">{formatDateTime(row.createdAt)}</td>
                       </tr>
                     ))}
                   </tbody>

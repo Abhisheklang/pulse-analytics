@@ -1,3 +1,5 @@
+import { ownColumn } from "../batch-b";
+export { ownColumn };
 import { prisma } from "../db";
 import { badRequest } from "../errors";
 
@@ -154,7 +156,7 @@ function propertyClause(b: ClauseBuilder, filter: PropertyFilter) {
 }
 
 function fieldClause(b: ClauseBuilder, filter: FieldFilter) {
-  const column = FILTER_COLUMNS[filter.field];
+  const column = ownColumn(FILTER_COLUMNS, filter.field);
   if (!column) throw badRequest(`Unknown filter field: ${filter.field}`);
   const operator = filter.operator || "eq";
   if (!OPERATORS.has(operator)) throw badRequest(`Unknown operator: ${operator}`);
@@ -408,7 +410,7 @@ export async function getMetrics(
     });
   }
 
-  const column = METRIC_COLUMNS[type];
+  const column = ownColumn(METRIC_COLUMNS, type);
   if (!column) throw badRequest(`Unknown metric type: ${type}`);
   const extra = type === "event" ? "AND e.event_type = 2" : "AND e.event_type = 1";
   if (!expanded) {
@@ -458,7 +460,7 @@ export async function getMetrics(
 
 export async function getValues(websiteId: string, params: URLSearchParams) {
   const type = params.get("type") || "path";
-  const column = METRIC_COLUMNS[type];
+  const column = ownColumn(METRIC_COLUMNS, type);
   if (!column) throw badRequest(`Unknown metric type: ${type}`);
   const search = params.get("search") || "";
   const rows = await prisma.$queryRawUnsafe<{ value: string }[]>(

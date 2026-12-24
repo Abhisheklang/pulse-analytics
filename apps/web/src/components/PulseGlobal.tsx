@@ -288,7 +288,7 @@ export function CustomDashboardsView() {
         <>
           <div className="toolbar">
             <div className="field">
-              <label>Dashboard</label>
+              <span className="field-label">Dashboard</span>
               <CustomSelect label="Dashboard" value={selected?.id || ""}
                 options={dashboards.map((dashboard) => ({
                   value: dashboard.id, label: dashboard.name,
@@ -297,7 +297,7 @@ export function CustomDashboardsView() {
             </div>
             {selected && (
               <div className="field">
-                <label>Columns</label>
+                <span className="field-label">Columns</span>
                 <CustomSelect label="Columns" value={String(selected.layout.columns)}
                   options={[
                     { value: "1", label: "1 column" },
@@ -387,12 +387,12 @@ export function CustomDashboardsView() {
       {adding && (
         <Dialog title="Add widget" onClose={() => setAdding(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Widget</label>
+            <span className="field-label">Widget</span>
             <CustomSelect label="Widget type" value={widgetForm.type} options={WIDGET_OPTIONS}
               onChange={(type) => setWidgetForm({ ...widgetForm, type })} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Website</label>
+            <span className="field-label">Website</span>
             <CustomSelect label="Website" value={widgetForm.websiteId || websites[0]?.id || ""}
               options={websites.map((site) => ({ value: site.id, label: site.name }))}
               onChange={(websiteId) => setWidgetForm({ ...widgetForm, websiteId })} />
@@ -402,9 +402,13 @@ export function CustomDashboardsView() {
             <input id="widget-title" className="input" value={widgetForm.title}
               onChange={(e) => setWidgetForm({ ...widgetForm, title: e.target.value })} />
           </div>
+          {!websites.length && (
+            <p className="muted small">Add a website first, then widgets can point at it.</p>
+          )}
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
             <Button variant="outline" onClick={() => setAdding(false)}>Cancel</Button>
-            <Button variant="primary" disabled={!websites.length} onClick={addWidget}>
+            <Button variant="primary" disabled={!websites.length} onClick={addWidget}
+              title={!websites.length ? "Add a website first, then widgets can point at it" : undefined}>
               Add widget
             </Button>
           </div>
@@ -495,7 +499,7 @@ export function GettingStartedView() {
             {data.steps.map((step) => (
               <li key={step.key}>
                 {step.done
-                  ? <CheckCircle2 size={20} style={{ color: "#15803d", flex: "none" }} />
+                  ? <CheckCircle2 size={20} style={{ color: "var(--success-text)", flex: "none" }} />
                   : <Circle size={20} style={{ color: "var(--muted)", flex: "none" }} />}
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <strong>{step.label}</strong>
@@ -842,7 +846,7 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
         <section className="card" aria-label="Audit log">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Audit log</h2>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Filter by action</label>
+            <span className="field-label">Filter by action</span>
             <CustomSelect label="Filter by action" value={auditFilter || "all"} minWidth={230}
               options={[
                 { value: "all", label: "All actions" },

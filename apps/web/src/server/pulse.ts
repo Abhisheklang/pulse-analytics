@@ -1,10 +1,13 @@
-import { createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "crypto";
 import net from "net";
 import tls from "tls";
 import { prisma } from "./db";
+import { periodDays } from "./period";
 import { mapChunked } from "./parallel";
 import { badRequest, forbidden, notFound, unauthorized } from "./errors";
 import { accessibleWhere, getAuthUser } from "./auth";
+import { appSecret } from "./app-secret";
+import { twoFactorStatus } from "./twofactor";
 import { getMetrics, getPageviews, getStats, parseRange } from "./analytics";
 import { allGoalStats, performanceStats, revenueChart, revenueMetrics, revenueStats } from "./analytics/reports";
 import { audit, csvCell } from "./wave5";
@@ -147,8 +150,36 @@ export async function deliver(
   }
 }
 
+// The SMTP password is encrypted at rest under an APP_SECRET-derived
+// key. Rows written before this carry plaintext; those still read, and
+// the next settings save rewrites them encrypted.
+const smtpKey = () => createHash("sha256").update(`pulse-smtp:${appSecret()}`).digest();
+
+export function encryptSmtpPassword(plain: string) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", smtpKey(), iv);
+  const body = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
+  return ["enc1", iv.toString("base64"), cipher.getAuthTag().toString("base64"),
+    body.toString("base64")].join(":");
+}
+
+export function decryptSmtpPassword(stored: string | null | undefined): string {
+  if (!stored) return "";
+  if (!stored.startsWith("enc1:")) return stored;
+  const [, iv, tag, body] = stored.split(":");
+  const decipher = createDecipheriv("aes-256-gcm", smtpKey(), Buffer.from(iv, "base64"));
+  decipher.setAuthTag(Buffer.from(tag, "base64"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(body, "base64")), decipher.final(),
+  ]).toString("utf8");
+}
+
 // Minimal SMTP sender for the operator mail settings. Supports implicit
-// TLS, STARTTLS upgrade and AUTH LOGIN. The CSV digest rides as an
+// TLS, STARTTLS upgrade and AUTH LOGIN. Credentials are never sent over
+// a plaintext connection: if the server does not offer STARTTLS and the
+// connection is not already TLS, sending fails instead of falling back.
+// An operator running a local plaintext relay can opt in explicitly with
+// PULSE_SMTP_ALLOW_PLAINTEXT_AUTH=1. The CSV digest rides as an
 // attachment when present.
 export async function sendEmail(to: string, subject: string, text: string, csv?: string, pdf?: PdfAttachment) {
   const settings = await prisma.pulseSettings.findUnique({ where: { id: 1 } });
@@ -157,6 +188,16 @@ export async function sendEmail(to: string, subject: string, text: string, csv?:
   }
   const host = settings.smtpHost;
   const port = settings.smtpPort || 587;
+  const envelopeAddress = (value: string, what: string) => {
+    const clean = value.replace(/[\r\n<>\s]/g, "");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) {
+      throw new Error(`The ${what} address does not look like an email address`);
+    }
+    return clean;
+  };
+  const fromAddress = envelopeAddress(settings.fromEmail, "from");
+  const toAddress = envelopeAddress(to, "recipient");
+  const smtpPassword = decryptSmtpPassword(settings.smtpPassword);
   const cleanHeader = (value: string) => value.replace(/[\r\n]+/g, " ").trim();
   const from = settings.fromName
     ? `${cleanHeader(settings.fromName)} <${cleanHeader(settings.fromEmail)}>`
@@ -214,14 +255,24 @@ export async function sendEmail(to: string, subject: string, text: string, csv?:
           step = -2; // next reply triggers the TLS upgrade
           return;
         }
-        if (settings.smtpUser) { send("AUTH LOGIN"); return; }
-        send(`MAIL FROM:<${settings.fromEmail}>`);
+        if (settings.smtpUser) {
+          const encrypted = Boolean(settings.smtpSecure) || upgraded;
+          if (!encrypted && process.env.PULSE_SMTP_ALLOW_PLAINTEXT_AUTH !== "1") {
+            fail(new Error(
+              "The mail server does not offer STARTTLS, so Pulse refused to send the mail password over a plaintext connection. Enable TLS on the mail server, or set PULSE_SMTP_ALLOW_PLAINTEXT_AUTH=1 for a trusted local relay.",
+            ));
+            return;
+          }
+          send("AUTH LOGIN");
+          return;
+        }
+        send(`MAIL FROM:<${fromAddress}>`);
         step = 5; // next reply goes straight to RCPT TO
       },
       () => send(Buffer.from(settings.smtpUser || "").toString("base64")),
-      () => send(Buffer.from(settings.smtpPassword || "").toString("base64")),
-      () => { send(`MAIL FROM:<${settings.fromEmail}>`); },
-      () => send(`RCPT TO:<${to}>`),
+      () => send(Buffer.from(smtpPassword).toString("base64")),
+      () => { send(`MAIL FROM:<${fromAddress}>`); },
+      () => send(`RCPT TO:<${toAddress}>`),
       () => send("DATA"),
       () => { socket.write(`${message.replace(/^\./gm, "..")}\r\n.\r\n`); },
       () => send("QUIT"),
@@ -375,11 +426,6 @@ export async function anomalyNote(websiteId: string) {
     status: rising ? "spike" : "drop",
     current, baseline: roundedBaseline, changePct, driver, note,
   };
-}
-
-function periodDays(query: URLSearchParams, fallback = 30) {
-  const days = Number(query.get("days") || fallback);
-  return [1, 7, 30, 90].includes(days) ? days : fallback;
 }
 
 export async function rollup(user: { id: string; role: string }, query: URLSearchParams) {
@@ -947,7 +993,7 @@ export async function buildDigest(websiteId: string, days: number) {
       _sum: { revenue: true }, _count: { _all: true },
     }),
     allGoalStats({ id: websiteId, resetAt: website?.resetAt ?? null }, params)
-      .catch(() => []),
+      .catch((error) => { console.error("Goal stats failed", error); return []; }),
   ]);
   const revenue = revenueRows
     .map((row) => ({
@@ -1980,7 +2026,7 @@ export async function forwardEvent(input: {
       websiteId: input.websiteId, eventType: input.eventType,
       eventName: input.eventName, urlPath: input.urlPath, ok, status, error,
     },
-  }).catch(() => undefined);
+  }).catch((error) => console.error("Webhook delivery log write failed", error));
 }
 
 export async function webhookState(websiteId: string) {
@@ -2154,11 +2200,11 @@ export async function runSchedulerJob(job: SchedulerJob, owner = "manual") {
   } catch (error) {
     const detail = error instanceof Error ? error.message.slice(0, 300) : "Job failed";
     await prisma.pulseSchedulerLog.create({ data: { job, ok: false, items: 0, detail } })
-      .catch(() => undefined);
+      .catch((logError) => console.error("Scheduler log write failed", logError));
     await prisma.pulseSchedulerState.update({
       where: { job },
       data: { lastRunAt: new Date(), lastResult: detail, leaseOwner: null, leaseExpiresAt: null },
-    }).catch(() => undefined);
+    }).catch((stateError) => console.error("Scheduler state update failed", stateError));
     return { job, ok: false, items: 0, detail };
   }
 }
@@ -2230,7 +2276,10 @@ export async function assertCronCaller(req: Request) {
   if (secret && given && given.length === secret.length
     && timingSafeEqual(Buffer.from(given), Buffer.from(secret))) return;
   const user = await getAuthUser(req);
-  if (user?.role === "admin" && user.authVia === "session" && user.authScope === "full" && !user.passwordChangeRequired) return;
+  if (user?.role === "admin" && user.authVia === "session" && user.authScope === "full" && !user.passwordChangeRequired) {
+    const status = await twoFactorStatus(user);
+    if (!status.required || status.enabled) return;
+  }
   throw forbidden("Cron secret required");
 }
 
@@ -2241,6 +2290,8 @@ export async function requireAdmin(req: Request) {
     throw forbidden("API keys cannot be used here. Sign in with your account instead.");
   }
   if (user.authScope === "setup") throw forbidden("Two-factor setup required");
+  const status = await twoFactorStatus(user);
+  if (status.required && !status.enabled) throw forbidden("Two-factor setup required");
   if (user.passwordChangeRequired) throw forbidden("Password change required");
   if (user.role !== "admin") throw forbidden("This area is for admins");
   return user;

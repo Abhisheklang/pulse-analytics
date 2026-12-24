@@ -17,7 +17,7 @@ export async function audit(user: { id: string; username: string }, action: stri
   websiteId: string | null, details: Record<string, unknown> = {}) {
   await prisma.pulseAuditLog.create({
     data: { userId: user.id || null, username: user.username, action, websiteId, details: details as object },
-  }).catch(() => undefined);
+  }).catch((error) => console.error("Audit log write failed", error));
 }
 
 // Replay masking. Input values are always removed. In strict mode every text

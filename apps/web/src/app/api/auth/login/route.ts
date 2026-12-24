@@ -3,7 +3,8 @@ import { z } from "zod";
 import { prisma } from "@/server/db";
 import {
   checkLoginRate, clearLoginRate, createPartialToken, createToken,
-  publicUser, SESSION_COOKIE, verifyPassword,
+  loginPairLimit, publicUser, SESSION_COOKIE, verifyPassword,
+  verifyPasswordTiming,
 } from "@/server/auth";
 import { twoFactorRequirement, twoFactorStatus } from "@/server/twofactor";
 import { ApiError, errorResponse, readJson } from "@/server/errors";
@@ -15,12 +16,23 @@ export async function POST(req: Request) {
     const body = z.object({ username: z.string().min(1), password: z.string().min(1) }).parse(await readJson(req));
     const ip = clientIp(req);
     const key = `${body.username.toLowerCase()}|${ip}`;
-    if (!checkLoginRate(key)) throw new ApiError(429, "rate-limited", "Too many login attempts. Try again later.");
+    const usernameKey = `user:${body.username.toLowerCase()}`;
+    if (!checkLoginRate(key, loginPairLimit(ip))
+      || !checkLoginRate(usernameKey, 100)) {
+      throw new ApiError(429, "rate-limited", "Too many login attempts. Try again later.");
+    }
     const user = await prisma.user.findUnique({ where: { username: body.username.toLowerCase() } });
-    if (!user || user.deletedAt || !verifyPassword(body.password, user.passwordHash)) {
+    if (!user || user.deletedAt) {
+      // Same scrypt work as a real account, so timing does not reveal
+      // whether the username exists.
+      verifyPasswordTiming(body.password);
+      throw new ApiError(401, "unauthorized", "Incorrect username or password");
+    }
+    if (!verifyPassword(body.password, user.passwordHash)) {
       throw new ApiError(401, "unauthorized", "Incorrect username or password");
     }
     clearLoginRate(key);
+    clearLoginRate(usernameKey);
     const status = await twoFactorStatus(user);
     if (status.enabled) {
       // No session yet. The partial token only works for the verify step.

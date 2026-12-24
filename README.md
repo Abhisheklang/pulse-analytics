@@ -5,10 +5,13 @@
 <h1 align="center">Pulse</h1>
 
 <p align="center">
-  Web analytics that runs on your own server. A script tag on a site
-  records pageviews and custom events. The dashboard shows visitors, pages,
-  sources, countries and devices. The tracker sets no
-  cookies and no IP address is stored.
+  Analytics for websites, apps and products, running on your own
+  server. A script tag or an SDK records pageviews, screens and custom
+  events. The dashboard shows visitors, pages, sources, countries and
+  devices, alongside links, pixels, boards, uptime, errors and session
+  replays. The tracker sets no cookies and no IP address is stored.
+  There is no hosted Pulse service: you run it, and the data stays in
+  your database.
 </p>
 
 <p align="center">
@@ -138,7 +141,10 @@ The More tools screen groups the rest of the site toolkit in one place.
 - Importers for Mixpanel, Amplitude, Simple Analytics and Fathom files,
   plus a bulk event import with history and retry
 - Notification rules that fire on an event or a completed funnel, with
-  message templates, web push, a history feed and webhook transforms
+  message templates, web push, a history feed and webhook transforms.
+  Web push needs a VAPID key pair in the server environment (see
+  `.env.example`) and notification permission granted in each browser
+  that should receive it
 - Channel classification across 29 channels including AI referrals, ad
   click-ID source recovery, and network breakdowns by provider and
   connection type when the host supplies them
@@ -230,11 +236,10 @@ npm run dev
 ```
 
 The server listens on `PORT` from `apps/web/.env`, or 3000 when it is not
-set. Open http://localhost:3000 and sign in as `demo` with password
-`demo-password` to see the seeded sites, team, links, pixels and boards.
-The seed also creates an `admin` account with password `change-me-now`,
-which asks for a new password on first sign-in. Change both passwords before
-using the install for a real site.
+set. The seed prints a generated password for each seeded account once,
+in the seed output. Open http://localhost:3000 and sign in as `demo` or
+`admin` with the printed password. Every seeded account asks for a new
+password on first sign-in.
 
 For a production-style run:
 
@@ -256,29 +261,27 @@ to a long random value first:
 ```bash
 git clone https://github.com/Abhisheklang/pulse-analytics.git
 cd pulse-analytics
-APP_SECRET=change-this-to-a-long-random-value docker compose up --build
+APP_SECRET=$(openssl rand -hex 32) docker compose up --build
 ```
 
 The app container applies database migrations on start and listens on
 http://localhost:3000. Set `PORT` to use a different host port. To load
-the demo data and the first accounts into a new database, run this once
-while the containers are up:
+the demo data and the first accounts on first start, add `PULSE_SEED=1`
+to the app environment in `docker-compose.yml`. The seed prints a
+generated password for each seeded account once, in the container log,
+and does nothing once accounts exist. You can also run it later with
+`docker compose exec app node apps/web/prisma/seed.js`.
 
-```bash
-docker compose exec app npm run seed
-```
-
-Then sign in as `demo` with password `demo-password`, or as `admin`
-with password `change-me-now`. Change both passwords before using the
-install for a real site. A prebuilt image is also published at
+Then sign in as `demo` or `admin` with the printed password. Every
+seeded account asks for a new password on first sign-in. A prebuilt image is also published at
 `ghcr.io/abhisheklang/pulse-analytics:latest`.
 
 ## npm packages
 
 | Package | Version | What it does |
 | --- | --- | --- |
-| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 0.85.0 | Typed client for the Pulse API |
-| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 0.5.0 | MCP server package, read-only |
+| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 1.2.4 | Typed client for the Pulse API |
+| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 1.2.4 | MCP server package, read-only |
 
 ```bash
 npm install @pulselytics/api-client

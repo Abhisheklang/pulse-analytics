@@ -1945,10 +1945,10 @@
  {
   "operationId": "getWebsiteReplay",
   "method": "get",
-  "path": "/api/websites/{websiteId}/replays/{replayId}",
+  "path": "/api/websites/{websiteId}/replays/{visitId}",
   "pathParams": [
    "websiteId",
-   "replayId"
+   "visitId"
   ],
   "queryParams": [],
   "hasBody": false
@@ -2004,10 +2004,10 @@
  {
   "operationId": "getWebsiteReplaySaved",
   "method": "get",
-  "path": "/api/websites/{websiteId}/replays/saved/{replayId}",
+  "path": "/api/websites/{websiteId}/replays/saved/{savedId}",
   "pathParams": [
    "websiteId",
-   "replayId"
+   "savedId"
   ],
   "queryParams": [],
   "hasBody": false
@@ -2729,10 +2729,10 @@
  {
   "operationId": "saveWebsiteReplay",
   "method": "post",
-  "path": "/api/websites/{websiteId}/replays/saved/{replayId}",
+  "path": "/api/websites/{websiteId}/replays/saved/{savedId}",
   "pathParams": [
    "websiteId",
-   "replayId"
+   "savedId"
   ],
   "queryParams": [],
   "hasBody": true
@@ -4166,16 +4166,6 @@
   "hasBody": true
  },
  {
-  "operationId": "getSubscription",
-  "method": "get",
-  "path": "/api/auth/subscription",
-  "pathParams": [],
-  "queryParams": [
-   "teamId"
-  ],
-  "hasBody": false
- },
- {
   "operationId": "login",
   "method": "post",
   "path": "/api/auth/login",
@@ -5429,6 +5419,557 @@
   "method": "post",
   "path": "/api/public/gaps/captcha/verify",
   "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "setGlobalTwoFactorRequirement",
+  "method": "post",
+  "path": "/api/admin/2fa/global",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "listAdminEmailLog",
+  "method": "get",
+  "path": "/api/admin/email-log",
+  "pathParams": [],
+  "queryParams": [
+   "status"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "addEmailSuppression",
+  "method": "post",
+  "path": "/api/admin/email-log/suppression",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "removeEmailSuppression",
+  "method": "delete",
+  "path": "/api/admin/email-log/suppression",
+  "pathParams": [],
+  "queryParams": [
+   "email"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "listAdminTeams",
+  "method": "get",
+  "path": "/api/admin/teams",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "setAdminTeamTwoFactorRequirement",
+  "method": "post",
+  "path": "/api/admin/teams/{teamId}/2fa",
+  "pathParams": [
+   "teamId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "listAdminUsers",
+  "method": "get",
+  "path": "/api/admin/users",
+  "pathParams": [],
+  "queryParams": [
+   "search",
+   "page",
+   "pageSize"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getAdminUserTwoFactor",
+  "method": "get",
+  "path": "/api/admin/users/{userId}/2fa",
+  "pathParams": [
+   "userId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "setAdminUserTwoFactorRequirement",
+  "method": "post",
+  "path": "/api/admin/users/{userId}/2fa",
+  "pathParams": [
+   "userId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "resetAdminUserTwoFactor",
+  "method": "delete",
+  "path": "/api/admin/users/{userId}/2fa",
+  "pathParams": [
+   "userId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "listAdminWebsites",
+  "method": "get",
+  "path": "/api/admin/websites",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "startGoogleSignIn",
+  "method": "get",
+  "path": "/api/auth/google",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "googleSignInCallback",
+  "method": "get",
+  "path": "/api/auth/google/callback",
+  "pathParams": [],
+  "queryParams": [
+   "code",
+   "state"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "startOidcSignIn",
+  "method": "get",
+  "path": "/api/auth/oidc",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "oidcSignInCallback",
+  "method": "get",
+  "path": "/api/auth/oidc/callback",
+  "pathParams": [],
+  "queryParams": [
+   "code",
+   "state"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getAuthProviders",
+  "method": "get",
+  "path": "/api/auth/providers",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "samlAssertionConsumerService",
+  "method": "post",
+  "path": "/api/auth/saml/acs",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "startSamlLogin",
+  "method": "get",
+  "path": "/api/auth/saml/login",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "postSamlLogin",
+  "method": "post",
+  "path": "/api/auth/saml/login",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSamlMetadata",
+  "method": "get",
+  "path": "/api/auth/saml/metadata",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getDashboard",
+  "method": "get",
+  "path": "/api/dashboard",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "saveDashboard",
+  "method": "post",
+  "path": "/api/dashboard",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "googleConnectCallback",
+  "method": "get",
+  "path": "/api/google/callback",
+  "pathParams": [],
+  "queryParams": [
+   "code",
+   "state"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "startGoogleConnect",
+  "method": "get",
+  "path": "/api/google/connect",
+  "pathParams": [],
+  "queryParams": [
+   "websiteId"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "disconnectGoogle",
+  "method": "post",
+  "path": "/api/google/disconnect",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "forgetGoogleConnection",
+  "method": "post",
+  "path": "/api/google/forget",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "importFromGoogle",
+  "method": "post",
+  "path": "/api/google/import",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "listGoogleProperties",
+  "method": "get",
+  "path": "/api/google/properties",
+  "pathParams": [],
+  "queryParams": [
+   "websiteId"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getGoogleStatus",
+  "method": "get",
+  "path": "/api/google/status",
+  "pathParams": [],
+  "queryParams": [
+   "websiteId"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "updateGoogleStatus",
+  "method": "put",
+  "path": "/api/google/status",
+  "pathParams": [],
+  "queryParams": [
+   "websiteId"
+  ],
+  "hasBody": true
+ },
+ {
+  "operationId": "getHeartbeat",
+  "method": "get",
+  "path": "/api/heartbeat",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getPinnedSites",
+  "method": "get",
+  "path": "/api/me/pinned-sites",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "togglePinnedSite",
+  "method": "post",
+  "path": "/api/me/pinned-sites",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "setPinnedSites",
+  "method": "put",
+  "path": "/api/me/pinned-sites",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getOpenApiSpec",
+  "method": "get",
+  "path": "/api/openapi",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getSsoSettings",
+  "method": "get",
+  "path": "/api/pulse/settings/sso",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "updateSsoSettings",
+  "method": "put",
+  "path": "/api/pulse/settings/sso",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "lookupPrivacyVisitor",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/privacy/visitor",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "erasePrivacyVisitor",
+  "method": "post",
+  "path": "/api/pulse/websites/{websiteId}/privacy/visitor/erase",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getTelemetryScript",
+  "method": "get",
+  "path": "/api/scripts/telemetry",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "authenticateShare",
+  "method": "post",
+  "path": "/api/share/{slug}/authenticate",
+  "pathParams": [
+   "slug"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "listTeamInvites",
+  "method": "get",
+  "path": "/api/teams/invites",
+  "pathParams": [],
+  "queryParams": [
+   "teamId",
+   "websiteId"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "createTeamInvite",
+  "method": "post",
+  "path": "/api/teams/invites",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "acceptTeamInvite",
+  "method": "post",
+  "path": "/api/teams/invites/accept",
+  "pathParams": [],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteTeamInvite",
+  "method": "delete",
+  "path": "/api/teams/invites/{inviteId}",
+  "pathParams": [
+   "inviteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "resendTeamInvite",
+  "method": "post",
+  "path": "/api/teams/invites/{inviteId}/resend",
+  "pathParams": [
+   "inviteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteScrollDepthGoals",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/goals/scroll-depth",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "createWebsiteScrollDepthGoal",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/goals/scroll-depth",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteWebsiteScrollDepthGoal",
+  "method": "delete",
+  "path": "/api/websites/{websiteId}/goals/scroll-depth",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getWebsiteGoogleAds",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/google-ads",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days",
+   "customerId"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteGtmSnippet",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/gtm-snippet",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "createSavedReplay",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/replays/saved",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteSavedReplay",
+  "method": "delete",
+  "path": "/api/websites/{websiteId}/replays/saved/{savedId}",
+  "pathParams": [
+   "websiteId",
+   "savedId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteSearchConsole",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/search-console",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [
+   "days",
+   "siteUrl"
+  ],
+  "hasBody": false
+ },
+ {
+  "operationId": "getWebsiteShields",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/shields",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "createWebsiteShield",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/shields",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "deleteWebsiteShield",
+  "method": "delete",
+  "path": "/api/websites/{websiteId}/shields",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": true
+ },
+ {
+  "operationId": "getWebsiteTrackerConfig",
+  "method": "get",
+  "path": "/api/websites/{websiteId}/tracker-config",
+  "pathParams": [
+   "websiteId"
+  ],
+  "queryParams": [],
+  "hasBody": false
+ },
+ {
+  "operationId": "verifyWebsiteInstall",
+  "method": "post",
+  "path": "/api/websites/{websiteId}/verify-install",
+  "pathParams": [
+   "websiteId"
+  ],
   "queryParams": [],
   "hasBody": true
  }

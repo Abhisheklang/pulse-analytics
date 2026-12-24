@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/i18n";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Filter, Plus, Trash2, X } from "lucide-react";
@@ -88,12 +89,18 @@ export function FilterBar({ websiteId, filters, onChange }: {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<FilterState>(filters);
   const [audiences, setAudiences] = useState<SegmentRow[]>([]);
+  const [audienceError, setAudienceError] = useState("");
+  const [suggestError, setSuggestError] = useState("");
   const [suggestions, setSuggestions] = useState<Record<number, string[]>>({});
 
   useEffect(() => {
     if (open) {
       setDraft(filters);
-      api<SegmentRow[]>(`/api/websites/${websiteId}/segments`).then(setAudiences).catch(() => setAudiences([]));
+      api<SegmentRow[]>(`/api/websites/${websiteId}/segments`)
+        .then((rows) => { setAudiences(rows); setAudienceError(""); })
+        .catch((err) => setAudienceError(
+          `Saved segments and cohorts could not be loaded: ${
+            err instanceof Error ? err.message : "the server did not answer"}`));
     }
   }, [open, filters, websiteId]);
 
@@ -106,8 +113,10 @@ export function FilterBar({ websiteId, filters, onChange }: {
         `/api/websites/${websiteId}/values?type=${field}&search=${encodeURIComponent(value)}`,
       );
       setSuggestions((prev) => ({ ...prev, [index]: rows.slice(0, 6).map((r) => r.value) }));
-    } catch {
+    } catch (err) {
       setSuggestions((prev) => ({ ...prev, [index]: [] }));
+      setSuggestError(`Value suggestions could not be loaded: ${
+        err instanceof Error ? err.message : "the server did not answer"}. You can still type the value.`);
     }
   };
 
@@ -240,6 +249,8 @@ export function FilterBar({ websiteId, filters, onChange }: {
           </Button>
 
           <h3 className="filter-heading">Segments and cohorts</h3>
+          {audienceError && <p className="error-text" role="alert">{audienceError}</p>}
+          {suggestError && <p className="error-text" role="alert">{suggestError}</p>}
           {!audiences.length
             ? <p className="muted small">No saved segments or cohorts yet. Create them from the Audience menu.</p>
             : (
@@ -334,7 +345,7 @@ export function BarSeries({ data, label, format }: {
           return (
             <g key={f}>
               <line x1={padLeft} x2={width - 12} y1={y} y2={y} stroke="#d9d9d9" />
-              <text x={padLeft - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#838383">
+              <text x={padLeft - 8} y={y + 4} textAnchor="end" fontSize="12" fill="var(--muted)">
                 {fmt(Math.round(max * f))}
               </text>
             </g>
@@ -348,7 +359,7 @@ export function BarSeries({ data, label, format }: {
               <rect x={padLeft + i * step + (step - barW) / 2} y={padTop + innerH - h}
                 width={barW} height={h} rx="2" fill="#4f46e5" opacity={hover === i ? 0.95 : 0.65} />
               {i % labelEvery === 0 && (
-                <text x={padLeft + i * step + step / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="#838383">
+                <text x={padLeft + i * step + step / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="var(--muted)">
                   {new Date(point.x).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                 </text>
               )}
@@ -358,7 +369,7 @@ export function BarSeries({ data, label, format }: {
       </svg>
       <div className="small muted" style={{ textAlign: "center", minHeight: 20 }}>
         {hover !== null
-          ? `${new Date(data[hover].x).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric" })}: ${fmt(data[hover].value)}`
+          ? `${formatDateTime(data[hover].x, { month: "short", day: "numeric", hour: "numeric" })}: ${fmt(data[hover].value)}`
           : label}
       </div>
     </div>

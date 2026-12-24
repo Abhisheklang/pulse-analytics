@@ -42,7 +42,7 @@ test("catalogue holds core and report tools in order", () => {
     assert.ok(entry.description.length > 20, entry.name);
   }
   assert.equal(SERVER_NAME, "pulse");
-  assert.equal(SERVER_VERSION, "0.1.0");
+  assert.equal(SERVER_VERSION, "1.2.4");
   assert.match(SERVER_INSTRUCTIONS, /list_websites/);
   assert.match(SERVER_INSTRUCTIONS, /read-only/);
 });

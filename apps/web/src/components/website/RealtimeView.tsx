@@ -1,5 +1,7 @@
 "use client";
-import { use, useCallback, useEffect, useState } from "react";
+import { tabListKeyDown } from "@/components/pulse-shared";
+import { formatTime } from "@/i18n";
+import {useCallback, useEffect, useState} from "react";
 import Link from "next/link";
 import { Pause, Play, Search } from "lucide-react";
 import { Button, MetricList } from "@pulse/ui";
@@ -70,7 +72,7 @@ export function RealtimeView({ websiteId }: { websiteId: string }) {
           {paused ? <Play size={16} /> : <Pause size={16} />} {paused ? "Resume" : "Pause"}
         </Button>
         {data && (
-          <span className="small" style={{ color: "#15803d", fontWeight: 600 }}>
+          <span className="small" style={{ color: "var(--success-text)", fontWeight: 600 }}>
             <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#16a34a", marginRight: 6 }} />
             {data.active} online now
           </span>
@@ -112,7 +114,7 @@ export function RealtimeView({ websiteId }: { websiteId: string }) {
           <section className="card" aria-label="Recent activity">
             <h2 style={{ fontSize: 16, marginTop: 0 }}>Recent activity</h2>
             <div className="toolbar">
-              <div className="tabs" role="tablist" aria-label="Activity type" style={{ borderBottom: 0 }}>
+              <div className="tabs" role="tablist" aria-label="Activity type" style={{ borderBottom: 0 }} onKeyDown={tabListKeyDown}>
                 {[["all", "All"], ["pageviews", "Pageviews"], ["events", "Events"]].map(([value, label]) => (
                   <button key={value} role="tab" aria-selected={tab === value}
                     className={`tab ${tab === value ? "active" : ""}`} onClick={() => setTab(value)}>
@@ -140,7 +142,7 @@ export function RealtimeView({ websiteId }: { websiteId: string }) {
                     {visibleEvents.map((event) => (
                       <tr key={event.id}>
                         <td style={{ padding: "8px 10px", borderBottom: "1px solid var(--border)" }} className="muted">
-                          {new Date(event.createdAt).toLocaleTimeString()}
+                          {formatTime(event.createdAt)}
                         </td>
                         <td style={{ padding: "8px 10px", borderBottom: "1px solid var(--border)" }}>
                           {event.eventType === 2 ? event.eventName : event.urlPath}

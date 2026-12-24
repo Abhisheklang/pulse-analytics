@@ -16,14 +16,14 @@ export async function GET(
   const site = await prisma.website.findFirst({
     where: { id: websiteId, deletedAt: null },
     select: { id: true },
-  }).catch(() => null);
+  }).catch((error) => { console.error("Tracker config website lookup failed", error); return null; });
   if (!site) {
     return NextResponse.json({}, { status: 404, headers: CORS_HEADERS });
   }
   const setting = await prisma.pulseSiteSetting.findUnique({
     where: { websiteId },
     select: { trackerConfig: true },
-  }).catch(() => null);
+  }).catch((error) => { console.error("Tracker config setting lookup failed", error); return null; });
   const config = (setting?.trackerConfig ?? {}) as Record<string, unknown>;
   return NextResponse.json(config, {
     headers: { ...CORS_HEADERS, "cache-control": "public, max-age=60" },

@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { Pencil, Plus, Target, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -80,6 +80,11 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
   };
 
   const save = async () => {
+    if (valueAmount.trim() !== ""
+      && (!Number.isFinite(Number(valueAmount)) || Number(valueAmount) < 0)) {
+      setError("Value per conversion needs to be a number, 0 or more, or left empty. Nothing was saved.");
+      return;
+    }
     setBusy(true); setError("");
     try {
       const body = JSON.stringify({
@@ -219,7 +224,7 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
               placeholder="Completed purchase" onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Action</label>
+            <span className="field-label">Action</span>
             <CustomSelect label="Goal action type" value={actionType}
               options={[
                 { value: "event", label: "Triggered event" },
@@ -237,10 +242,12 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
             <div className="field">
               <label htmlFor="goal-amount">Value per conversion (optional)</label>
               <input id="goal-amount" className="input" inputMode="decimal" value={valueAmount}
+                aria-invalid={valueAmount.trim() !== ""
+                  && (!Number.isFinite(Number(valueAmount)) || Number(valueAmount) < 0)}
                 placeholder="49" onChange={(e) => setValueAmount(e.target.value)} />
             </div>
             <div className="field">
-              <label>Currency</label>
+              <span className="field-label">Currency</span>
               <CustomSelect label="Goal currency" value={currency}
                 options={CURRENCY_OPTIONS} onChange={setCurrency} />
             </div>

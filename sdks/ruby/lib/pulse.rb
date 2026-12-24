@@ -10,7 +10,7 @@ require "securerandom"
 require "uri"
 
 module Pulse
-  VERSION = "0.1.0"
+  VERSION = "1.2.4"
 
   # FNV-1a over UTF-8 bytes, mapped to [0, 1). Deterministic.
   def self.hash_ratio(text)

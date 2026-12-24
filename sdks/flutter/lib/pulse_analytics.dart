@@ -72,7 +72,7 @@ class Pulse {
     }
   }
 
-  static const String version = '0.1.0';
+  static const String version = '1.2.4';
 
   final PulseConfig config;
   final http.Client _client;

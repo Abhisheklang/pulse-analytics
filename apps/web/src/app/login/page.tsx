@@ -3,11 +3,14 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Logo } from "@pulse/ui";
 import { api } from "@/lib/api";
+import { useT } from "@/i18n";
 export default function LoginPage() {
+  const t = useT();
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [providerError, setProviderError] = useState("");
   const [busy, setBusy] = useState(false);
   const [providers, setProviders] = useState<{
     google: boolean; oidc: { label: string } | null; saml: { label: string } | null;
@@ -17,7 +20,11 @@ export default function LoginPage() {
     const fromRedirect = params.get("error");
     if (fromRedirect) setError(fromRedirect);
     api<{ google: boolean; oidc: { label: string } | null; saml: { label: string } | null }>("/api/auth/providers")
-      .then(setProviders).catch(() => undefined);
+      .then(setProviders)
+      .catch((err) => setProviderError(
+        `Single sign-on options could not be loaded: ${
+          err instanceof Error ? err.message : "the server did not answer"
+        }. If you normally sign in with Google, OIDC or SAML, reload this page or contact your admin.`));
   }, []);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,14 +58,15 @@ export default function LoginPage() {
             onChange={(e) => setUsername(e.target.value)} required />
         </div>
         <div className="field" style={{ marginBottom: 18 }}>
-          <label htmlFor="password">Password</label>
+          <label htmlFor="password">{t("Password")}</label>
           <input id="password" className="input" type="password" value={password} autoComplete="current-password"
             onChange={(e) => setPassword(e.target.value)} required />
         </div>
         {error && <p className="error-text" role="alert">{error}</p>}
         <Button variant="primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center", height: 40 }}>
-          {busy ? "Signing in" : "Sign in"}
+          {busy ? "Signing in" : t("Sign in")}
         </Button>
+        {providerError && <p className="error-text" role="alert">{providerError}</p>}
         {(providers.google || providers.oidc || providers.saml) && (
           <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
             {providers.google && (

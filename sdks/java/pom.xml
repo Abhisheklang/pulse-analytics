@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.pulselytics</groupId>
   <artifactId>pulse-analytics</artifactId>
-  <version>0.1.0</version>
+  <version>1.2.4</version>
   <name>Pulse Analytics Java SDK</name>
   <description>Java SDK for Pulse analytics.</description>
   <properties>

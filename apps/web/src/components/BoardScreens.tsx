@@ -38,7 +38,7 @@ export function BoardsListPage() {
     try {
       const [list, teamList] = await Promise.all([
         api<Board[]>("/api/boards"),
-        api<Team[]>("/api/teams").catch(() => [] as Team[]),
+        api<Team[]>("/api/teams"),
       ]);
       setBoards(list); setTeams(teamList); setError("");
     } catch (err) {
@@ -212,12 +212,12 @@ export function BoardsListPage() {
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
             <div className="field">
-              <label>Board type</label>
+              <span className="field-label">Board type</span>
               <CustomSelect label="Board type" value={type} onChange={setType} options={BOARD_TYPE_OPTIONS} />
             </div>
             {teams.length > 0 && (
               <div className="field">
-                <label>Owner</label>
+                <span className="field-label">Owner</span>
                 <CustomSelect label="Owner" value={teamId} onChange={setTeamId} options={[
                   { value: "personal", label: "Personal" },
                   ...teams.map((team) => ({ value: team.id, label: team.name })),
@@ -344,7 +344,8 @@ export function BoardEditorPage({ boardId, mode }: { boardId: string; mode: "des
       setBoard(row); setLayout(row.parameters); setName(row.name);
       setDescription(row.description || ""); setType(row.type);
     }).catch((err) => setError(err instanceof Error ? err.message : "Could not load this board"));
-    loadEntities().then(setEntities).catch(() => undefined);
+    loadEntities().then(setEntities).catch((err) => setError(
+      `Websites, links and pixels for widgets could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
   }, [boardId]);
 
   const save = async () => {
@@ -396,7 +397,7 @@ export function BoardEditorPage({ boardId, mode }: { boardId: string; mode: "des
                     onChange={(e) => setDescription(e.target.value)} />
                 </div>
                 <div className="field">
-                  <label>Board type</label>
+                  <span className="field-label">Board type</span>
                   <CustomSelect label="Board type" value={type} onChange={setType} options={BOARD_TYPE_OPTIONS} />
                 </div>
               </section>
@@ -464,7 +465,8 @@ export function DashboardEditorPage() {
       setLayout(row.layout?.rows?.length ? row.layout : { rows: [{ id: "r1", columns: [{ id: "c1", width: 12, widget: null }] }] });
       setLoaded(true);
     }).catch((err) => setError(err instanceof Error ? err.message : "Could not load your dashboard"));
-    loadEntities().then(setEntities).catch(() => undefined);
+    loadEntities().then(setEntities).catch((err) => setError(
+      `Websites, links and pixels for widgets could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
   }, []);
 
   const save = async () => {

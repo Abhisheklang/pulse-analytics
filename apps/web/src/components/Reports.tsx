@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, DateRangePicker, Dialog } from "@pulse/ui";
+import { useT } from "@/i18n";
 import { api, formatNumber } from "@/lib/api";
 import { filterQuery, rangeQuery } from "@/lib/filters";
 import { FilterBar, useRangeFilters } from "@/components/AnalyticsControls";
@@ -20,12 +21,13 @@ export function ReportHeader({ websiteId, title, description, range, setRange, f
   setFilters: ReturnType<typeof useRangeFilters>["setFilters"];
   actions?: React.ReactNode;
 }) {
+  const t = useT();
   return (
     <>
       <div className="page-header">
         <div>
-          <h1>{title}</h1>
-          <p>{description}</p>
+          <h1>{t(title)}</h1>
+          <p>{t(description)}</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           {actions}
@@ -38,11 +40,12 @@ export function ReportHeader({ websiteId, title, description, range, setRange, f
 }
 
 export function LoadError({ error, onRetry }: { error: string; onRetry: () => void }) {
+  const t = useT();
   if (!error) return null;
   return (
     <div className="card empty" style={{ marginBottom: 16 }}>
       <p className="error-text" role="alert">{error}</p>
-      <Button variant="outline" onClick={onRetry}>Try again</Button>
+      <Button variant="outline" onClick={onRetry}>{t("Try again")}</Button>
     </div>
   );
 }
@@ -114,8 +117,13 @@ export type Annotation = {
   id: string; date: string; allDay: boolean; note: string;
 };
 
-function DayPicker({ value, onChange }: { value: Date; onChange: (d: Date) => void }) {
+export function DayPicker({ value, onChange, label }: {
+  value: Date; onChange: (d: Date) => void; label?: string;
+}) {
   const [cursor, setCursor] = useState(() => new Date(value.getFullYear(), value.getMonth(), 1));
+  useEffect(() => {
+    setCursor(new Date(value.getFullYear(), value.getMonth(), 1));
+  }, [value]);
   const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
   const startDay = (first.getDay() + 6) % 7;
   const days = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
@@ -124,7 +132,7 @@ function DayPicker({ value, onChange }: { value: Date; onChange: (d: Date) => vo
     ...Array.from({ length: days }, (_, i) => new Date(cursor.getFullYear(), cursor.getMonth(), i + 1)),
   ];
   return (
-    <div style={{ border: "1px solid var(--border)", borderRadius: 12, padding: 12, maxWidth: 320 }}>
+    <div role="group" aria-label={label || "Pick a day"} style={{ border: "1px solid var(--border)", borderRadius: 12, padding: 12, maxWidth: 340 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
         <button type="button" className="btn quiet sm" aria-label="Previous month"
           onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}>
@@ -145,10 +153,12 @@ function DayPicker({ value, onChange }: { value: Date; onChange: (d: Date) => vo
         {cells.map((day, i) => day ? (
           <button key={i} type="button" onClick={() => onChange(day)}
             aria-pressed={day.toDateString() === value.toDateString()}
+            aria-label={day.toLocaleDateString(undefined,
+              { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
             style={{
-              height: 34, border: 0, borderRadius: 10, fontSize: 14,
+              height: 44, border: 0, borderRadius: 10, fontSize: 14,
               background: day.toDateString() === value.toDateString() ? "var(--primary)" : "transparent",
-              color: day.toDateString() === value.toDateString() ? "#fff" : "var(--text)",
+              color: day.toDateString() === value.toDateString() ? "var(--on-primary)" : "var(--text)",
             }}>{day.getDate()}</button>
         ) : <span key={i} />)}
       </div>
@@ -251,7 +261,7 @@ export function AnnotationsButton({ websiteId, onChanged }: {
           {(adding || editing) ? (
             <div>
               <div className="field" style={{ marginBottom: 12 }}>
-                <label>Date</label>
+                <span className="field-label">Date</span>
                 <DayPicker value={date} onChange={setDate} />
               </div>
               <div className="field" style={{ marginBottom: 12 }}>

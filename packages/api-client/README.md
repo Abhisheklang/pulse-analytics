@@ -43,6 +43,10 @@ Engagement and retention read the same reports the dashboard shows:
 (visible time only), and `getWebsiteRetention` counts identified
 users once across sessions and devices.
 
+The exported `API_VERSION` is the Pulse release this client was
+generated for. It matches the package version and the version in the
+OpenAPI document the server serves at `/api/openapi`.
+
 If you do not know an operation name at compile time, `client.call("getWebsiteStats", input)` does the same thing by name. The exported `operations` table lists every operation with its method, path and parameters, so you can look the surface up at runtime.
 
 ## Credentials

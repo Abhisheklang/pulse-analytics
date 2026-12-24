@@ -69,6 +69,12 @@ export function makeRateLimiter(limit: number, windowMs: number) {
   const hits = new Map<string, { count: number; resetAt: number }>();
   return {
     check(key: string, now = Date.now()) {
+      if (hits.size > 10000) {
+        for (const [entryKey, entry] of hits) {
+          if (entry.resetAt <= now) hits.delete(entryKey);
+        }
+        if (hits.size > 10000) hits.clear();
+      }
       const entry = hits.get(key);
       if (!entry || entry.resetAt <= now) {
         hits.set(key, { count: 1, resetAt: now + windowMs });
@@ -83,8 +89,40 @@ export function makeRateLimiter(limit: number, windowMs: number) {
   };
 }
 
+// Forwarded address headers are only believed when the operator says a
+// trusted proxy sets them. CLIENT_IP_HEADER names the one header that
+// proxy sets, and then only that header is read: falling back to
+// x-forwarded-for would let callers spoof the rate-limit key whenever
+// the proxy leaves a caller-supplied forwarded header in place.
 export function clientIpFromHeaders(headers: Headers) {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim().slice(0, 64);
-  return (headers.get("x-real-ip") || "unknown").slice(0, 64);
+  const header = process.env.CLIENT_IP_HEADER;
+  if (header) {
+    const value = headers.get(header);
+    return value ? value.split(",")[0].trim().slice(0, 64) : "unknown";
+  }
+  if (process.env.TRUSTED_PROXIES === "true") {
+    const forwarded = headers.get("x-forwarded-for") || headers.get("x-real-ip");
+    if (forwarded) return forwarded.split(",")[0].trim().slice(0, 64);
+  }
+  return "unknown";
+}
+
+// Team access codes grant update rights, so a user-chosen code needs
+// real entropy: at least 12 characters with letters and digits, or the
+// generated random code. Existing shorter codes keep working for join
+// until a manager rotates them; they cannot be set again.
+export function isStrongAccessCode(code: string) {
+  return code.length >= 12 && code.length <= 60
+    && /[A-Za-z]/.test(code) && /[0-9]/.test(code)
+    && new Set(code).size >= 6;
+}
+
+// Column allowlists are looked up by caller-supplied names. A plain
+// record lookup returns inherited values for names like "constructor",
+// which would interpolate function text into SQL and 500 instead of a
+// clean 400, so every lookup goes through ownColumn.
+export function ownColumn(
+  table: Record<string, string>, key: string,
+): string | undefined {
+  return Object.hasOwn(table, key) ? table[key] : undefined;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { copyText, COPY_FAILED, tabListKeyDown } from "./pulse-shared";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -53,7 +54,7 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
       const [list, chartData, teamList] = await Promise.all([
         api<Row[]>(`/api/${text.plural}`),
         api<Charts>(`/api/${text.plural}/charts`),
-        api<Team[]>("/api/teams").catch(() => [] as Team[]),
+        api<Team[]>("/api/teams"),
       ]);
       setRows(list); setCharts(chartData); setTeams(teamList); setError("");
     } catch (err) {
@@ -235,8 +236,8 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
               )}
               <div style={{ display: "flex", gap: 8 }}>
                 <Button variant="primary" onClick={async () => {
-                  await navigator.clipboard.writeText(trackedUrl(kind, created.slug)).catch(() => undefined);
-                  setCopied(true);
+                  if (await copyText(trackedUrl(kind, created.slug))) { setCopied(true); setError(""); }
+                  else { setCopied(false); setError(COPY_FAILED); }
                 }}>
                   {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copied" : "Copy"}
                 </Button>
@@ -263,7 +264,7 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
               </div>
               {teams.length > 0 && (
                 <div className="field" style={{ marginBottom: 16 }}>
-                  <label>Owner</label>
+                  <span className="field-label">Owner</span>
                   <CustomSelect label="Owner" value={teamId} onChange={setTeamId} options={[
                     { value: "personal", label: "Personal" },
                     ...teams.map((team) => ({ value: team.id, label: team.name })),
@@ -401,7 +402,7 @@ export function TrackedDetail({ kind, id, shareToken, entity }: {
           <div className="grid-3">
             {PANELS.map((panel) => (
               <section key={panel.title} className="card">
-                <div className="tabs" role="tablist" aria-label={panel.title}>
+                <div className="tabs" role="tablist" aria-label={panel.title} onKeyDown={tabListKeyDown}>
                   {panel.tabs.map((tab) => (
                     <button key={tab.type} type="button" role="tab"
                       aria-selected={tabs[panel.title] === tab.type}
@@ -474,7 +475,7 @@ export function TrackedEditPage({ kind, id }: { kind: TrackedKind; id: string })
         <Link prefetch={false} className="btn outline" href={`/${text.plural}/${id}`}>View analytics</Link>
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
-      {saved && <p className="small" style={{ color: "#15803d" }}>Saved.</p>}
+      {saved && <p className="small" style={{ color: "var(--success-text)" }}>Saved.</p>}
       <div className="grid-2">
         <section className="card">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Details</h2>

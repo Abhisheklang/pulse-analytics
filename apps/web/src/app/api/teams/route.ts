@@ -4,6 +4,7 @@ import { prisma } from "@/server/db";
 import { requireUser } from "@/server/auth";
 import { ApiError, badRequest, errorResponse, forbidden, readJson } from "@/server/errors";
 import { randomSlug } from "@/server/entities";
+import { isStrongAccessCode } from "@/server/batch-b";
 import { teamShape } from "@/server/teams";
 
 export async function GET(req: Request) {
@@ -24,9 +25,12 @@ export async function POST(req: Request) {
     if (user.role === "view-only") throw forbidden("View-only accounts cannot create teams");
     const body = z.object({
       name: z.string().min(1).max(100),
-      accessCode: z.string().min(4).max(60).nullable().optional(),
+      accessCode: z.string().min(12).max(60).nullable().optional(),
     }).parse(await readJson(req));
-    let accessCode = body.accessCode === undefined ? randomSlug(12) : body.accessCode;
+    if (body.accessCode && !isStrongAccessCode(body.accessCode)) {
+      throw badRequest("Access codes need at least 12 characters with letters and numbers, or leave it blank for a generated code");
+    }
+    let accessCode = body.accessCode === undefined ? randomSlug(16) : body.accessCode;
     if (accessCode) {
       const clash = await prisma.team.findUnique({ where: { accessCode } });
       if (clash) throw badRequest("That access code is already in use");

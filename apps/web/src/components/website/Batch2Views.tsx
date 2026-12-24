@@ -6,7 +6,7 @@ import { Button, CustomSelect, Dialog, MetricList } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
 import { StatCells } from "@/components/AnalyticsControls";
 import { LoadError } from "@/components/Reports";
-import { fmtDate, Notice, PageHead, PeriodPicker } from "@/components/pulse-shared";
+import { copyText, fmtDate, Notice, PageHead, PeriodPicker } from "@/components/pulse-shared";
 
 // Broken pages, the campaign link builder and the side by side website
 // comparison.
@@ -105,7 +105,7 @@ export function BrokenPagesView({ websiteId }: { websiteId: string }) {
               On your not-found page, call this once and Pulse records the
               visit as a confirmed 404 instead of matching by path or title.
             </p>
-            <pre className="small" style={{
+            <pre className="small" aria-label="Tagged link" style={{
               background: "var(--sunken)", borderRadius: 12, padding: 12,
               overflowX: "auto", margin: 0,
             }}>{"window.pulse.notFound();"}</pre>
@@ -175,12 +175,9 @@ export function CampaignLinksView({ websiteId }: { websiteId: string }) {
   })();
 
   const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setNotice("Campaign link copied.");
-    } catch {
-      setNotice(`Copy this link: ${text}`);
-    }
+    setNotice(await copyText(text)
+      ? "Campaign link copied."
+      : `Copy did not work in this browser. Copy this link by hand: ${text}`);
   };
 
   const save = async () => {
@@ -251,7 +248,7 @@ export function CampaignLinksView({ websiteId }: { websiteId: string }) {
           <div className="grid-2">
             {field("Source (utm_source)", "source", "newsletter")}
             <div className="field" style={{ marginBottom: 12 }}>
-              <label>Medium (utm_medium)</label>
+              <span className="field-label">Medium (utm_medium)</span>
               <CustomSelect label="Campaign medium" value={form.medium}
                 options={MEDIUM_OPTIONS}
                 onChange={(value) => setForm({ ...form, medium: value })} />
@@ -265,7 +262,7 @@ export function CampaignLinksView({ websiteId }: { websiteId: string }) {
             {field("Content (optional)", "content", "hero-button")}
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>Tagged link</label>
+            <span className="field-label">Tagged link</span>
             <pre className="small" style={{
               background: "var(--sunken)", borderRadius: 12, padding: 12,
               overflowX: "auto", margin: 0, whiteSpace: "pre-wrap",
@@ -448,12 +445,12 @@ export function CompareWebsitesView() {
         <>
           <div className="grid-2" style={{ marginBottom: 16 }}>
             <div className="field">
-              <label>First website</label>
+              <span className="field-label">First website</span>
               <CustomSelect label="First website" value={aId || data.a.id}
                 options={options} onChange={setAId} />
             </div>
             <div className="field">
-              <label>Second website</label>
+              <span className="field-label">Second website</span>
               <CustomSelect label="Second website" value={bId || data.b.id}
                 options={options} onChange={setBId} />
             </div>

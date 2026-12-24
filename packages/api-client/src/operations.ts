@@ -88,9 +88,9 @@ export const operations = {
   getWebsitePerformanceMetrics: { operationId: 'getWebsitePerformanceMetrics', method: 'get', path: '/api/websites/{websiteId}/performance/metrics', pathParams: ['websiteId'], queryParams: ['path', 'referrer', 'title', 'query', 'os', 'browser', 'device', 'country', 'region', 'city', 'tag', 'hostname', 'distinctId', 'language', 'event', 'utmSource', 'utmMedium', 'utmCampaign', 'utmContent', 'utmTerm', 'segment', 'cohort', 'eventType', 'excludeBounce', 'match', 'startAt', 'endAt', 'timezone', 'unit', 'metric', 'type', 'limit'], hasBody: false },
   getWebsitePerformanceStats: { operationId: 'getWebsitePerformanceStats', method: 'get', path: '/api/websites/{websiteId}/performance/stats', pathParams: ['websiteId'], queryParams: ['path', 'referrer', 'title', 'query', 'os', 'browser', 'device', 'country', 'region', 'city', 'tag', 'hostname', 'distinctId', 'language', 'event', 'utmSource', 'utmMedium', 'utmCampaign', 'utmContent', 'utmTerm', 'segment', 'cohort', 'eventType', 'excludeBounce', 'match', 'startAt', 'endAt', 'timezone', 'unit'], hasBody: false },
   getWebsiteRecorderConfig: { operationId: 'getWebsiteRecorderConfig', method: 'get', path: '/api/websites/{websiteId}/recorder', pathParams: ['websiteId'], queryParams: [], hasBody: false },
-  getWebsiteReplay: { operationId: 'getWebsiteReplay', method: 'get', path: '/api/websites/{websiteId}/replays/{replayId}', pathParams: ['websiteId', 'replayId'], queryParams: [], hasBody: false },
+  getWebsiteReplay: { operationId: 'getWebsiteReplay', method: 'get', path: '/api/websites/{websiteId}/replays/{visitId}', pathParams: ['websiteId', 'visitId'], queryParams: [], hasBody: false },
   getWebsiteReplays: { operationId: 'getWebsiteReplays', method: 'get', path: '/api/websites/{websiteId}/replays', pathParams: ['websiteId'], queryParams: ['startAt', 'endAt', 'startDate', 'endDate', 'timezone', 'unit', 'compare', 'path', 'referrer', 'title', 'query', 'os', 'browser', 'device', 'country', 'region', 'city', 'tag', 'hostname', 'distinctId', 'language', 'event', 'utmSource', 'utmMedium', 'utmCampaign', 'utmContent', 'utmTerm', 'excludeBounce', 'segment', 'cohort', 'eventType', 'match', 'minDuration', 'page', 'pageSize', 'maxResults', 'search'], hasBody: false },
-  getWebsiteReplaySaved: { operationId: 'getWebsiteReplaySaved', method: 'get', path: '/api/websites/{websiteId}/replays/saved/{replayId}', pathParams: ['websiteId', 'replayId'], queryParams: [], hasBody: false },
+  getWebsiteReplaySaved: { operationId: 'getWebsiteReplaySaved', method: 'get', path: '/api/websites/{websiteId}/replays/saved/{savedId}', pathParams: ['websiteId', 'savedId'], queryParams: [], hasBody: false },
   getWebsiteRetention: { operationId: 'getWebsiteRetention', method: 'get', path: '/api/websites/{websiteId}/retention', pathParams: ['websiteId'], queryParams: ['path', 'referrer', 'title', 'query', 'os', 'browser', 'device', 'country', 'region', 'city', 'tag', 'hostname', 'distinctId', 'language', 'event', 'utmSource', 'utmMedium', 'utmCampaign', 'utmContent', 'utmTerm', 'segment', 'cohort', 'eventType', 'excludeBounce', 'match', 'startAt', 'endAt', 'timezone', 'unit'], hasBody: false },
   getWebsiteRevenueChart: { operationId: 'getWebsiteRevenueChart', method: 'get', path: '/api/websites/{websiteId}/revenue/chart', pathParams: ['websiteId'], queryParams: ['startAt', 'endAt', 'startDate', 'endDate', 'timezone', 'unit', 'compare', 'currency', 'path', 'referrer', 'title', 'query', 'os', 'browser', 'device', 'country', 'region', 'city', 'tag', 'hostname', 'distinctId', 'language', 'event', 'utmSource', 'utmMedium', 'utmCampaign', 'utmContent', 'utmTerm', 'excludeBounce', 'segment', 'cohort', 'eventType', 'match'], hasBody: false },
   getWebsiteRevenueMetrics: { operationId: 'getWebsiteRevenueMetrics', method: 'get', path: '/api/websites/{websiteId}/revenue/metrics', pathParams: ['websiteId'], queryParams: ['startAt', 'endAt', 'startDate', 'endDate', 'timezone', 'unit', 'compare', 'type', 'currency', 'path', 'referrer', 'title', 'query', 'os', 'browser', 'device', 'country', 'region', 'city', 'tag', 'hostname', 'distinctId', 'language', 'event', 'utmSource', 'utmMedium', 'utmCampaign', 'utmContent', 'utmTerm', 'excludeBounce', 'segment', 'cohort', 'eventType', 'match'], hasBody: false },
@@ -115,7 +115,7 @@ export const operations = {
   getWebsiteValues: { operationId: 'getWebsiteValues', method: 'get', path: '/api/websites/{websiteId}/values', pathParams: ['websiteId'], queryParams: ['startAt', 'endAt', 'startDate', 'endDate', 'timezone', 'unit', 'compare', 'type', 'search'], hasBody: false },
   listWebsites: { operationId: 'listWebsites', method: 'get', path: '/api/websites', pathParams: [], queryParams: ['page', 'pageSize', 'maxResults', 'search', 'orderBy', 'sortDescending', 'includeTeams'], hasBody: false },
   resetWebsite: { operationId: 'resetWebsite', method: 'post', path: '/api/websites/{websiteId}/reset', pathParams: ['websiteId'], queryParams: [], hasBody: false },
-  saveWebsiteReplay: { operationId: 'saveWebsiteReplay', method: 'post', path: '/api/websites/{websiteId}/replays/saved/{replayId}', pathParams: ['websiteId', 'replayId'], queryParams: [], hasBody: true },
+  saveWebsiteReplay: { operationId: 'saveWebsiteReplay', method: 'post', path: '/api/websites/{websiteId}/replays/saved/{savedId}', pathParams: ['websiteId', 'savedId'], queryParams: [], hasBody: true },
   transferWebsite: { operationId: 'transferWebsite', method: 'post', path: '/api/websites/{websiteId}/transfer', pathParams: ['websiteId'], queryParams: [], hasBody: true },
   updateWebsite: { operationId: 'updateWebsite', method: 'post', path: '/api/websites/{websiteId}', pathParams: ['websiteId'], queryParams: [], hasBody: true },
   updateWebsiteAnnotation: { operationId: 'updateWebsiteAnnotation', method: 'post', path: '/api/websites/{websiteId}/annotations/{annotationId}', pathParams: ['websiteId', 'annotationId'], queryParams: [], hasBody: true },
@@ -247,7 +247,6 @@ export const operations = {
   getShare: { operationId: 'getShare', method: 'get', path: '/api/share/id/{shareId}', pathParams: ['shareId'], queryParams: [], hasBody: false },
   getShareBySlug: { operationId: 'getShareBySlug', method: 'get', path: '/api/share/{slug}', pathParams: ['slug'], queryParams: [], hasBody: false },
   updateShare: { operationId: 'updateShare', method: 'post', path: '/api/share/id/{shareId}', pathParams: ['shareId'], queryParams: [], hasBody: true },
-  getSubscription: { operationId: 'getSubscription', method: 'get', path: '/api/auth/subscription', pathParams: [], queryParams: ['teamId'], hasBody: false },
   login: { operationId: 'login', method: 'post', path: '/api/auth/login', pathParams: [], queryParams: [], hasBody: true },
   logout: { operationId: 'logout', method: 'post', path: '/api/auth/logout', pathParams: [], queryParams: [], hasBody: false },
   sso: { operationId: 'sso', method: 'post', path: '/api/auth/sso', pathParams: [], queryParams: [], hasBody: false },
@@ -369,6 +368,65 @@ export const operations = {
   postPublicGapsCaptchaChallenge: { operationId: 'postPublicGapsCaptchaChallenge', method: 'post', path: '/api/public/gaps/captcha/challenge', pathParams: [], queryParams: [], hasBody: true },
   postPublicGapsCaptchaValidate: { operationId: 'postPublicGapsCaptchaValidate', method: 'post', path: '/api/public/gaps/captcha/validate', pathParams: [], queryParams: [], hasBody: true },
   postPublicGapsCaptchaVerify: { operationId: 'postPublicGapsCaptchaVerify', method: 'post', path: '/api/public/gaps/captcha/verify', pathParams: [], queryParams: [], hasBody: true },
+  setGlobalTwoFactorRequirement: { operationId: 'setGlobalTwoFactorRequirement', method: 'post', path: '/api/admin/2fa/global', pathParams: [], queryParams: [], hasBody: true },
+  listAdminEmailLog: { operationId: 'listAdminEmailLog', method: 'get', path: '/api/admin/email-log', pathParams: [], queryParams: ['status'], hasBody: false },
+  addEmailSuppression: { operationId: 'addEmailSuppression', method: 'post', path: '/api/admin/email-log/suppression', pathParams: [], queryParams: [], hasBody: true },
+  removeEmailSuppression: { operationId: 'removeEmailSuppression', method: 'delete', path: '/api/admin/email-log/suppression', pathParams: [], queryParams: ['email'], hasBody: false },
+  listAdminTeams: { operationId: 'listAdminTeams', method: 'get', path: '/api/admin/teams', pathParams: [], queryParams: [], hasBody: false },
+  setAdminTeamTwoFactorRequirement: { operationId: 'setAdminTeamTwoFactorRequirement', method: 'post', path: '/api/admin/teams/{teamId}/2fa', pathParams: ['teamId'], queryParams: [], hasBody: true },
+  listAdminUsers: { operationId: 'listAdminUsers', method: 'get', path: '/api/admin/users', pathParams: [], queryParams: ['search', 'page', 'pageSize'], hasBody: false },
+  getAdminUserTwoFactor: { operationId: 'getAdminUserTwoFactor', method: 'get', path: '/api/admin/users/{userId}/2fa', pathParams: ['userId'], queryParams: [], hasBody: false },
+  setAdminUserTwoFactorRequirement: { operationId: 'setAdminUserTwoFactorRequirement', method: 'post', path: '/api/admin/users/{userId}/2fa', pathParams: ['userId'], queryParams: [], hasBody: true },
+  resetAdminUserTwoFactor: { operationId: 'resetAdminUserTwoFactor', method: 'delete', path: '/api/admin/users/{userId}/2fa', pathParams: ['userId'], queryParams: [], hasBody: false },
+  listAdminWebsites: { operationId: 'listAdminWebsites', method: 'get', path: '/api/admin/websites', pathParams: [], queryParams: [], hasBody: false },
+  startGoogleSignIn: { operationId: 'startGoogleSignIn', method: 'get', path: '/api/auth/google', pathParams: [], queryParams: [], hasBody: false },
+  googleSignInCallback: { operationId: 'googleSignInCallback', method: 'get', path: '/api/auth/google/callback', pathParams: [], queryParams: ['code', 'state'], hasBody: false },
+  startOidcSignIn: { operationId: 'startOidcSignIn', method: 'get', path: '/api/auth/oidc', pathParams: [], queryParams: [], hasBody: false },
+  oidcSignInCallback: { operationId: 'oidcSignInCallback', method: 'get', path: '/api/auth/oidc/callback', pathParams: [], queryParams: ['code', 'state'], hasBody: false },
+  getAuthProviders: { operationId: 'getAuthProviders', method: 'get', path: '/api/auth/providers', pathParams: [], queryParams: [], hasBody: false },
+  samlAssertionConsumerService: { operationId: 'samlAssertionConsumerService', method: 'post', path: '/api/auth/saml/acs', pathParams: [], queryParams: [], hasBody: true },
+  startSamlLogin: { operationId: 'startSamlLogin', method: 'get', path: '/api/auth/saml/login', pathParams: [], queryParams: [], hasBody: false },
+  postSamlLogin: { operationId: 'postSamlLogin', method: 'post', path: '/api/auth/saml/login', pathParams: [], queryParams: [], hasBody: false },
+  getSamlMetadata: { operationId: 'getSamlMetadata', method: 'get', path: '/api/auth/saml/metadata', pathParams: [], queryParams: [], hasBody: false },
+  getDashboard: { operationId: 'getDashboard', method: 'get', path: '/api/dashboard', pathParams: [], queryParams: [], hasBody: false },
+  saveDashboard: { operationId: 'saveDashboard', method: 'post', path: '/api/dashboard', pathParams: [], queryParams: [], hasBody: true },
+  googleConnectCallback: { operationId: 'googleConnectCallback', method: 'get', path: '/api/google/callback', pathParams: [], queryParams: ['code', 'state'], hasBody: false },
+  startGoogleConnect: { operationId: 'startGoogleConnect', method: 'get', path: '/api/google/connect', pathParams: [], queryParams: ['websiteId'], hasBody: false },
+  disconnectGoogle: { operationId: 'disconnectGoogle', method: 'post', path: '/api/google/disconnect', pathParams: [], queryParams: [], hasBody: true },
+  forgetGoogleConnection: { operationId: 'forgetGoogleConnection', method: 'post', path: '/api/google/forget', pathParams: [], queryParams: [], hasBody: true },
+  importFromGoogle: { operationId: 'importFromGoogle', method: 'post', path: '/api/google/import', pathParams: [], queryParams: [], hasBody: true },
+  listGoogleProperties: { operationId: 'listGoogleProperties', method: 'get', path: '/api/google/properties', pathParams: [], queryParams: ['websiteId'], hasBody: false },
+  getGoogleStatus: { operationId: 'getGoogleStatus', method: 'get', path: '/api/google/status', pathParams: [], queryParams: ['websiteId'], hasBody: false },
+  updateGoogleStatus: { operationId: 'updateGoogleStatus', method: 'put', path: '/api/google/status', pathParams: [], queryParams: ['websiteId'], hasBody: true },
+  getHeartbeat: { operationId: 'getHeartbeat', method: 'get', path: '/api/heartbeat', pathParams: [], queryParams: [], hasBody: false },
+  getPinnedSites: { operationId: 'getPinnedSites', method: 'get', path: '/api/me/pinned-sites', pathParams: [], queryParams: [], hasBody: false },
+  togglePinnedSite: { operationId: 'togglePinnedSite', method: 'post', path: '/api/me/pinned-sites', pathParams: [], queryParams: [], hasBody: true },
+  setPinnedSites: { operationId: 'setPinnedSites', method: 'put', path: '/api/me/pinned-sites', pathParams: [], queryParams: [], hasBody: true },
+  getOpenApiSpec: { operationId: 'getOpenApiSpec', method: 'get', path: '/api/openapi', pathParams: [], queryParams: [], hasBody: false },
+  getSsoSettings: { operationId: 'getSsoSettings', method: 'get', path: '/api/pulse/settings/sso', pathParams: [], queryParams: [], hasBody: false },
+  updateSsoSettings: { operationId: 'updateSsoSettings', method: 'put', path: '/api/pulse/settings/sso', pathParams: [], queryParams: [], hasBody: true },
+  lookupPrivacyVisitor: { operationId: 'lookupPrivacyVisitor', method: 'post', path: '/api/pulse/websites/{websiteId}/privacy/visitor', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  erasePrivacyVisitor: { operationId: 'erasePrivacyVisitor', method: 'post', path: '/api/pulse/websites/{websiteId}/privacy/visitor/erase', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getTelemetryScript: { operationId: 'getTelemetryScript', method: 'get', path: '/api/scripts/telemetry', pathParams: [], queryParams: [], hasBody: false },
+  authenticateShare: { operationId: 'authenticateShare', method: 'post', path: '/api/share/{slug}/authenticate', pathParams: ['slug'], queryParams: [], hasBody: true },
+  listTeamInvites: { operationId: 'listTeamInvites', method: 'get', path: '/api/teams/invites', pathParams: [], queryParams: ['teamId', 'websiteId'], hasBody: false },
+  createTeamInvite: { operationId: 'createTeamInvite', method: 'post', path: '/api/teams/invites', pathParams: [], queryParams: [], hasBody: true },
+  acceptTeamInvite: { operationId: 'acceptTeamInvite', method: 'post', path: '/api/teams/invites/accept', pathParams: [], queryParams: [], hasBody: true },
+  deleteTeamInvite: { operationId: 'deleteTeamInvite', method: 'delete', path: '/api/teams/invites/{inviteId}', pathParams: ['inviteId'], queryParams: [], hasBody: false },
+  resendTeamInvite: { operationId: 'resendTeamInvite', method: 'post', path: '/api/teams/invites/{inviteId}/resend', pathParams: ['inviteId'], queryParams: [], hasBody: false },
+  getWebsiteScrollDepthGoals: { operationId: 'getWebsiteScrollDepthGoals', method: 'get', path: '/api/websites/{websiteId}/goals/scroll-depth', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  createWebsiteScrollDepthGoal: { operationId: 'createWebsiteScrollDepthGoal', method: 'post', path: '/api/websites/{websiteId}/goals/scroll-depth', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  deleteWebsiteScrollDepthGoal: { operationId: 'deleteWebsiteScrollDepthGoal', method: 'delete', path: '/api/websites/{websiteId}/goals/scroll-depth', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getWebsiteGoogleAds: { operationId: 'getWebsiteGoogleAds', method: 'get', path: '/api/websites/{websiteId}/google-ads', pathParams: ['websiteId'], queryParams: ['days', 'customerId'], hasBody: false },
+  getWebsiteGtmSnippet: { operationId: 'getWebsiteGtmSnippet', method: 'get', path: '/api/websites/{websiteId}/gtm-snippet', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  createSavedReplay: { operationId: 'createSavedReplay', method: 'post', path: '/api/websites/{websiteId}/replays/saved', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  deleteSavedReplay: { operationId: 'deleteSavedReplay', method: 'delete', path: '/api/websites/{websiteId}/replays/saved/{savedId}', pathParams: ['websiteId', 'savedId'], queryParams: [], hasBody: false },
+  getWebsiteSearchConsole: { operationId: 'getWebsiteSearchConsole', method: 'get', path: '/api/websites/{websiteId}/search-console', pathParams: ['websiteId'], queryParams: ['days', 'siteUrl'], hasBody: false },
+  getWebsiteShields: { operationId: 'getWebsiteShields', method: 'get', path: '/api/websites/{websiteId}/shields', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  createWebsiteShield: { operationId: 'createWebsiteShield', method: 'post', path: '/api/websites/{websiteId}/shields', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  deleteWebsiteShield: { operationId: 'deleteWebsiteShield', method: 'delete', path: '/api/websites/{websiteId}/shields', pathParams: ['websiteId'], queryParams: [], hasBody: true },
+  getWebsiteTrackerConfig: { operationId: 'getWebsiteTrackerConfig', method: 'get', path: '/api/websites/{websiteId}/tracker-config', pathParams: ['websiteId'], queryParams: [], hasBody: false },
+  verifyWebsiteInstall: { operationId: 'verifyWebsiteInstall', method: 'post', path: '/api/websites/{websiteId}/verify-install', pathParams: ['websiteId'], queryParams: [], hasBody: true },
 } as const satisfies Record<string, OperationDefinition>;
 
 export type OperationId = keyof typeof operations;
@@ -649,7 +707,7 @@ export interface OperationTypes {
     responses: { 200: unknown };
   };
   getWebsiteReplay: {
-    parameters: { path: { websiteId: string; replayId: string }; query: Record<string, never> };
+    parameters: { path: { websiteId: string; visitId: string }; query: Record<string, never> };
     responses: { 200: unknown };
   };
   getWebsiteReplays: {
@@ -657,7 +715,7 @@ export interface OperationTypes {
     responses: { 200: unknown };
   };
   getWebsiteReplaySaved: {
-    parameters: { path: { websiteId: string; replayId: string }; query: Record<string, never> };
+    parameters: { path: { websiteId: string; savedId: string }; query: Record<string, never> };
     responses: { 200: unknown };
   };
   getWebsiteRetention: {
@@ -757,7 +815,7 @@ export interface OperationTypes {
     responses: { 200: unknown };
   };
   saveWebsiteReplay: {
-    parameters: { path: { websiteId: string; replayId: string }; query: Record<string, never> };
+    parameters: { path: { websiteId: string; savedId: string }; query: Record<string, never> };
     requestBody: Record<string, unknown>;
     responses: { 200: unknown };
   };
@@ -1340,10 +1398,6 @@ export interface OperationTypes {
     requestBody: Record<string, unknown>;
     responses: { 200: unknown };
   };
-  getSubscription: {
-    parameters: { path: Record<string, never>; query: { teamId?: QueryValue } };
-    responses: { 200: unknown };
-  };
   login: {
     parameters: { path: Record<string, never>; query: Record<string, never> };
     requestBody: Record<string, unknown>;
@@ -1889,6 +1943,266 @@ export interface OperationTypes {
     requestBody: Record<string, unknown>;
     responses: { 200: unknown };
   };
+  setGlobalTwoFactorRequirement: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  listAdminEmailLog: {
+    parameters: { path: Record<string, never>; query: { status?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  addEmailSuppression: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  removeEmailSuppression: {
+    parameters: { path: Record<string, never>; query: { email?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  listAdminTeams: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  setAdminTeamTwoFactorRequirement: {
+    parameters: { path: { teamId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  listAdminUsers: {
+    parameters: { path: Record<string, never>; query: { search?: QueryValue; page?: QueryValue; pageSize?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getAdminUserTwoFactor: {
+    parameters: { path: { userId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  setAdminUserTwoFactorRequirement: {
+    parameters: { path: { userId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  resetAdminUserTwoFactor: {
+    parameters: { path: { userId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  listAdminWebsites: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  startGoogleSignIn: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  googleSignInCallback: {
+    parameters: { path: Record<string, never>; query: { code?: QueryValue; state?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  startOidcSignIn: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  oidcSignInCallback: {
+    parameters: { path: Record<string, never>; query: { code?: QueryValue; state?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getAuthProviders: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  samlAssertionConsumerService: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  startSamlLogin: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  postSamlLogin: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getSamlMetadata: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getDashboard: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  saveDashboard: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  googleConnectCallback: {
+    parameters: { path: Record<string, never>; query: { code?: QueryValue; state?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  startGoogleConnect: {
+    parameters: { path: Record<string, never>; query: { websiteId?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  disconnectGoogle: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  forgetGoogleConnection: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  importFromGoogle: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  listGoogleProperties: {
+    parameters: { path: Record<string, never>; query: { websiteId?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getGoogleStatus: {
+    parameters: { path: Record<string, never>; query: { websiteId?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  updateGoogleStatus: {
+    parameters: { path: Record<string, never>; query: { websiteId?: QueryValue } };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getHeartbeat: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getPinnedSites: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  togglePinnedSite: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  setPinnedSites: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getOpenApiSpec: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getSsoSettings: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  updateSsoSettings: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  lookupPrivacyVisitor: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  erasePrivacyVisitor: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getTelemetryScript: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  authenticateShare: {
+    parameters: { path: { slug: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  listTeamInvites: {
+    parameters: { path: Record<string, never>; query: { teamId?: QueryValue; websiteId?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  createTeamInvite: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  acceptTeamInvite: {
+    parameters: { path: Record<string, never>; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  deleteTeamInvite: {
+    parameters: { path: { inviteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  resendTeamInvite: {
+    parameters: { path: { inviteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getWebsiteScrollDepthGoals: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  createWebsiteScrollDepthGoal: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  deleteWebsiteScrollDepthGoal: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getWebsiteGoogleAds: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue; customerId?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getWebsiteGtmSnippet: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  createSavedReplay: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  deleteSavedReplay: {
+    parameters: { path: { websiteId: string; savedId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  getWebsiteSearchConsole: {
+    parameters: { path: { websiteId: string }; query: { days?: QueryValue; siteUrl?: QueryValue } };
+    responses: { 200: unknown };
+  };
+  getWebsiteShields: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  createWebsiteShield: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  deleteWebsiteShield: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
+  getWebsiteTrackerConfig: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    responses: { 200: unknown };
+  };
+  verifyWebsiteInstall: {
+    parameters: { path: { websiteId: string }; query: Record<string, never> };
+    requestBody: Record<string, unknown>;
+    responses: { 200: unknown };
+  };
 }
 
 export interface paths {
@@ -2090,15 +2404,16 @@ export interface paths {
   '/api/websites/{websiteId}/recorder': {
     get: OperationTypes['getWebsiteRecorderConfig'];
   };
-  '/api/websites/{websiteId}/replays/{replayId}': {
+  '/api/websites/{websiteId}/replays/{visitId}': {
     get: OperationTypes['getWebsiteReplay'];
   };
   '/api/websites/{websiteId}/replays': {
     get: OperationTypes['getWebsiteReplays'];
   };
-  '/api/websites/{websiteId}/replays/saved/{replayId}': {
+  '/api/websites/{websiteId}/replays/saved/{savedId}': {
     get: OperationTypes['getWebsiteReplaySaved'];
     post: OperationTypes['saveWebsiteReplay'];
+    delete: OperationTypes['deleteSavedReplay'];
   };
   '/api/websites/{websiteId}/retention': {
     get: OperationTypes['getWebsiteRetention'];
@@ -2123,6 +2438,7 @@ export interface paths {
   };
   '/api/websites/{websiteId}/replays/saved': {
     get: OperationTypes['getWebsiteSavedReplays'];
+    post: OperationTypes['createSavedReplay'];
   };
   '/api/websites/charts': {
     get: OperationTypes['getWebsitesCharts'];
@@ -2180,6 +2496,7 @@ export interface paths {
   '/api/pulse/websites/{websiteId}/privacy/visitor': {
     delete: OperationTypes['deletePulseWebsitesWebsiteIdPrivacyVisitor'];
     get: OperationTypes['getPulseWebsitesWebsiteIdPrivacyVisitor'];
+    post: OperationTypes['lookupPrivacyVisitor'];
   };
   '/api/pulse/websites/{websiteId}/reports': {
     delete: OperationTypes['deletePulseWebsitesWebsiteIdReports'];
@@ -2439,9 +2756,6 @@ export interface paths {
   };
   '/api/share/{slug}': {
     get: OperationTypes['getShareBySlug'];
-  };
-  '/api/auth/subscription': {
-    get: OperationTypes['getSubscription'];
   };
   '/api/auth/login': {
     post: OperationTypes['login'];
@@ -2737,6 +3051,146 @@ export interface paths {
   };
   '/api/public/gaps/captcha/verify': {
     post: OperationTypes['postPublicGapsCaptchaVerify'];
+  };
+  '/api/admin/2fa/global': {
+    post: OperationTypes['setGlobalTwoFactorRequirement'];
+  };
+  '/api/admin/email-log': {
+    get: OperationTypes['listAdminEmailLog'];
+  };
+  '/api/admin/email-log/suppression': {
+    post: OperationTypes['addEmailSuppression'];
+    delete: OperationTypes['removeEmailSuppression'];
+  };
+  '/api/admin/teams': {
+    get: OperationTypes['listAdminTeams'];
+  };
+  '/api/admin/teams/{teamId}/2fa': {
+    post: OperationTypes['setAdminTeamTwoFactorRequirement'];
+  };
+  '/api/admin/users': {
+    get: OperationTypes['listAdminUsers'];
+  };
+  '/api/admin/users/{userId}/2fa': {
+    get: OperationTypes['getAdminUserTwoFactor'];
+    post: OperationTypes['setAdminUserTwoFactorRequirement'];
+    delete: OperationTypes['resetAdminUserTwoFactor'];
+  };
+  '/api/admin/websites': {
+    get: OperationTypes['listAdminWebsites'];
+  };
+  '/api/auth/google': {
+    get: OperationTypes['startGoogleSignIn'];
+  };
+  '/api/auth/google/callback': {
+    get: OperationTypes['googleSignInCallback'];
+  };
+  '/api/auth/oidc': {
+    get: OperationTypes['startOidcSignIn'];
+  };
+  '/api/auth/oidc/callback': {
+    get: OperationTypes['oidcSignInCallback'];
+  };
+  '/api/auth/providers': {
+    get: OperationTypes['getAuthProviders'];
+  };
+  '/api/auth/saml/acs': {
+    post: OperationTypes['samlAssertionConsumerService'];
+  };
+  '/api/auth/saml/login': {
+    get: OperationTypes['startSamlLogin'];
+    post: OperationTypes['postSamlLogin'];
+  };
+  '/api/auth/saml/metadata': {
+    get: OperationTypes['getSamlMetadata'];
+  };
+  '/api/dashboard': {
+    get: OperationTypes['getDashboard'];
+    post: OperationTypes['saveDashboard'];
+  };
+  '/api/google/callback': {
+    get: OperationTypes['googleConnectCallback'];
+  };
+  '/api/google/connect': {
+    get: OperationTypes['startGoogleConnect'];
+  };
+  '/api/google/disconnect': {
+    post: OperationTypes['disconnectGoogle'];
+  };
+  '/api/google/forget': {
+    post: OperationTypes['forgetGoogleConnection'];
+  };
+  '/api/google/import': {
+    post: OperationTypes['importFromGoogle'];
+  };
+  '/api/google/properties': {
+    get: OperationTypes['listGoogleProperties'];
+  };
+  '/api/google/status': {
+    get: OperationTypes['getGoogleStatus'];
+    put: OperationTypes['updateGoogleStatus'];
+  };
+  '/api/heartbeat': {
+    get: OperationTypes['getHeartbeat'];
+  };
+  '/api/me/pinned-sites': {
+    get: OperationTypes['getPinnedSites'];
+    post: OperationTypes['togglePinnedSite'];
+    put: OperationTypes['setPinnedSites'];
+  };
+  '/api/openapi': {
+    get: OperationTypes['getOpenApiSpec'];
+  };
+  '/api/pulse/settings/sso': {
+    get: OperationTypes['getSsoSettings'];
+    put: OperationTypes['updateSsoSettings'];
+  };
+  '/api/pulse/websites/{websiteId}/privacy/visitor/erase': {
+    post: OperationTypes['erasePrivacyVisitor'];
+  };
+  '/api/scripts/telemetry': {
+    get: OperationTypes['getTelemetryScript'];
+  };
+  '/api/share/{slug}/authenticate': {
+    post: OperationTypes['authenticateShare'];
+  };
+  '/api/teams/invites': {
+    get: OperationTypes['listTeamInvites'];
+    post: OperationTypes['createTeamInvite'];
+  };
+  '/api/teams/invites/accept': {
+    post: OperationTypes['acceptTeamInvite'];
+  };
+  '/api/teams/invites/{inviteId}': {
+    delete: OperationTypes['deleteTeamInvite'];
+  };
+  '/api/teams/invites/{inviteId}/resend': {
+    post: OperationTypes['resendTeamInvite'];
+  };
+  '/api/websites/{websiteId}/goals/scroll-depth': {
+    get: OperationTypes['getWebsiteScrollDepthGoals'];
+    post: OperationTypes['createWebsiteScrollDepthGoal'];
+    delete: OperationTypes['deleteWebsiteScrollDepthGoal'];
+  };
+  '/api/websites/{websiteId}/google-ads': {
+    get: OperationTypes['getWebsiteGoogleAds'];
+  };
+  '/api/websites/{websiteId}/gtm-snippet': {
+    get: OperationTypes['getWebsiteGtmSnippet'];
+  };
+  '/api/websites/{websiteId}/search-console': {
+    get: OperationTypes['getWebsiteSearchConsole'];
+  };
+  '/api/websites/{websiteId}/shields': {
+    get: OperationTypes['getWebsiteShields'];
+    post: OperationTypes['createWebsiteShield'];
+    delete: OperationTypes['deleteWebsiteShield'];
+  };
+  '/api/websites/{websiteId}/tracker-config': {
+    get: OperationTypes['getWebsiteTrackerConfig'];
+  };
+  '/api/websites/{websiteId}/verify-install': {
+    post: OperationTypes['verifyWebsiteInstall'];
   };
 }
 
@@ -4313,7 +4767,7 @@ export interface GetWebsiteRecorderConfigInput {
 
 export interface GetWebsiteReplayInput {
   websiteId: string;
-  replayId: string;
+  visitId: string;
   [key: string]: unknown;
 }
 
@@ -4361,7 +4815,7 @@ export interface GetWebsiteReplaysInput {
 
 export interface GetWebsiteReplaySavedInput {
   websiteId: string;
-  replayId: string;
+  savedId: string;
   [key: string]: unknown;
 }
 
@@ -4943,7 +5397,7 @@ export interface ResetWebsiteInput {
 
 export interface SaveWebsiteReplayInput {
   websiteId: string;
-  replayId: string;
+  savedId: string;
   [key: string]: unknown;
 }
 
@@ -5743,11 +6197,6 @@ export interface UpdateShareInput {
   [key: string]: unknown;
 }
 
-export interface GetSubscriptionInput {
-  teamId?: QueryValue;
-  [key: string]: unknown;
-}
-
 export interface LoginInput {
   [key: string]: unknown;
 }
@@ -6400,6 +6849,286 @@ export interface PostPublicGapsCaptchaVerifyInput {
   [key: string]: unknown;
 }
 
+export interface SetGlobalTwoFactorRequirementInput {
+  [key: string]: unknown;
+}
+
+export interface ListAdminEmailLogInput {
+  status?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface AddEmailSuppressionInput {
+  [key: string]: unknown;
+}
+
+export interface RemoveEmailSuppressionInput {
+  email?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface ListAdminTeamsInput {
+  [key: string]: unknown;
+}
+
+export interface SetAdminTeamTwoFactorRequirementInput {
+  teamId: string;
+  [key: string]: unknown;
+}
+
+export interface ListAdminUsersInput {
+  search?: QueryValue;
+  page?: QueryValue;
+  pageSize?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetAdminUserTwoFactorInput {
+  userId: string;
+  [key: string]: unknown;
+}
+
+export interface SetAdminUserTwoFactorRequirementInput {
+  userId: string;
+  [key: string]: unknown;
+}
+
+export interface ResetAdminUserTwoFactorInput {
+  userId: string;
+  [key: string]: unknown;
+}
+
+export interface ListAdminWebsitesInput {
+  [key: string]: unknown;
+}
+
+export interface StartGoogleSignInInput {
+  [key: string]: unknown;
+}
+
+export interface GoogleSignInCallbackInput {
+  code?: QueryValue;
+  state?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface StartOidcSignInInput {
+  [key: string]: unknown;
+}
+
+export interface OidcSignInCallbackInput {
+  code?: QueryValue;
+  state?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetAuthProvidersInput {
+  [key: string]: unknown;
+}
+
+export interface SamlAssertionConsumerServiceInput {
+  [key: string]: unknown;
+}
+
+export interface StartSamlLoginInput {
+  [key: string]: unknown;
+}
+
+export interface PostSamlLoginInput {
+  [key: string]: unknown;
+}
+
+export interface GetSamlMetadataInput {
+  [key: string]: unknown;
+}
+
+export interface GetDashboardInput {
+  [key: string]: unknown;
+}
+
+export interface SaveDashboardInput {
+  [key: string]: unknown;
+}
+
+export interface GoogleConnectCallbackInput {
+  code?: QueryValue;
+  state?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface StartGoogleConnectInput {
+  websiteId?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface DisconnectGoogleInput {
+  [key: string]: unknown;
+}
+
+export interface ForgetGoogleConnectionInput {
+  [key: string]: unknown;
+}
+
+export interface ImportFromGoogleInput {
+  [key: string]: unknown;
+}
+
+export interface ListGooglePropertiesInput {
+  websiteId?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetGoogleStatusInput {
+  websiteId?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface UpdateGoogleStatusInput {
+  websiteId?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetHeartbeatInput {
+  [key: string]: unknown;
+}
+
+export interface GetPinnedSitesInput {
+  [key: string]: unknown;
+}
+
+export interface TogglePinnedSiteInput {
+  [key: string]: unknown;
+}
+
+export interface SetPinnedSitesInput {
+  [key: string]: unknown;
+}
+
+export interface GetOpenApiSpecInput {
+  [key: string]: unknown;
+}
+
+export interface GetSsoSettingsInput {
+  [key: string]: unknown;
+}
+
+export interface UpdateSsoSettingsInput {
+  [key: string]: unknown;
+}
+
+export interface LookupPrivacyVisitorInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface ErasePrivacyVisitorInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetTelemetryScriptInput {
+  [key: string]: unknown;
+}
+
+export interface AuthenticateShareInput {
+  slug: string;
+  [key: string]: unknown;
+}
+
+export interface ListTeamInvitesInput {
+  teamId?: QueryValue;
+  websiteId?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface CreateTeamInviteInput {
+  [key: string]: unknown;
+}
+
+export interface AcceptTeamInviteInput {
+  [key: string]: unknown;
+}
+
+export interface DeleteTeamInviteInput {
+  inviteId: string;
+  [key: string]: unknown;
+}
+
+export interface ResendTeamInviteInput {
+  inviteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetWebsiteScrollDepthGoalsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface CreateWebsiteScrollDepthGoalInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface DeleteWebsiteScrollDepthGoalInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetWebsiteGoogleAdsInput {
+  websiteId: string;
+  days?: QueryValue;
+  customerId?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetWebsiteGtmSnippetInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface CreateSavedReplayInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface DeleteSavedReplayInput {
+  websiteId: string;
+  savedId: string;
+  [key: string]: unknown;
+}
+
+export interface GetWebsiteSearchConsoleInput {
+  websiteId: string;
+  days?: QueryValue;
+  siteUrl?: QueryValue;
+  [key: string]: unknown;
+}
+
+export interface GetWebsiteShieldsInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface CreateWebsiteShieldInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface DeleteWebsiteShieldInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface GetWebsiteTrackerConfigInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
+export interface VerifyWebsiteInstallInput {
+  websiteId: string;
+  [key: string]: unknown;
+}
+
 export interface OperationInputs {
   createWebsite: CreateWebsiteInput;
   createWebsiteAnnotation: CreateWebsiteAnnotationInput;
@@ -6627,7 +7356,6 @@ export interface OperationInputs {
   getShare: GetShareInput;
   getShareBySlug: GetShareBySlugInput;
   updateShare: UpdateShareInput;
-  getSubscription: GetSubscriptionInput;
   login: LoginInput;
   logout: LogoutInput;
   sso: SsoInput;
@@ -6749,6 +7477,65 @@ export interface OperationInputs {
   postPublicGapsCaptchaChallenge: PostPublicGapsCaptchaChallengeInput;
   postPublicGapsCaptchaValidate: PostPublicGapsCaptchaValidateInput;
   postPublicGapsCaptchaVerify: PostPublicGapsCaptchaVerifyInput;
+  setGlobalTwoFactorRequirement: SetGlobalTwoFactorRequirementInput;
+  listAdminEmailLog: ListAdminEmailLogInput;
+  addEmailSuppression: AddEmailSuppressionInput;
+  removeEmailSuppression: RemoveEmailSuppressionInput;
+  listAdminTeams: ListAdminTeamsInput;
+  setAdminTeamTwoFactorRequirement: SetAdminTeamTwoFactorRequirementInput;
+  listAdminUsers: ListAdminUsersInput;
+  getAdminUserTwoFactor: GetAdminUserTwoFactorInput;
+  setAdminUserTwoFactorRequirement: SetAdminUserTwoFactorRequirementInput;
+  resetAdminUserTwoFactor: ResetAdminUserTwoFactorInput;
+  listAdminWebsites: ListAdminWebsitesInput;
+  startGoogleSignIn: StartGoogleSignInInput;
+  googleSignInCallback: GoogleSignInCallbackInput;
+  startOidcSignIn: StartOidcSignInInput;
+  oidcSignInCallback: OidcSignInCallbackInput;
+  getAuthProviders: GetAuthProvidersInput;
+  samlAssertionConsumerService: SamlAssertionConsumerServiceInput;
+  startSamlLogin: StartSamlLoginInput;
+  postSamlLogin: PostSamlLoginInput;
+  getSamlMetadata: GetSamlMetadataInput;
+  getDashboard: GetDashboardInput;
+  saveDashboard: SaveDashboardInput;
+  googleConnectCallback: GoogleConnectCallbackInput;
+  startGoogleConnect: StartGoogleConnectInput;
+  disconnectGoogle: DisconnectGoogleInput;
+  forgetGoogleConnection: ForgetGoogleConnectionInput;
+  importFromGoogle: ImportFromGoogleInput;
+  listGoogleProperties: ListGooglePropertiesInput;
+  getGoogleStatus: GetGoogleStatusInput;
+  updateGoogleStatus: UpdateGoogleStatusInput;
+  getHeartbeat: GetHeartbeatInput;
+  getPinnedSites: GetPinnedSitesInput;
+  togglePinnedSite: TogglePinnedSiteInput;
+  setPinnedSites: SetPinnedSitesInput;
+  getOpenApiSpec: GetOpenApiSpecInput;
+  getSsoSettings: GetSsoSettingsInput;
+  updateSsoSettings: UpdateSsoSettingsInput;
+  lookupPrivacyVisitor: LookupPrivacyVisitorInput;
+  erasePrivacyVisitor: ErasePrivacyVisitorInput;
+  getTelemetryScript: GetTelemetryScriptInput;
+  authenticateShare: AuthenticateShareInput;
+  listTeamInvites: ListTeamInvitesInput;
+  createTeamInvite: CreateTeamInviteInput;
+  acceptTeamInvite: AcceptTeamInviteInput;
+  deleteTeamInvite: DeleteTeamInviteInput;
+  resendTeamInvite: ResendTeamInviteInput;
+  getWebsiteScrollDepthGoals: GetWebsiteScrollDepthGoalsInput;
+  createWebsiteScrollDepthGoal: CreateWebsiteScrollDepthGoalInput;
+  deleteWebsiteScrollDepthGoal: DeleteWebsiteScrollDepthGoalInput;
+  getWebsiteGoogleAds: GetWebsiteGoogleAdsInput;
+  getWebsiteGtmSnippet: GetWebsiteGtmSnippetInput;
+  createSavedReplay: CreateSavedReplayInput;
+  deleteSavedReplay: DeleteSavedReplayInput;
+  getWebsiteSearchConsole: GetWebsiteSearchConsoleInput;
+  getWebsiteShields: GetWebsiteShieldsInput;
+  createWebsiteShield: CreateWebsiteShieldInput;
+  deleteWebsiteShield: DeleteWebsiteShieldInput;
+  getWebsiteTrackerConfig: GetWebsiteTrackerConfigInput;
+  verifyWebsiteInstall: VerifyWebsiteInstallInput;
 }
 
 export type OperationInput<K extends OperationId> = OperationInputs[K];

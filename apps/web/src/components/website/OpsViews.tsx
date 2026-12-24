@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, FileUp, Play, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
@@ -191,7 +192,7 @@ export function PrivacyView({ websiteId }: { websiteId: string }) {
                   : " Choose a period and old raw data is removed on the scheduler, or only when you ask."}
               </p>
               <div className="field" style={{ marginBottom: 12 }}>
-                <label>Keep raw data</label>
+                <span className="field-label">Keep raw data</span>
                 <CustomSelect label="Retention period" value={String(data.retentionDays)}
                   options={RETENTION_OPTIONS.some((o) => o.value === String(data.retentionDays))
                     ? RETENTION_OPTIONS
@@ -206,10 +207,10 @@ export function PrivacyView({ websiteId }: { websiteId: string }) {
                   ? `${formatNumber(data.wouldDeleteEvents)} events are already older than the cutoff${data.cutoffAt ? ` (${new Date(data.cutoffAt).toLocaleDateString()})` : ""}.`
                   : "No cutoff is set."}
                 {data.nextAutoCleanupAt
-                  ? ` Next automatic cleanup is due ${new Date(data.nextAutoCleanupAt).toLocaleString()}.`
+                  ? ` Next automatic cleanup is due ${formatDateTime(data.nextAutoCleanupAt)}.`
                   : ""}
                 {data.lastCleanupAt
-                  ? ` Last cleanup ${new Date(data.lastCleanupAt).toLocaleString()}.`
+                  ? ` Last cleanup ${formatDateTime(data.lastCleanupAt)}.`
                   : " No cleanup has run yet."}
               </p>
               <Button variant="outline" disabled={busy || !data.retentionDays}
@@ -227,7 +228,7 @@ export function PrivacyView({ websiteId }: { websiteId: string }) {
                 edit this website can export, and every export is written to the audit log.
               </p>
               <div className="field" style={{ marginBottom: 12 }}>
-                <label>Range</label>
+                <span className="field-label">Range</span>
                 <CustomSelect label="Export range" value={exportRange}
                   options={[
                     { value: "7", label: "Last 7 days" },
@@ -323,7 +324,7 @@ export function PrivacyView({ websiteId }: { websiteId: string }) {
                     {auditRows.map((row) => (
                       <tr key={row.id}>
                         <td style={{ whiteSpace: "nowrap" }}>
-                          {new Date(row.createdAt).toLocaleString(undefined, {
+                          {formatDateTime(row.createdAt, {
                             month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                           })}
                         </td>
@@ -470,7 +471,7 @@ export function ImportView({ websiteId }: { websiteId: string }) {
         <section className="card" aria-label="Import a file">
           <h2 style={{ fontSize: 16, marginTop: 0 }}>Import</h2>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label>File format</label>
+            <span className="field-label">File format</span>
             <CustomSelect label="Import preset" value={preset}
               onChange={(value) => { setPreset(value); setPreview(null); }}
               options={(data?.presets || [
@@ -579,7 +580,7 @@ export function ImportView({ websiteId }: { websiteId: string }) {
                   {data.history.map((row) => (
                     <tr key={row.id}>
                       <td style={{ whiteSpace: "nowrap" }}>
-                        {new Date(row.createdAt).toLocaleString(undefined, {
+                        {formatDateTime(row.createdAt, {
                           month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                         })}
                       </td>
@@ -802,7 +803,7 @@ export function ExportsView({ websiteId }: { websiteId: string }) {
                     <td>{DESTINATION_LABELS[job.destination] || job.destination}</td>
                     <td>{job.format.toUpperCase()}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      {job.lastRunAt ? new Date(job.lastRunAt).toLocaleString(undefined, {
+                      {job.lastRunAt ? formatDateTime(job.lastRunAt, {
                         month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                       }) : "Never"}
                     </td>
@@ -812,6 +813,8 @@ export function ExportsView({ websiteId }: { websiteId: string }) {
                     </td>
                     <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                       <Button variant="outline" size="sm" disabled={!job.enabled || running === job.id}
+                        title={!job.enabled ? "This job is switched off. Turn it on to run it."
+                          : running === job.id ? "This job is already running" : undefined}
                         onClick={() => run(job)}>
                         <Play size={14} /> {running === job.id ? "Running" : "Run now"}
                       </Button>{" "}
@@ -850,7 +853,7 @@ export function ExportsView({ websiteId }: { websiteId: string }) {
                 {logs.map((log) => (
                   <tr key={log.id}>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      {new Date(log.createdAt).toLocaleString(undefined, {
+                      {formatDateTime(log.createdAt, {
                         month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                       })}
                     </td>
@@ -893,7 +896,7 @@ export function ExportsView({ websiteId }: { websiteId: string }) {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginBottom: 12 }}>
             <div className="field">
-              <label>Destination</label>
+              <span className="field-label">Destination</span>
               <CustomSelect label="Export destination" value={form.destination} minWidth={150}
                 options={[
                   { value: "local", label: "Local folder" },
@@ -903,7 +906,7 @@ export function ExportsView({ websiteId }: { websiteId: string }) {
                 onChange={(v) => setForm({ ...form, destination: v })} />
             </div>
             <div className="field">
-              <label>Format</label>
+              <span className="field-label">Format</span>
               <CustomSelect label="Export format" value={form.format} minWidth={150}
                 options={[
                   { value: "ndjson", label: "NDJSON" },
@@ -1003,7 +1006,7 @@ export function ExportsView({ websiteId }: { websiteId: string }) {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12, marginBottom: 12 }}>
             <div className="field">
-              <label>Lookback</label>
+              <span className="field-label">Lookback</span>
               <CustomSelect label="Export lookback" value={form.lookbackDays} minWidth={150}
                 options={[
                   { value: "1", label: "Last 1 day" },
@@ -1015,7 +1018,7 @@ export function ExportsView({ websiteId }: { websiteId: string }) {
                 onChange={(v) => setForm({ ...form, lookbackDays: v })} />
             </div>
             <div className="field">
-              <label>Schedule</label>
+              <span className="field-label">Schedule</span>
               <CustomSelect label="Export schedule" value={form.scheduleHours} minWidth={150}
                 options={[
                   { value: "0", label: "Manual only" },

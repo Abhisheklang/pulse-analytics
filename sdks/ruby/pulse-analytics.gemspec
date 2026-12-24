@@ -1,6 +1,6 @@
 Gem::Specification.new do |spec|
   spec.name = "pulse-analytics"
-  spec.version = "0.1.0"
+  spec.version = "1.2.4"
   spec.summary = "Ruby SDK for Pulse analytics."
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.0"

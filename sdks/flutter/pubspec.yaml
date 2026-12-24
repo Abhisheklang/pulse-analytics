@@ -1,6 +1,6 @@
 name: pulse_analytics
 description: Flutter SDK for Pulse analytics.
-version: 0.1.0
+version: 1.2.4
 homepage: https://github.com/Abhisheklang/pulse-analytics
 
 environment:

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db";
 import { badRequest, errorResponse, readJson } from "@/server/errors";
-import { audit, mailSettings, requireAdmin } from "@/server/pulse";
+import { audit, encryptSmtpPassword, mailSettings, requireAdmin } from "@/server/pulse";
 
 export async function GET(req: Request) {
   try {
@@ -30,6 +30,7 @@ export async function PUT(req: Request) {
     const data = { ...body.data };
     // A masked password sent back unchanged keeps the stored one.
     if (data.smtpPassword === "••••••••") delete data.smtpPassword;
+    else if (data.smtpPassword) data.smtpPassword = encryptSmtpPassword(data.smtpPassword);
     await prisma.pulseSettings.upsert({
       where: { id: 1 }, create: { id: 1, ...data }, update: data,
     });

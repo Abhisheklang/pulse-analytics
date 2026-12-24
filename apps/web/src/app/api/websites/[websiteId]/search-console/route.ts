@@ -33,7 +33,8 @@ export const GET = websiteRoute(async ({ websiteId, query, user }) => {
   }
   const days = Math.min(Math.max(Number(query.get("days")) || 28, 1), 365);
   const { token } = await googleAccessToken(websiteId);
-  const sites = await listSearchConsoleSites(token).catch(() => []);
+  const sites = await listSearchConsoleSites(token)
+    .catch((error) => { console.error("Search Console site list failed", error); return []; });
   const siteUrl = query.get("siteUrl") || connection.searchConsoleSite
     || sites[0]?.siteUrl || null;
   if (!siteUrl) {
@@ -58,7 +59,7 @@ export const GET = websiteRoute(async ({ websiteId, query, user }) => {
     }),
     querySearchConsole({
       token, siteUrl, startDate, endDate, dimensions: [], rowLimit: 1,
-    }).catch(() => []),
+    }).catch((error) => { console.error("Search Console totals failed", error); return []; }),
   ]);
   const totals = totalsRows[0]
     ? {

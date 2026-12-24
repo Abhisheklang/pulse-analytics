@@ -27,7 +27,7 @@ import java.util.function.BiConsumer;
  * session cache token returned by the server is kept in memory only.
  */
 public final class Pulse implements AutoCloseable {
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "1.2.4";
 
     /** FNV-1a over UTF-8 bytes, mapped to [0, 1). Deterministic. */
     public static double hashRatio(String text) {

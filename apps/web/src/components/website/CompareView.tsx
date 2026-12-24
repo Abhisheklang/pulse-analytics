@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { CustomSelect, DateRangePicker } from "@pulse/ui";
 import { api, formatDuration, formatNumber } from "@/lib/api";
 import { filterQuery, rangeQuery } from "@/lib/filters";
@@ -50,7 +50,7 @@ function CompareChart({ current, previous }: { current: Point[]; previous: Point
           return (
             <g key={f}>
               <line x1={padLeft} x2={width - 12} y1={y} y2={y} stroke="#d9d9d9" />
-              <text x={padLeft - 8} y={y + 4} textAnchor="end" fontSize="12" fill="#838383">
+              <text x={padLeft - 8} y={y + 4} textAnchor="end" fontSize="12" fill="var(--muted)">
                 {Math.round(max * f).toLocaleString()}
               </text>
             </g>
@@ -71,7 +71,7 @@ function CompareChart({ current, previous }: { current: Point[]; previous: Point
                   stroke="#f59e0b" strokeWidth="2.5" />
               )}
               {i % labelEvery === 0 && (
-                <text x={x + barW / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="#838383">
+                <text x={x + barW / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="var(--muted)">
                   {new Date(point.x).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                 </text>
               )}

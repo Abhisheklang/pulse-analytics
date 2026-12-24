@@ -45,7 +45,7 @@ for (const label of [
   "Wallboard mode", "Transfer this website", "Organisation API keys",
   "API usage", "Saved segments", "Rage clicks in replays",
   "Replay masking controls", "Visitors affected", "Regressed",
-  "Load timing phases", "Timezone and hour format",
+  "Load timing phases", "Time preferences",
   "Live count in browser tab", "Command palette",
 ]) {
   check(`surface: ${label}`, gaps.includes(label));
@@ -62,7 +62,7 @@ check("wallboard query note", gaps.includes("?wallboard=1"));
 check("live widget embed code", gaps.includes("/embed/live/"));
 check("api usage projection", gaps.includes("Projected month end"));
 check("empty states present", (gaps.match(/emptyTitle=/g) || []).length >= 15);
-check("tolerant fetch returns null", gaps.includes("catch {\n    return null;"));
+check("fetch failures surface with retry", gaps.includes("error={") && gaps.includes("Not saved:"));
 check("custom pickers only", gaps.includes("CustomSelect")
   && !/<select[\s>]/.test(gaps) && !/type="(date|time|datetime-local)"/.test(gaps));
 check("no em dashes", !gaps.includes("\u2014") && !shell.includes("More tools\u2014"));

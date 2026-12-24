@@ -22,6 +22,12 @@ RUN npm run build
 # dependency closure from the install above into its own folder, so
 # the runtime image carries that and nothing else from dev tooling.
 RUN node scripts/collect-prisma-cli.mjs /migrate/node_modules
+# Compile the seed to plain JavaScript so the runtime image can run it
+# with node alone. The TypeScript source needs tsx, a devDependency the
+# runtime stage does not carry.
+RUN node node_modules/typescript/bin/tsc apps/web/prisma/seed.ts \
+  --outDir /seed --module commonjs --target es2022 \
+  --moduleResolution node --esModuleInterop --skipLibCheck
 
 FROM node:22-bookworm-slim AS runtime
 WORKDIR /app
@@ -37,6 +43,7 @@ COPY --from=build --chown=node:node /app/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=node:node /app/apps/web/public ./apps/web/public
 COPY --from=build --chown=node:node /app/apps/web/prisma ./apps/web/prisma
+COPY --from=build --chown=node:node /seed/seed.js ./apps/web/prisma/seed.js
 COPY --from=build --chown=node:node /migrate/node_modules ./migrate/node_modules
 COPY --chown=node:node docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh

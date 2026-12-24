@@ -4,6 +4,7 @@ import {
 } from "crypto";
 import { prisma } from "./db";
 import { ApiError } from "./errors";
+import { appSecret } from "./app-secret";
 
 // Two-factor sign-in with authenticator codes (TOTP, RFC 6238): 30 second
 // steps, 6 digits, SHA-1, one step of clock drift either way. Secrets are
@@ -59,13 +60,7 @@ export function totpCode(secretBase32: string, counter: number) {
 }
 
 function encryptionKey() {
-  const value = process.env.APP_SECRET;
-  if (process.env.NODE_ENV === "production" && (!value || value.length < 32)) {
-    throw new Error("APP_SECRET must be set to a long random value in production");
-  }
-  return createHash("sha256")
-    .update(`pulse-two-factor:${value || "pulse-development-secret"}`)
-    .digest();
+  return createHash("sha256").update(`pulse-two-factor:${appSecret()}`).digest();
 }
 
 export function encryptSecret(secret: string) {
@@ -171,7 +166,7 @@ async function clearFailures(userId: string) {
     where: { userId },
     create: { userId, failures: 0, lockedUntil: null },
     update: { failures: 0, lockedUntil: null },
-  }).catch(() => undefined);
+  }).catch((error) => console.error("Two-factor failure clear failed", error));
 }
 
 // Checks a 6 digit code against a secret. Returns the matched time counter,

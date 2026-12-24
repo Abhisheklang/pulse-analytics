@@ -7,6 +7,8 @@ import { badRequest, forbidden, notFound, unauthorized } from "./errors";
 import { canCreateInTeam, canUpdateEntity, teamRank, teamRoleOf } from "./auth";
 import { assertPublicUrl, assertUrlShape } from "./netguard";
 import { audit, parseCsv, uuidFromString } from "./wave5";
+import { appSecret } from "./app-secret";
+import { buildSandboxSql, SqlSandboxError } from "./sql-sandbox";
 import { deliver } from "./pulse";
 import {
   sendWebPush, truncateUtf8, validatePushSubscription, vapidPublicKey,
@@ -73,11 +75,7 @@ const cleanObj = (v: unknown): Body => asObj(cleanJson(v));
 // import credentials live only for one request, CAPTCHA secrets are
 // hashed and shown once.
 function secretKey() {
-  const value = process.env.APP_SECRET;
-  if (process.env.NODE_ENV === "production" && (!value || value.length < 32)) {
-    throw new Error("APP_SECRET must be set to a long random value in production");
-  }
-  return createHash("sha256").update(`pulse-gaps:${value || "pulse-development-secret"}`).digest();
+  return createHash("sha256").update(`pulse-gaps:${appSecret()}`).digest();
 }
 export function encryptGapSecret(plain: string) {
   const iv = randomBytes(12);
@@ -294,7 +292,7 @@ async function recordExposure(websiteId: string, flag: FlagRow, subjectId: strin
       variant: result.variant, properties: cleanObj(properties) as object,
     },
     update: {},
-  }).catch(() => undefined);
+  }).catch((error) => console.error("Flag exposure record failed", error));
 }
 
 export async function evaluateFlagsForSubject(websiteId: string, subjectId: string,
@@ -324,7 +322,7 @@ const presentGroup = (g: {
   createdAt: g.createdAt.toISOString(), updatedAt: g.updatedAt.toISOString(),
 });
 
-export async function assignGroupMember(websiteId: string, input: Body) {
+export async function assignGroupMember(websiteId: string, input: Body, options: { publicCaller?: boolean } = {}) {
   const groupType = str(input.groupType, 60) || "company";
   const groupKey = str(input.groupKey, 200);
   const distinctId = str(input.distinctId, 200);
@@ -335,7 +333,9 @@ export async function assignGroupMember(websiteId: string, input: Body) {
       websiteId, groupType, groupKey,
       name: str(input.name, 200) || null, properties: cleanObj(input.properties) as object,
     },
-    update: {
+    // Public tracker callers may create a group and join it, but never
+    // overwrite properties an operator or an earlier identify stored.
+    update: options.publicCaller ? {} : {
       ...(input.name !== undefined ? { name: str(input.name, 200) || null } : {}),
       ...(input.properties !== undefined
         ? { properties: cleanObj(input.properties) as object } : {}),
@@ -347,7 +347,7 @@ export async function assignGroupMember(websiteId: string, input: Body) {
       websiteId, groupId: group.id, distinctId,
       properties: cleanObj(input.memberProperties) as object,
     },
-    update: input.memberProperties !== undefined
+    update: !options.publicCaller && input.memberProperties !== undefined
       ? { properties: cleanObj(input.memberProperties) as object } : {},
   });
   return { group: presentGroup(group), member: { id: member.id, distinctId, joinedAt: member.joinedAt.toISOString() } };
@@ -767,7 +767,7 @@ async function runImport(websiteId: string, body: Body, user: User) {
     await prisma.pulseImportJob.update({
       where: { id: job.id },
       data: { status: "failed", lastError: "Import failed while writing events" },
-    }).catch(() => undefined);
+    }).catch((updateError) => console.error("Import job failure update failed", updateError));
     throw error;
   }
 }
@@ -1009,7 +1009,7 @@ async function fireRule(rule: NotificationRuleRow, websiteName: string, event: {
           await prisma.pulseNotificationRule.update({
             where: { id: rule.id },
             data: { config: { ...config, subscriptions: kept } as object },
-          }).catch(() => undefined);
+          }).catch((error) => console.error("Dead push subscription cleanup failed", error));
           status = `${status}; removed ${dead.size} dead subscription${dead.size === 1 ? "" : "s"}`.slice(0, 300);
         }
       }
@@ -1029,10 +1029,10 @@ async function fireRule(rule: NotificationRuleRow, websiteName: string, event: {
       websiteId: rule.websiteId, ruleId: rule.id,
       status, delivered, message: message.slice(0, 1000), payload: payload as object,
     },
-  }).catch(() => undefined);
+  }).catch((error) => console.error("Notification log write failed", error));
   await prisma.pulseNotificationRule.update({
     where: { id: rule.id }, data: { lastFiredAt: new Date() },
-  }).catch(() => undefined);
+  }).catch((error) => console.error("Notification rule update failed", error));
   return { ruleId: rule.id, delivered, status, message };
 }
 
@@ -1401,6 +1401,17 @@ export async function handleGapRoute(args: {
   const route = path.join("/");
   const resource = path[0] || "overview";
   const write = method !== "GET" && !READ_ONLY_POSTS.has(route);
+  // Operator resources are session-only for API keys, write keys included:
+  // organisation keys, transfer, notification and CAPTCHA secrets, import
+  // credentials, tracker and account settings, replay data. Data surfaces
+  // (flags, groups, counters, segments, sql, ai) stay key-accessible.
+  const KEY_CLOSED_RESOURCES = new Set([
+    "notifications", "captcha", "imports", "api-keys", "transfer", "org",
+    "settings", "tracker", "replay",
+  ]);
+  if (user.authVia === "api-key" && KEY_CLOSED_RESOURCES.has(resource)) {
+    throw forbidden("API keys cannot be used here. Sign in with your account instead.");
+  }
   await assertGapKeyAccess(user, website, resource, write);
   if (write || (method === "GET" && SENSITIVE.has(resource))) {
     if (!(await canUpdateEntity(user, website))) {
@@ -1861,7 +1872,7 @@ export async function handleGapRoute(args: {
       const timezone = str(body.timezone, 60) || "UTC";
       try { new Intl.DateTimeFormat("en", { timeZone: timezone }); }
       catch { throw badRequest("That timezone name is not recognised"); }
-      const hourFormat = num(body.hourFormat, 24) === 12 ? 12 : 24;
+      const hourFormat = body.hourFormat === "language" || body.hourFormat === 0 ? 0 : body.hourFormat === "12h" || num(body.hourFormat, 24) === 12 ? 12 : 24;
       const row = await prisma.user.update({
         where: { id: user.id }, data: { timezone, hourFormat },
         select: { timezone: true, hourFormat: true },
@@ -2108,7 +2119,7 @@ export async function handleGapRoute(args: {
       const timezone = str(body.timezone, 60) || "UTC";
       try { new Intl.DateTimeFormat("en", { timeZone: timezone }); }
       catch { throw badRequest("That timezone name is not recognised"); }
-      const hourFormat = num(body.hourFormat, 24) === 12 ? 12 : 24;
+      const hourFormat = body.hourFormat === "language" || body.hourFormat === 0 ? 0 : body.hourFormat === "12h" || num(body.hourFormat, 24) === 12 ? 12 : 24;
       await prisma.user.update({
         where: { id: user.id }, data: { timezone, hourFormat },
       });
@@ -2135,20 +2146,21 @@ export async function handleGapRoute(args: {
     return { sql };
   }
   if (route === "sql" && method === "POST") {
-    const raw = str(body.sql, 2000).trim().replace(/;+\s*$/, "");
-    if (!/^select\s/i.test(raw) || /;|--|\/\*|\bunion\b|\bjoin\b|\(select/i.test(raw)) {
-      throw badRequest("Only a single read-only SELECT over pageviews, events or sessions runs here");
+    // The query text is parsed against an allowlist grammar and rebuilt
+    // with literals as parameters; it is never executed as written. The
+    // only tables are pageviews, events and sessions, pre-scoped to this
+    // website, so view-only members and guests cannot reach user, API
+    // key, share or any other table.
+    let built;
+    try {
+      built = buildSandboxSql(str(body.sql, 2000));
+    } catch (error) {
+      if (error instanceof SqlSandboxError) throw badRequest(error.message);
+      throw error;
     }
-    const from = raw.match(/\bfrom\s+(pageviews|events|sessions)\b/i);
-    if (!from) throw badRequest("Query pageviews, events or sessions");
-    const table = from[1].toLowerCase();
-    const source = table === "sessions"
-      ? `(SELECT country, region, city, browser, os, device, channel, isp, organization, created_at FROM session WHERE website_id = $1::uuid) sessions`
-      : `(SELECT url_path AS path, event_name, referrer_domain, hostname, created_at FROM website_event WHERE website_id = $1::uuid${table === "pageviews" ? " AND event_type = 1" : " AND event_type = 2"}) ${table}`;
-    let query = raw.replace(/\bfrom\s+(pageviews|events|sessions)\b/i, () => `FROM ${source}`);
-    if (!/\blimit\s+\d+/i.test(query)) query += " LIMIT 500";
-    query = query.replace(/\blimit\s+(\d+)/i, (_m, n) => `LIMIT ${Math.min(Number(n), 500)}`);
-    const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(query, websiteId);
+    const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      built.text, websiteId, ...built.values,
+    );
     return rows.map((row) => Object.fromEntries(
       Object.entries(row).map(([k, v]) => [k, typeof v === "bigint" ? Number(v) : v]),
     ));
@@ -2172,6 +2184,21 @@ export async function handlePublicGapRoute(args: {
     if (!websiteId) throw badRequest("Add the website id");
     const website = await prisma.website.findFirst({ where: { id: websiteId, deletedAt: null } });
     if (!website) throw notFound("Website not found");
+    // Browser callers from another site cannot write flag, group or
+    // counter state for this website. A missing Origin (server-side
+    // callers) is allowed; the rate limit and small public steps are
+    // the brake there, the same trust model as tracker ingestion.
+    if (method === "POST" && origin && website.domain) {
+      let originHost = "";
+      try { originHost = new URL(origin).hostname.toLowerCase(); } catch { originHost = ""; }
+      const domain = website.domain.toLowerCase()
+        .replace(/^https?:\/\//, "").split("/")[0].split(":")[0]
+        .replace(/^www\./, "");
+      const host = originHost.replace(/^www\./, "");
+      if (host && host !== domain && !host.endsWith(`.${domain}`)) {
+        throw forbidden("That origin cannot write for this website");
+      }
+    }
     return website;
   };
 
@@ -2208,7 +2235,7 @@ export async function handlePublicGapRoute(args: {
   }
   if (route === "groups/identify" && method === "POST") {
     const website = await requireWebsite();
-    return assignGroupMember(website.id, body);
+    return assignGroupMember(website.id, body, { publicCaller: true });
   }
   if (route === "counters" && method === "POST") {
     const website = await requireWebsite();
@@ -2217,7 +2244,7 @@ export async function handlePublicGapRoute(args: {
     const mode = str(body.mode, 20) || "increment";
     if (mode === "set") throw forbidden("Setting a counter needs a signed-in request");
     return adjustCounter(website.id, {
-      ...body, amount: clamp(num(body.amount, 1), -100, 100),
+      ...body, amount: clamp(num(body.amount, 1), -10, 10),
     });
   }
   if (route === "ai/ingest" && method === "POST") {
@@ -2297,7 +2324,14 @@ export async function handlePublicGapRoute(args: {
     const challenge = await prisma.pulseCaptchaChallenge.findFirst({
       where: { id: isUuid(str(claims.c, 60)) ? str(claims.c, 60) : "00000000-0000-4000-a000-000000000000", projectId: project.id },
     });
-    return { ok: Boolean(challenge?.solvedAt) };
+    if (!challenge?.solvedAt) return { ok: false };
+    // Single use: consuming the challenge means the same token cannot
+    // verify twice. The delete is the atomic claim, so two concurrent
+    // verifies cannot both succeed.
+    const consumed = await prisma.pulseCaptchaChallenge.deleteMany({
+      where: { id: challenge.id, solvedAt: { not: null } },
+    });
+    return { ok: consumed.count === 1 };
   }
 
   throw notFound("That public gaps endpoint does not exist");

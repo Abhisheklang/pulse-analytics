@@ -8,7 +8,9 @@ import {
 } from "./operations.js";
 import type { PulseOperationMethods } from "./methods.js";
 
-export const API_VERSION = "3.5.0";
+// The Pulse release this client was generated for. It moves with the
+// package version and the OpenAPI document version.
+export const API_VERSION = "1.2.4";
 export const DEFAULT_BASE_URL = "http://localhost:3000";
 export const API_KEY_HEADER = "x-pulse-api-key";
 

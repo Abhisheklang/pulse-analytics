@@ -1,8 +1,11 @@
 "use client";
+import { copyText, COPY_FAILED } from "./pulse-shared";
+import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Copy, SearchCheck, TriangleAlert } from "lucide-react";
 import { Button } from "@pulse/ui";
 import { api } from "@/lib/api";
+import { Toggle } from "./Shares";
 
 type VerifyResult = {
   verdict: string;
@@ -84,7 +87,7 @@ export function VerifyInstallPanel({ websiteId, domain }: {
               : result.scriptFound ? "found, but not with this website id" : "not found"}</li>
             <li>Events in the last day: {result.eventsLastDay.toLocaleString()}</li>
             <li>Last event: {result.lastEventAt
-              ? `${new Date(result.lastEventAt).toLocaleString()}${result.lastEventHostname ? ` from ${result.lastEventHostname}` : ""}`
+              ? `${formatDateTime(result.lastEventAt)}${result.lastEventHostname ? ` from ${result.lastEventHostname}` : ""}`
               : "none yet"}</li>
             {result.fetchError && <li>Fetch problem: {result.fetchError}</li>}
           </ul>
@@ -119,8 +122,8 @@ export function GtmInstallPanel({ websiteId }: { websiteId: string }) {
 
   async function copy() {
     if (!snippet) return;
-    await navigator.clipboard.writeText(snippet.tag).catch(() => undefined);
-    setCopied(true);
+    if (await copyText(snippet.tag)) { setCopied(true); setError(""); }
+    else { setCopied(false); setError(COPY_FAILED); }
   }
 
   return (
@@ -130,11 +133,8 @@ export function GtmInstallPanel({ websiteId }: { websiteId: string }) {
         If your site already runs Google Tag Manager, add Pulse as a custom
         HTML tag instead of editing the page.
       </p>
-      <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <input type="checkbox" checked={hashRouting}
-          onChange={(e) => setHashRouting(e.target.checked)} />
-        My site routes with the hash, like #/settings
-      </label>
+      <Toggle checked={hashRouting} onChange={setHashRouting}
+        label="My site routes with the hash, like #/settings" />
       {error && <p role="alert">{error}</p>}
       {snippet && (
         <>

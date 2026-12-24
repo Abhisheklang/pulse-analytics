@@ -7,7 +7,7 @@
 import { Pulse } from "@pulselytics/node";
 
 export function createPulseClient(config) {
-  return new Pulse({ userAgent: "pulse-nuxt-sdk/0.1.0", ...config });
+  return new Pulse({ userAgent: "pulse-nuxt-sdk/1.2.4", ...config });
 }
 
 export function createPulsePlugin(config = {}) {
@@ -48,7 +48,7 @@ export function createPulseServerHandler(config = {}) {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "user-agent": "pulse-nuxt-sdk/0.1.0",
+        "user-agent": "pulse-nuxt-sdk/1.2.4",
         ...(config.apiKey ? { "x-pulse-api-key": config.apiKey } : {}),
       },
       body: typeof body === "string" ? body : JSON.stringify(body || {}),

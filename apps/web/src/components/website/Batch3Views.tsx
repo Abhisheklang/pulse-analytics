@@ -4,7 +4,7 @@ import { CustomSelect } from "@pulse/ui";
 import { api, formatDuration, formatNumber } from "@/lib/api";
 import { StatCells } from "@/components/AnalyticsControls";
 import { LoadError } from "@/components/Reports";
-import { Notice, PageHead, PeriodPicker } from "@/components/pulse-shared";
+import { Notice, PageHead, PeriodPicker, tabListKeyDown } from "@/components/pulse-shared";
 
 // Search keywords, engagement and monthly cohorts.
 
@@ -226,7 +226,7 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
             { label: "Form submissions", value: formatNumber(data.totals.formSubmissions) },
           ]} />
           <div role="tablist" aria-label="Engagement sections"
-            style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+            style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }} onKeyDown={tabListKeyDown}>
             {ENGAGEMENT_TABS.map((item) => (
               <button key={item.value} role="tab" type="button"
                 aria-selected={tab === item.value}

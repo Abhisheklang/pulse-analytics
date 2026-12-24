@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/db";
 import { getWebsiteForUser, requireUser } from "@/server/auth";
-import { errorResponse, notFound, readJson } from "@/server/errors";
+import { errorResponse, notFound } from "@/server/errors";
 type Ctx = { params: Promise<{ websiteId: string }> };
 export async function POST(req: Request, ctx: Ctx) {
   try {

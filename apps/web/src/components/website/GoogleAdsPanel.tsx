@@ -64,7 +64,8 @@ export function GoogleAdsPanel({ websiteId }: { websiteId: string }) {
     await api("/api/google/status", {
       method: "PUT",
       body: JSON.stringify({ websiteId, adsCustomerId: value }),
-    }).catch(() => undefined);
+    }).catch((err) => setError(
+      `Google Ads account choice could not be saved: ${err instanceof Error ? err.message : "the server did not answer"}`));
   };
 
   return (

@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { Plus, SlidersHorizontal, X } from "lucide-react";
 import { Button, Dialog } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";

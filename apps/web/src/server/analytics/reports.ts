@@ -2,7 +2,7 @@ import { z } from "zod";
 import { prisma } from "../db";
 import { badRequest, notFound } from "../errors";
 import { mapChunked } from "../parallel";
-import { buildWhere, bucketSeries, METRIC_COLUMNS, parsePaging, parseRange, Range } from "./index";
+import { buildWhere, bucketSeries, METRIC_COLUMNS, ownColumn, parsePaging, parseRange, Range } from "./index";
 
 // Saved reports (goals and funnels) plus the computed report reads:
 // journeys, retention, attribution, breakdown, UTM, revenue, performance,
@@ -720,10 +720,10 @@ export async function breakdown(website: WebsiteRef, params: URLSearchParams) {
     .split(",").map((f) => f.trim()).filter(Boolean).slice(0, 4);
   if (!fields.length) throw badRequest("Pick at least one field");
   for (const field of fields) {
-    if (!METRIC_COLUMNS[field]) throw badRequest(`Unknown breakdown field: ${field}`);
+    if (!ownColumn(METRIC_COLUMNS, field)) throw badRequest(`Unknown breakdown field: ${field}`);
   }
   const { where, values } = await buildWhere(website.id, range, params, website.resetAt);
-  const selects = fields.map((f, i) => `COALESCE(${METRIC_COLUMNS[f]}, '') AS f${i}`).join(", ");
+  const selects = fields.map((f, i) => `COALESCE(${ownColumn(METRIC_COLUMNS, f)}, '') AS f${i}`).join(", ");
   const groups = fields.map((_, i) => `f${i}`).join(", ");
   const limit = Math.min(200, Math.max(1, Number(params.get("limit") || 50) || 50));
   const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
@@ -771,7 +771,7 @@ export async function utmMetrics(website: WebsiteRef, params: URLSearchParams) {
     }));
   };
   if (type) {
-    const column = UTM_FIELDS[type];
+    const column = ownColumn(UTM_FIELDS, type);
     if (!column) throw badRequest(`Unknown UTM field: ${type}`);
     return run(column);
   }
@@ -884,7 +884,7 @@ const REVENUE_DIMENSIONS: Record<string, string> = {
 export async function revenueMetrics(website: WebsiteRef, params: URLSearchParams) {
   const range = parseRange(params);
   const type = params.get("type") || "path";
-  const column = REVENUE_DIMENSIONS[type];
+  const column = ownColumn(REVENUE_DIMENSIONS, type);
   if (!column) throw badRequest(`Unknown revenue breakdown: ${type}`);
   const currency = params.get("currency") || "USD";
   const { where, values } = await buildWhere(website.id, range, params, website.resetAt);
@@ -1026,7 +1026,7 @@ const PERFORMANCE_DIMENSIONS: Record<string, string> = {
 export async function performanceMetrics(website: WebsiteRef, params: URLSearchParams) {
   const range = parseRange(params);
   const type = params.get("type") || "path";
-  const column = PERFORMANCE_DIMENSIONS[type];
+  const column = ownColumn(PERFORMANCE_DIMENSIONS, type);
   if (!column) throw badRequest(`Unknown performance breakdown: ${type}`);
   const { where, values } = await buildWhere(website.id, range, params, website.resetAt);
   const selects = VITALS.map((v) =>

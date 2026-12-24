@@ -6,7 +6,7 @@ import { ArrowLeft, KeyRound, BadgeCheck, BarChart3, Bell, Bug, CircleDot, Cross
 import { Button, CustomSelect, Dialog, Logo } from "@pulse/ui";
 import { api, Me, Team, Website } from "@/lib/api";
 import { applyAppearance, TwoFactorSetupFlow } from "./AccountScreens";
-import { LanguagePicker, LanguageProvider, useT } from "@/i18n";
+import { useT } from "@/i18n";
 import KeyboardShortcuts from "./KeyboardShortcuts";
 import { CommandPalette, TabLiveCount } from "./website/GapViews";
 
@@ -22,6 +22,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [setupBanner, setSetupBanner] = useState(false);
   const [websites, setWebsites] = useState<Website[]>([]);
+  const [shellError, setShellError] = useState("");
   const websiteMatch = pathname.match(/^\/websites\/([0-9a-f-]{36})/);
   const websiteId = websiteMatch && !pathname.endsWith("/settings") ? websiteMatch[1] : null;
   const settingsContext = pathname.startsWith("/settings")
@@ -37,16 +38,24 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     api<Me>("/api/me").then(setMe).catch(() => router.push("/login"));
-    api<Team[]>("/api/teams").then(setTeams).catch(() => undefined);
-    api<Website[]>("/api/websites").then(setWebsites).catch(() => undefined);
+    const loadFailed = (what: string) => (err: unknown) => setShellError(
+      `${what} could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}. Reload the page to try again.`);
+    api<Team[]>("/api/teams").then(setTeams).catch(loadFailed("Your teams"));
+    api<Website[]>("/api/websites").then(setWebsites).catch(loadFailed("Your websites"));
     api<{ dismissed: boolean; complete: boolean }>("/api/pulse/onboarding")
       .then((state) => setSetupBanner(!state.dismissed && !state.complete))
-      .catch(() => undefined);
+      .catch(loadFailed("Setup status"));
   }, [router]);
 
   const logout = async () => {
-    await api("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-    router.push("/login");
+    try {
+      await api("/api/auth/logout", { method: "POST" });
+      router.push("/login");
+    } catch (err) {
+      setShellError(`Log out did not finish: ${
+        err instanceof Error ? err.message : "the server did not answer"
+      }. You may still be signed in on this device. Try again before leaving it.`);
+    }
   };
 
   const changePassword = async () => {
@@ -57,6 +66,10 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ currentPassword, newPassword }),
       });
       setMe(result.user);
+      /* Screens behind the dialog loaded while the account was still
+         restricted and show stale errors and empty lists. Reload so
+         they fetch again with the restriction lifted. */
+      window.location.reload();
     } catch (error) {
       setPwError(error instanceof Error ? error.message : "Could not change password");
     }
@@ -86,9 +99,10 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     ? WEBSITE_SECTIONS[pathname.split("/")[3] || ""] || ""
     : "";
   const breadcrumb = websiteId
-    ? ["Websites", currentWebsite?.name || "Website", websiteSection].filter(Boolean).join(" / ")
+    ? [t("Websites"), currentWebsite?.name || "Website",
+      websiteSection ? t(websiteSection) : ""].filter(Boolean).join(" / ")
     : pathname.startsWith("/teams/") && pathname.split("/")[2]
-      ? ["Teams", teams.find((team) => team.id === pathname.split("/")[2])?.name || "Team"].join(" / ")
+      ? [t("Teams"), teams.find((team) => team.id === pathname.split("/")[2])?.name || "Team"].join(" / ")
       : null;
 
   const navLink = (href: string, label: string, Icon: typeof Globe) => (
@@ -108,7 +122,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       <CommandPalette websiteId={websiteId} />
       {websiteId && <TabLiveCount websiteId={websiteId} />}
       <header className="topbar">
-        <button className="btn quiet sm hamburger" aria-label="Open navigation" onClick={() => setNavOpen(!navOpen)}>
+        <button type="button" className="btn quiet sm hamburger" aria-label={t(navOpen ? "Close navigation" : "Open navigation")} aria-expanded={navOpen} onClick={() => setNavOpen(!navOpen)}>
           <Menu size={18} />
         </button>
         <span className="mobile-brand"><Logo size={24} /> pulse</span>
@@ -119,10 +133,9 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         )}
         <span className="spacer" />
         {me?.username === "demo" && <span className="small muted topbar-user">{me.displayName || me.username}</span>}
-        <LanguagePicker />
         <Button variant="quiet" size="sm" onClick={logout} aria-label={t("Log out")}><LogOut size={16} /> <span className="logout-label">{t("Log out")}</span></Button>
       </header>
-      {navOpen && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setNavOpen(false)} />}
+      {navOpen && <button type="button" className="nav-backdrop" aria-label={t("Close navigation")} onClick={() => setNavOpen(false)} />}
       <div className="body-grid">
         <aside className={`sidebar ${navOpen ? "open" : ""}`}>
           <div className="brand-row"><Logo /> pulse</div>
@@ -130,7 +143,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             {settingsContext ? (
               <>
                 {navLink("/websites", "Back", ArrowLeft)}
-                <div className="nav-heading">Settings</div>
+                <div className="nav-heading">{t("Settings")}</div>
                 {navLink("/settings/preferences", "Preferences", SlidersHorizontal)}
                 {navLink("/settings/profile", "Profile", User)}
                 {navLink("/settings/teams", "Teams", UsersRound)}
@@ -141,7 +154,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             ) : adminContext ? (
               <>
                 {navLink("/websites", "Back", ArrowLeft)}
-                <div className="nav-heading">Admin</div>
+                <div className="nav-heading">{t("Admin")}</div>
                 {navLink("/admin/users", "Users", Users)}
                 {navLink("/admin/websites", "Websites", Globe)}
                 {navLink("/admin/teams", "Teams", UsersRound)}
@@ -153,12 +166,12 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             ) : websiteId ? (
               <>
                 {navLink("/websites", "Back", ArrowLeft)}
-                <div className="nav-heading">Pulse</div>
+                <div className="nav-heading">{t("Pulse")}</div>
                 {navLink(`/websites/${websiteId}/insights`, "Insights", Lightbulb)}
                 {navLink(`/websites/${websiteId}/ask`, "Ask Pulse", MessageCircleQuestion)}
                 {navLink(`/websites/${websiteId}/alerts`, "Alerts", Bell)}
                 {navLink(`/websites/${websiteId}/reports`, "Scheduled reports", Mail)}
-                <div className="nav-heading">Traffic</div>
+                <div className="nav-heading">{t("Traffic")}</div>
                 {navLink(`/websites/${websiteId}`, "Overview", BarChart3)}
                 {navLink(`/websites/${websiteId}/events`, "Events", MousePointerClick)}
                 {navLink(`/websites/${websiteId}/sessions`, "Sessions", Users)}
@@ -167,7 +180,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 {navLink(`/websites/${websiteId}/compare`, "Compare", GitCompareArrows)}
                 {navLink(`/websites/${websiteId}/breakdown`, "Breakdown", Table2)}
                 {navLink(`/websites/${websiteId}/searches`, "Search keywords", Search)}
-                <div className="nav-heading">Behavior</div>
+                <div className="nav-heading">{t("Behavior")}</div>
                 {navLink(`/websites/${websiteId}/goals`, "Goals", Target)}
                 {navLink(`/websites/${websiteId}/funnels`, "Funnels", Waypoints)}
                 {navLink(`/websites/${websiteId}/journeys`, "Journeys", Route)}
@@ -175,11 +188,11 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 {navLink(`/websites/${websiteId}/heatmaps`, "Heatmaps", Flame)}
                 {navLink(`/websites/${websiteId}/engagement`, "Engagement", MousePointerClick)}
                 {navLink(`/websites/${websiteId}/replays`, "Replays", Play)}
-                <div className="nav-heading">Audience</div>
+                <div className="nav-heading">{t("Audience")}</div>
                 {navLink(`/websites/${websiteId}/segments`, "Segments", Layers)}
                 {navLink(`/websites/${websiteId}/cohorts`, "Cohorts", CircleDot)}
                 {navLink(`/websites/${websiteId}/monthly-cohorts`, "Monthly cohorts", Repeat)}
-                <div className="nav-heading">Growth</div>
+                <div className="nav-heading">{t("Growth")}</div>
                 {navLink(`/websites/${websiteId}/ads`, "Ads", Megaphone)}
                 {navLink(`/websites/${websiteId}/utm`, "UTM", Megaphone)}
                 {navLink(`/websites/${websiteId}/campaign-links`, "Campaign links", Link2)}
@@ -187,14 +200,14 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 {navLink(`/websites/${websiteId}/revenue-tracking`, "Revenue tracking", Wallet)}
                 {navLink(`/websites/${websiteId}/revenue`, "Revenue", Wallet)}
                 {navLink(`/websites/${websiteId}/attribution`, "Attribution", GitCompareArrows)}
-                <div className="nav-heading">Monitoring</div>
+                <div className="nav-heading">{t("Monitoring")}</div>
                 {navLink(`/websites/${websiteId}/uptime`, "Uptime", HeartPulse)}
                 {navLink(`/websites/${websiteId}/vitals`, "Web vitals", Gauge)}
                 {navLink(`/websites/${websiteId}/performance`, "Performance", Gauge)}
                 {navLink(`/websites/${websiteId}/errors`, "Errors", Bug)}
                 {navLink(`/websites/${websiteId}/quality`, "Data quality", ShieldCheck)}
                 {navLink(`/websites/${websiteId}/broken-pages`, "Broken pages", Bug)}
-                <div className="nav-heading">Settings</div>
+                <div className="nav-heading">{t("Settings")}</div>
                 {navLink(`/websites/${websiteId}/privacy`, "Privacy and retention", ShieldCheck)}
                 {navLink(`/websites/${websiteId}/import`, "CSV importer", FileUp)}
                 {navLink(`/websites/${websiteId}/badge-webhooks`, "Badge, status and webhooks", BadgeCheck)}
@@ -205,11 +218,11 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             ) : (
               <>
                 <div style={{ padding: "0 4px 10px" }}>
-                  <CustomSelect label="Team context"
+                  <CustomSelect label={t("Team context")}
                     value={pathname.startsWith("/teams/") ? pathname.split("/")[2] : "personal"}
                     onChange={(value) => router.push(value === "personal" ? "/websites" : `/teams/${value}`)}
                     options={[
-                      { value: "personal", label: "Personal" },
+                      { value: "personal", label: t("Personal") },
                       ...teams.map((team) => ({ value: team.id, label: team.name })),
                     ]} />
                 </div>
@@ -218,12 +231,12 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                 {navLink("/websites", "Websites", Globe)}
                 {navLink("/links", "Links", Link2)}
                 {navLink("/pixels", "Pixels", Crosshair)}
-                <div className="nav-heading">Pulse</div>
+                <div className="nav-heading">{t("Pulse")}</div>
                 {navLink("/rollup", "Roll-up", BarChart3)}
                 {navLink("/compare-websites", "Compare websites", GitCompareArrows)}
                 {navLink("/dashboards", "Custom dashboards", LayoutGrid)}
                 {navLink("/getting-started", "Getting started", ListChecks)}
-                <div className="nav-heading">Workspace</div>
+                <div className="nav-heading">{t("Workspace")}</div>
                 {navLink("/teams", "Teams", UsersRound)}
                 {navLink("/settings/preferences", "Settings", Settings)}
                 {me?.role === "admin" && navLink("/admin/users", "Admin", ShieldCheck)}
@@ -233,28 +246,40 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </nav>
         </aside>
         <main className="content">
+          {shellError && (
+            <div className="card" role="alert" style={{ marginTop: 16, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+              <span style={{ flex: 1, minWidth: 220 }}>{shellError}</span>
+              <Button variant="outline" size="sm" onClick={() => window.location.reload()}>{t("Retry")}</Button>
+              <Button variant="quiet" size="sm" onClick={() => setShellError("")}>{t("Dismiss")}</Button>
+            </div>
+          )}
           {setupBanner && pathname !== "/getting-started" && (
             <div className="card" role="status" style={{
               marginTop: 16, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center",
             }}>
               <span style={{ flex: 1, minWidth: 220 }}>
-                <strong>Getting started.</strong>{" "}
+                <strong>{t("Getting started")}.</strong>{" "}
                 <span className="muted">A few setup steps are still open.</span>
               </span>
-              <Link href="/getting-started" className="btn outline sm">Open checklist</Link>
+              <Link href="/getting-started" className="btn outline sm">{t("Open checklist")}</Link>
               <Button variant="quiet" size="sm" onClick={async () => {
-                setSetupBanner(false);
-                await api("/api/pulse/onboarding", {
-                  method: "PUT", body: JSON.stringify({ dismissed: true }),
-                }).catch(() => undefined);
-              }}>Dismiss</Button>
+                try {
+                  await api("/api/pulse/onboarding", {
+                    method: "PUT", body: JSON.stringify({ dismissed: true }),
+                  });
+                  setSetupBanner(false);
+                } catch (err) {
+                  setShellError(`The setup reminder could not be dismissed: ${
+                    err instanceof Error ? err.message : "the server did not answer"}.`);
+                }
+              }}>{t("Dismiss")}</Button>
             </div>
           )}
           {children}
         </main>
       </div>
       {me?.twoFactorSetupRequired && !me?.passwordChangeRequired && (
-        <Dialog title="Set up two-factor sign-in"
+        <Dialog title={t("Set up two-factor sign-in")} dismissible={false}
           description="Two-factor sign-in is required for your account. Set it up to continue."
           onClose={() => undefined} width={560}>
           <TwoFactorSetupFlow onDone={() => {
@@ -264,20 +289,26 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         </Dialog>
       )}
       {me?.passwordChangeRequired && (
-        <Dialog title="Set a new password" description="This account still uses its first password. Choose a new one to continue." onClose={() => undefined}>
+        <Dialog title={t("Set a new password")} dismissible={false} description="This account still uses its first password. Choose a new one to continue." onClose={() => undefined}>
+          <form onSubmit={(e) => { e.preventDefault(); changePassword(); }}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="current-password">Current password</label>
+            <label htmlFor="current-password">{t("Current password")}</label>
             <input id="current-password" className="input" type="password" value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="new-password">New password</label>
+            <label htmlFor="new-password">{t("New password")}</label>
             <input id="new-password" className="input" type="password" value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" />
             <p className="muted small">At least 8 characters.</p>
           </div>
-          {pwError && <p className="error-text">{pwError}</p>}
-          <Button variant="primary" onClick={changePassword}>Save new password</Button>
+          {pwError && <p className="error-text" role="alert">{pwError}</p>}
+          <Button variant="primary" type="submit"
+            disabled={!currentPassword || newPassword.length < 8}
+            title={newPassword.length < 8 ? "Use at least 8 characters" : undefined}>
+            {t("Save new password")}
+          </Button>
+          </form>
         </Dialog>
       )}
     </div>
@@ -285,5 +316,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 }
 
 export default function Shell({ children }: { children: React.ReactNode }) {
-  return <LanguageProvider><ShellInner>{children}</ShellInner></LanguageProvider>;
+  /* LanguageProvider lives in the root layout so sign-in, share and
+     status screens share the same language state as the shell. */
+  return <ShellInner>{children}</ShellInner>;
 }

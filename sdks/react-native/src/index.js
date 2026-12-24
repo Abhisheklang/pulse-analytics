@@ -11,7 +11,7 @@ const OPT_OUT_KEY = "pulse-opt-out";
 export class PulseReactNative extends Pulse {
   constructor(config = {}) {
     super({
-      userAgent: "pulse-react-native-sdk/0.1.0",
+      userAgent: "pulse-react-native-sdk/1.2.4",
       flushIntervalMs: 10000,
       ...config,
     });

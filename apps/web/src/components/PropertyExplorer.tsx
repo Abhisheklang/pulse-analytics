@@ -24,6 +24,7 @@ export default function PropertyExplorer({ websiteId, scope, query, eventName }:
   const [numeric, setNumeric] = useState<NumericStats | null>(null);
   const [series, setSeries] = useState<{ x: string; value: number }[]>([]);
   const [error, setError] = useState("");
+  const [detailError, setDetailError] = useState("");
 
   const base = scope === "event"
     ? `/api/websites/${websiteId}/event-data`
@@ -49,17 +50,19 @@ export default function PropertyExplorer({ websiteId, scope, query, eventName }:
   useEffect(() => {
     if (!property) { setPivot([]); setNumeric(null); setSeries([]); return; }
     const propQuery = `${query}${eventQuery}&property=${encodeURIComponent(property)}`;
-    api<PivotRow[]>(`${pivotBase}?${propQuery}&limit=12`).then(setPivot).catch(() => setPivot([]));
+    api<PivotRow[]>(`${pivotBase}?${propQuery}&limit=12`).then((rows) => { setPivot(rows); setDetailError(""); })
+      .catch((err) => setDetailError(`Property values could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
     if (field?.dataType === 2) {
-      api<NumericStats>(`${seriesBase}/numeric-stats?${propQuery}`).then(setNumeric).catch(() => setNumeric(null));
+      api<NumericStats>(`${seriesBase}/numeric-stats?${propQuery}`).then(setNumeric)
+        .catch((err) => setDetailError(`Numeric stats could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
       api<{ x: string; total: number }[]>(`${seriesBase}/numeric-series?${propQuery}`)
         .then((rows) => setSeries(rows.map((r) => ({ x: r.x, value: r.total }))))
-        .catch(() => setSeries([]));
+        .catch((err) => setDetailError(`Property series could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
     } else if (field?.dataType === 4) {
       setNumeric(null);
       api<{ x: string; count: number }[]>(`${seriesBase}/date-series?${propQuery}`)
         .then((rows) => setSeries(rows.map((r) => ({ x: r.x, value: r.count }))))
-        .catch(() => setSeries([]));
+        .catch((err) => setDetailError(`Property series could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
     } else if (field?.dataType === 5) {
       setNumeric(null);
       api<{ x: string; value: string; count: number }[]>(`${seriesBase}/array-series?${propQuery}`)
@@ -71,7 +74,7 @@ export default function PropertyExplorer({ websiteId, scope, query, eventName }:
             .sort((a, b) => b.count - a.count));
           setSeries([]);
         })
-        .catch(() => setSeries([]));
+        .catch((err) => setDetailError(`Property series could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
     } else {
       setNumeric(null);
       api<{ x: string; value: string; count: number }[]>(`${seriesBase}/property-series?${propQuery}`)
@@ -80,19 +83,20 @@ export default function PropertyExplorer({ websiteId, scope, query, eventName }:
           for (const row of rows) byBucket.set(row.x, (byBucket.get(row.x) || 0) + row.count);
           setSeries([...byBucket.entries()].sort().map(([x, value]) => ({ x, value })));
         })
-        .catch(() => setSeries([]));
+        .catch((err) => setDetailError(`Property series could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
     }
     // field is derived from fields and property, both covered by property.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [property, fields, base, pivotBase, seriesBase, query, eventQuery]);
 
-  if (error) return <p className="error-text">{error}</p>;
+  if (error) return <p className="error-text" role="alert">{error}</p>;
   if (!fields.length) {
     return <div className="empty">No {scope} properties in this range yet</div>;
   }
 
   return (
     <div>
+      {detailError && <p className="error-text" role="alert">{detailError}</p>}
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
         <CustomSelect label="Property" value={property} minWidth={200}
           options={fields.map((f) => ({ value: f.key, label: `${f.key} (${TYPE_LABELS[f.dataType] || "Text"})` }))}

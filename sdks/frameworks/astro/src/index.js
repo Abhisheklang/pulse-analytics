@@ -6,7 +6,7 @@
 import { Pulse } from "@pulselytics/node";
 
 export function createPulseClient(config) {
-  return new Pulse({ userAgent: "pulse-astro-sdk/0.1.0", ...config });
+  return new Pulse({ userAgent: "pulse-astro-sdk/1.2.4", ...config });
 }
 
 function attr(value) {

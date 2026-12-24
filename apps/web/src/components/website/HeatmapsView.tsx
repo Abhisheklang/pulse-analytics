@@ -57,7 +57,7 @@ export function HeatmapsView({ websiteId }: { websiteId: string }) {
       <section className="card" style={{ marginBottom: 16 }} aria-label="Heatmap settings">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="field" style={{ flex: 1, minWidth: 220 }}>
-            <label>Page</label>
+            <span className="field-label">Page</span>
             <CustomSelect label="Heatmap page" value={page} minWidth={280}
               options={pages.length
                 ? pages.map((p) => ({ value: p.path, label: `${p.path} (${formatNumber(p.clicks + p.scrolls)})` }))
@@ -65,7 +65,7 @@ export function HeatmapsView({ websiteId }: { websiteId: string }) {
               onChange={setPage} />
           </div>
           <div className="field">
-            <label>Screen width</label>
+            <span className="field-label">Screen width</span>
             <CustomSelect label="Screen width" value={width}
               options={[
                 { value: "desktop", label: "Desktop" },
@@ -74,7 +74,7 @@ export function HeatmapsView({ websiteId }: { websiteId: string }) {
               ]} onChange={setWidth} />
           </div>
           <div className="field">
-            <label>View</label>
+            <span className="field-label">View</span>
             <CustomSelect label="Heatmap view" value={mode}
               options={[
                 { value: "clicks", label: "Clicks" },

@@ -1,4 +1,5 @@
 "use client";
+import { formatTime } from "@/i18n";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { Button } from "@pulse/ui";
@@ -41,7 +42,7 @@ export default function ConsolePage({ params }: { params: Promise<{ websiteId: s
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error?.message || `Collection answered ${res.status}`);
-      const line = `${new Date().toLocaleTimeString()} ${label} accepted`;
+      const line = `${formatTime(new Date())} ${label} accepted`;
       setLog((rows) => [line, ...rows].slice(0, 12));
       setNotice(`${label} sent. It should appear in Realtime and the overview within a few seconds.`);
     } catch (err) {

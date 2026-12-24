@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -164,7 +165,7 @@ export function GoogleImportPanel({ websiteId }: { websiteId: string }) {
           {propertiesError && <p className="error-text" role="alert">{propertiesError}</p>}
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "end" }}>
             <div className="field">
-              <label>GA4 property</label>
+              <span className="field-label">GA4 property</span>
               <CustomSelect label="GA4 property" value={propertyId}
                 options={properties.length
                   ? properties.map((p) => ({
@@ -176,7 +177,7 @@ export function GoogleImportPanel({ websiteId }: { websiteId: string }) {
                 onChange={setPropertyId} minWidth={260} />
             </div>
             <div className="field">
-              <label>Date range</label>
+              <span className="field-label">Date range</span>
               <CustomSelect label="Date range" value={range} options={RANGES}
                 onChange={setRange} minWidth={170} />
             </div>
@@ -210,7 +211,7 @@ export function GoogleImportPanel({ websiteId }: { websiteId: string }) {
                 <tbody>
                   {status.history.map((row) => (
                     <tr key={row.id}>
-                      <td>{new Date(row.createdAt).toLocaleString()}</td>
+                      <td>{formatDateTime(row.createdAt)}</td>
                       <td className="num">{formatNumber(row.rowsImported)}</td>
                       <td className="num">{formatNumber(row.rowsSkipped)}</td>
                     </tr>
