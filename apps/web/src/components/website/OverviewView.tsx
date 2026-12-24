@@ -1,6 +1,6 @@
 "use client";
 import { translate as pulseT } from "../../i18n";
-import { tabListKeyDown } from "@/components/pulse-shared";
+import { SkeletonBlock, SkeletonRows, tabListKeyDown } from "@/components/pulse-shared";
 import { formatDateTime } from "@/i18n";
 import Link from "next/link";
 import {useCallback, useEffect, useState} from "react";
@@ -90,8 +90,9 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
     setLoading(true);
     try {
       const types = [...new Set(PANELS.flatMap((p) => p.tabs.map((t) => t.type)))];
-      const [site, statsData, seriesData, activeData, weeklyData, annotationData, ...metricData] = await Promise.all([
-        api<Website>(`/api/websites/${websiteId}`),
+      /* The site name lands on its own, ahead of the heavier stats. */
+      api<Website>(`/api/websites/${websiteId}`).then(setWebsite).catch(() => undefined);
+      const [statsData, seriesData, activeData, weeklyData, annotationData, ...metricData] = await Promise.all([
         api<Stats>(`/api/websites/${websiteId}/stats?${query}`),
         api<SeriesPoint[]>(`/api/websites/${websiteId}/pageviews?${query}`),
         api<{ visitors: number }>(`/api/websites/${websiteId}/active`),
@@ -99,7 +100,6 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
         api<Annotation[]>(`/api/websites/${websiteId}/annotations?${query}`),
         ...types.map((type) => api<Metric[]>(`/api/websites/${websiteId}/metrics?${query}&type=${type}&limit=8`)),
       ]);
-      setWebsite(site);
       setStats(statsData);
       setSeries(seriesData);
       setActive(activeData.visitors);
@@ -138,13 +138,18 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
       <div className="page-header">
         <div>
           <h1 style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-            {website ? website.name : pulseT("Website")}
-            <span className="small" style={{ color: "var(--success-text)", fontWeight: 600 }}>
-              <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#16a34a", marginRight: 6 }} />
-              {active}  {pulseT("online")}
-</span>
+            {website ? website.name : (
+              <span className="skeleton" role="status" aria-label={pulseT("Loading")}
+                style={{ display: "inline-block", width: 220, height: 30 }} />
+            )}
+            {website && (
+              <span className="small" style={{ color: "var(--success-text)", fontWeight: 600 }}>
+                <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#16a34a", marginRight: 6 }} />
+                {active}  {pulseT("online")}
+              </span>
+            )}
           </h1>
-          <p>{website?.domain || pulseT("Overview")}</p>
+          <p>{website ? website.domain : pulseT("Overview")}</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <AnnotationsButton websiteId={websiteId} onChanged={load} />
@@ -194,6 +199,16 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
         </div>
       )}
 
+      {loading && !stats && !error && (
+        <section className="metrics-bar" aria-label={pulseT("Loading")}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div className="metric-cell" key={i}>
+              <div className="skeleton" style={{ height: 14, width: "60%" }} />
+              <div className="skeleton" style={{ height: 28, width: "45%", marginTop: 10 }} />
+            </div>
+          ))}
+        </section>
+      )}
       {stats && (
         <section className="metrics-bar" aria-label={pulseT("Headline stats")}>
           <div className="metric-cell">
@@ -226,7 +241,7 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
 
       <section className="card" style={{ marginBottom: 16, padding: 24 }} aria-label={pulseT("Traffic chart")}>
         {loading && !series.length
-          ? <div className="empty"> {pulseT("Loading chart")} </div>
+          ? <SkeletonBlock height={280} label={pulseT("Loading chart")} />
           : <TrafficChart data={series} annotations={annotations} />}
       </section>
 
@@ -243,6 +258,7 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
               ))}
             </div>
             <div style={{ paddingTop: 16 }}>
+              {loading && !Object.keys(metrics).length ? <SkeletonRows rows={5} /> : (<>
               {panel.key === "location" && activeTabs[panel.key] === "country" && (
                 <WorldMap rows={metrics.country || []} />
               )}
@@ -266,6 +282,7 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
                 }}>
                  {pulseT("View full breakdown")}
 </button>
+              </>)}
             </div>
           </section>
         ))}
@@ -273,7 +290,9 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
 
       <section className="card" style={{ marginTop: 16 }} aria-label={pulseT("Weekly traffic pattern")}>
         <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("When visitors come")} </h2>
-        <WeeklyHeat grid={weekly} />
+        {loading && !weekly.length
+          ? <SkeletonBlock height={180} />
+          : <WeeklyHeat grid={weekly} />}
       </section>
 
       {expanded && (

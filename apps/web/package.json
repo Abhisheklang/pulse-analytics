@@ -1,9 +1,9 @@
 {
   "dependencies": {
     "@prisma/client": "6.19.0",
-    "@pulse/ui": "1.2.8",
-    "@pulselytics/api-client": "1.2.8",
-    "@pulselytics/mcp": "1.2.8",
+    "@pulse/ui": "1.2.9",
+    "@pulselytics/api-client": "1.2.9",
+    "@pulselytics/mcp": "1.2.9",
     "@xmldom/xmldom": "^0.9.12",
     "jose": "6.1.0",
     "lucide-react": "0.544.0",
@@ -31,5 +31,5 @@
     "seed": "tsx prisma/seed.ts",
     "start": "node scripts/run.mjs start"
   },
-  "version": "1.2.8"
+  "version": "1.2.9"
 }

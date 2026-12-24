@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
 import { formatDateTime, useT } from "@/i18n";
 
-export const PULSE_VERSION = "1.2.8";
+export const PULSE_VERSION = "1.2.9";
 
 /* Copies text and reports whether it really worked. The async clipboard
    API needs a secure origin, which a self-hosted install on plain HTTP
@@ -36,6 +36,26 @@ export async function copyText(value: string): Promise<boolean> {
 }
 
 export const COPY_FAILED = "Copy did not work in this browser. Select the text and copy it by hand.";
+
+/* Placeholder rows while a screen loads. Empty states render only
+   after loading finishes, never as a flash on the way in. */
+export function SkeletonRows({ rows = 4, label }: { rows?: number; label?: string }) {
+  const t = useT();
+  return (
+    <div className="skeleton-rows" role="status" aria-label={label || t("Loading")}>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="skeleton"
+          style={{ height: 18, width: `${92 - (i % 3) * 14}%` }} />
+      ))}
+    </div>
+  );
+}
+
+export function SkeletonBlock({ height = 220, label }: { height?: number; label?: string }) {
+  const t = useT();
+  return <div className="skeleton" role="status" aria-label={label || t("Loading")}
+    style={{ height, width: "100%" }} />;
+}
 
 export function PageHead({ title, description, actions }: {
   title: string; description: string; actions?: React.ReactNode;

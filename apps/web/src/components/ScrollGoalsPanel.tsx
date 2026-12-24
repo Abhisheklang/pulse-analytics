@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button, CustomSelect } from "@pulse/ui";
 import { api } from "@/lib/api";
+import { SkeletonRows } from "./pulse-shared";
 
 type ScrollGoalStat = {
   id: string;
@@ -34,8 +35,10 @@ export function ScrollGoalsPanel({ websiteId }: { websiteId: string }) {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       const data = await api<{ goals: ScrollGoalStat[] }>(
         `/api/websites/${websiteId}/goals/scroll-depth?days=${days}`,
@@ -44,6 +47,8 @@ export function ScrollGoalsPanel({ websiteId }: { websiteId: string }) {
       setError("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : pulseT("Scroll goals could not be loaded"));
+    } finally {
+      setLoading(false);
     }
   }, [websiteId, days]);
 
@@ -98,9 +103,11 @@ export function ScrollGoalsPanel({ websiteId }: { websiteId: string }) {
           onChange={setDays} minWidth={160} />
       </div>
       {error && <p role="alert">{error}</p>}
-      {goals.length === 0 ? (
+      {loading && goals.length === 0 ? (
+        <SkeletonRows rows={3} />
+      ) : goals.length === 0 && !error ? (
         <p> {pulseT("No scroll goals yet. Add one below and it counts recorded visits right away.")} </p>
-      ) : (
+      ) : goals.length === 0 ? null : (
         <ul>
           {goals.map((goal) => (
             <li key={goal.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>

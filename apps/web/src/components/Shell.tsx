@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, KeyRound, BadgeCheck, BarChart3, Bell, Bug, CircleDot, Crosshair, Database, FileUp, Flame, FlaskConical, Gauge, GitCompareArrows, Globe, HeartPulse, Layers, LayoutDashboard, LayoutGrid, Lightbulb, Link2, ListChecks, LogOut, Mail, Megaphone, Menu, MessageCircleQuestion, MousePointerClick, Play, Radio, Repeat, Route, Search, ShieldCheck, Settings, SlidersHorizontal, Table2, Target, User, Users, UsersRound, Wallet, Waypoints } from "lucide-react";
-import { Button, CustomSelect, Dialog, Logo } from "@pulse/ui";
+import { Button, CustomSelect, Logo } from "@pulse/ui";
 import { api, ApiError, Me, Team, Website } from "@/lib/api";
 import { applyAppearance, TwoFactorSetupFlow } from "./AccountScreens";
 import { syncAccountLanguage, useT } from "@/i18n";
@@ -48,6 +48,14 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         setApiDown(true);
       }
     });
+  }, [router]);
+
+  /* Shell data loads only for an unrestricted account. While a first
+     password or two-factor setup is still open, those requests would
+     answer with errors behind the gate screen. */
+  const gated = !me || me.passwordChangeRequired || me.twoFactorSetupRequired;
+  useEffect(() => {
+    if (gated) return;
     const loadFailed = (what: string) => (err: unknown) => setShellError(
       `${what} could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}. Reload the page to try again.`);
     api<Team[]>("/api/teams").then(setTeams).catch(loadFailed("Your teams"));
@@ -55,7 +63,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     api<{ dismissed: boolean; complete: boolean }>("/api/pulse/onboarding")
       .then((state) => setSetupBanner(!state.dismissed && !state.complete))
       .catch(loadFailed("Setup status"));
-  }, [router]);
+  }, [gated]);
 
   const logout = async () => {
     try {
@@ -109,10 +117,10 @@ function ShellInner({ children }: { children: React.ReactNode }) {
     ? WEBSITE_SECTIONS[pathname.split("/")[3] || ""] || ""
     : "";
   const breadcrumb = websiteId
-    ? [t("Websites"), currentWebsite?.name || "Website",
+    ? [t("Websites"), currentWebsite?.name || "",
       websiteSection ? t(websiteSection) : ""].filter(Boolean).join(" / ")
     : pathname.startsWith("/teams/") && pathname.split("/")[2]
-      ? [t("Teams"), teams.find((team) => team.id === pathname.split("/")[2])?.name || "Team"].join(" / ")
+      ? [t("Teams"), teams.find((team) => team.id === pathname.split("/")[2])?.name || ""].filter(Boolean).join(" / ")
       : null;
 
   const navLink = (href: string, label: string, Icon: typeof Globe) => (
@@ -141,6 +149,90 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           <Button variant="primary" onClick={() => window.location.reload()}
             style={{ width: "100%", justifyContent: "center", height: 44 }}>
             {t("Try again")}
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  /* First sign-in gates get a clean screen of their own. The app behind
+     them has nothing loaded yet, so a dialog over empty lists and error
+     banners only reads as broken. */
+  if (!me) {
+    return (
+      <main className="login-wrap">
+        <div className="login-card" role="status" aria-label={t("Loading")}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
+            <Logo size={36} />
+            <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-.01em" }}>pulse</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "28px 0" }}>
+            <span className="spinner" aria-hidden="true" />
+            <span className="muted">{t("Loading")}</span>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (me.passwordChangeRequired) {
+    return (
+      <main className="login-wrap">
+        <div className="login-card">
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
+            <Logo size={36} />
+            <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-.01em" }}>pulse</span>
+          </div>
+          <h1 style={{ fontSize: 24, margin: "0 0 4px" }}>{t("Set a new password")}</h1>
+          <p className="muted" style={{ marginTop: 0, marginBottom: 24 }}>
+            {pulseT("This account still uses its first password. Choose a new one to continue.")}
+          </p>
+          <form onSubmit={(e) => { e.preventDefault(); changePassword(); }}>
+            <div className="field" style={{ marginBottom: 12 }}>
+              <label htmlFor="current-password">{t("Current password")}</label>
+              <input id="current-password" className="input" type="password" value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" />
+            </div>
+            <div className="field" style={{ marginBottom: 12 }}>
+              <label htmlFor="new-password">{t("New password")}</label>
+              <input id="new-password" className="input" type="password" value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" />
+              <p className="muted small"> {pulseT("At least 8 characters.")} </p>
+            </div>
+            {pwError && <p className="error-text" role="alert">{pwError}</p>}
+            <Button variant="primary" type="submit"
+              disabled={!currentPassword || newPassword.length < 8}
+              title={newPassword.length < 8 ? "Use at least 8 characters" : undefined}
+              style={{ width: "100%", justifyContent: "center", height: 44 }}>
+              {t("Save new password")}
+            </Button>
+          </form>
+          <Button variant="quiet" size="sm" onClick={logout} style={{ marginTop: 16 }}>
+            <LogOut size={16} /> {t("Log out")}
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  if (me.twoFactorSetupRequired) {
+    return (
+      <main className="login-wrap">
+        <div className="login-card" style={{ maxWidth: 560 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
+            <Logo size={36} />
+            <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-.01em" }}>pulse</span>
+          </div>
+          <h1 style={{ fontSize: 24, margin: "0 0 4px" }}>{t("Set up two-factor sign-in")}</h1>
+          <p className="muted" style={{ marginTop: 0, marginBottom: 24 }}>
+            {pulseT("Two-factor sign-in is required for your account. Set it up to continue.")}
+          </p>
+          <TwoFactorSetupFlow onDone={() => {
+            setMe({ ...me, twoFactorSetupRequired: false, twoFactorEnabled: true });
+            window.location.reload();
+          }} />
+          <Button variant="quiet" size="sm" onClick={logout} style={{ marginTop: 16 }}>
+            <LogOut size={16} /> {t("Log out")}
           </Button>
         </div>
       </main>
@@ -309,39 +401,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
-      {me?.twoFactorSetupRequired && !me?.passwordChangeRequired && (
-        <Dialog title={t("Set up two-factor sign-in")} dismissible={false}
-          description={pulseT("Two-factor sign-in is required for your account. Set it up to continue.")}
-          onClose={() => undefined} width={560}>
-          <TwoFactorSetupFlow onDone={() => {
-            setMe({ ...me, twoFactorSetupRequired: false, twoFactorEnabled: true });
-            window.location.reload();
-          }} />
-        </Dialog>
-      )}
-      {me?.passwordChangeRequired && (
-        <Dialog title={t("Set a new password")} dismissible={false} description={pulseT("This account still uses its first password. Choose a new one to continue.")} onClose={() => undefined}>
-          <form onSubmit={(e) => { e.preventDefault(); changePassword(); }}>
-          <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="current-password">{t("Current password")}</label>
-            <input id="current-password" className="input" type="password" value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" />
-          </div>
-          <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="new-password">{t("New password")}</label>
-            <input id="new-password" className="input" type="password" value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" />
-            <p className="muted small"> {pulseT("At least 8 characters.")} </p>
-          </div>
-          {pwError && <p className="error-text" role="alert">{pwError}</p>}
-          <Button variant="primary" type="submit"
-            disabled={!currentPassword || newPassword.length < 8}
-            title={newPassword.length < 8 ? "Use at least 8 characters" : undefined}>
-            {t("Save new password")}
-          </Button>
-          </form>
-        </Dialog>
-      )}
     </div>
   );
 }

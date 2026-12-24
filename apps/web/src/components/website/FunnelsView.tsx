@@ -6,6 +6,7 @@ import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
 import { PROPERTY_OPERATOR_OPTIONS } from "@/lib/filters";
 import { LoadError, ProgressBar, ReportHeader, useReportQuery } from "@/components/Reports";
+import { SkeletonRows } from "@/components/pulse-shared";
 
 type PropertyFilter = { scope: "event"; key: string; operator: string; value?: string };
 type Step = { type: "page" | "event"; value: string; propertyFilters?: PropertyFilter[] };
@@ -35,9 +36,11 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
   ]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     if (!ready) return;
+    setLoading(true);
     try {
       const [rows, statRows] = await Promise.all([
         api<Funnel[]>(`/api/websites/${websiteId}/funnels`),
@@ -48,6 +51,8 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : pulseT("Could not load funnels"));
+    } finally {
+      setLoading(false);
     }
   }, [websiteId, query, ready]);
 
@@ -124,7 +129,13 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
         actions={<Button variant="primary" onClick={openAdd}><Plus size={16} />  {pulseT("Add funnel")} </Button>} />
       <LoadError error={error} onRetry={load} />
 
-      {!funnels.length
+      {loading && !funnels.length
+        ? (
+          <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Loading")}>
+            <SkeletonRows rows={5} />
+          </section>
+        )
+        : !funnels.length && !error
         ? (
           <section className="card empty">
             <Waypoints size={28} style={{ color: "var(--muted)" }} />
@@ -132,6 +143,8 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
             <Button variant="primary" onClick={openAdd}><Plus size={16} />  {pulseT("Add funnel")} </Button>
           </section>
         )
+        : !funnels.length
+        ? null
         : funnels.map((funnel) => {
           const stat = stats.find((s) => s.id === funnel.id);
           return (

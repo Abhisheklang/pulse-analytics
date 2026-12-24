@@ -94,7 +94,7 @@ export default function SharePage({ slug, path, embed = false }: {
   const [passwordError, setPasswordError] = useState("");
   const [checking, setChecking] = useState(false);
   const [navOpen, setNavOpen] = useState(true);
-  const [theme, setTheme] = useState("system");
+  const [theme, setTheme] = useState<string | null>(null);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [timezone, setTimezone] = useState("local");
   const [range, setRange] = useState(() => presetRange("30d"));
@@ -142,7 +142,7 @@ export default function SharePage({ slug, path, embed = false }: {
         setShare(result.share);
         setEntity(result.entity);
         const pinned = result.share.parameters?.theme;
-        setTheme(pinned && pinned !== "system" ? pinned : "system");
+        setTheme(pinned && pinned !== "system" ? pinned : null);
         setTimezone(window.localStorage.getItem("pulse_timezone") || "local");
       } catch (err) {
         window.sessionStorage.removeItem("pulse_share_token");
@@ -159,11 +159,13 @@ export default function SharePage({ slug, path, embed = false }: {
   }, [slug, embed]);
 
   useEffect(() => {
-    /* Accent comes from the saved appearance; theme may be pinned by
-       the share owner, which wins over the saved theme here. */
+    /* Accent and theme come from the saved appearance, applied before
+       paint in the root layout. A theme pinned by the share owner wins
+       here. With no pin, the visitor theme stays as it is, so opening
+       a shared view never flips a dark screen to light. */
+    if (!theme) return;
     applyAppearance();
-    if (theme === "system") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = theme;
   }, [theme]);
 
   // Disallowed sub-paths bounce back to the share root.

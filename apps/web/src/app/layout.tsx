@@ -29,7 +29,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale: Locale = saved && LOCALES.includes(saved)
     ? saved as Locale : "en";
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        {/* Saved theme and accent apply before first paint, so a dark
+            screen never flashes light while the app loads. This mirrors
+            applyAppearance in AccountScreens. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem("pulse_theme")||"system";if(t!=="system")document.documentElement.dataset.theme=t;var a=localStorage.getItem("pulse_appearance")||"midnight";var o={midnight:["#4f46e5","#6366f1","#a855f7"],teal:["#0f766e","#14b8a6","#06b6d4"],amber:["#b45309","#f59e0b","#f97316"],rose:["#be123c","#f43f5e","#ec4899"]}[a];if(o){var s=document.documentElement.style;s.setProperty("--chart-primary",o[1]);s.setProperty("--chart-secondary",o[2]);if(a!=="midnight"){s.setProperty("--primary",o[0]);s.setProperty("--on-primary","#ffffff");s.setProperty("--primary-hover",o[0]);s.setProperty("--primary-soft","color-mix(in srgb, "+o[0]+" 13%, transparent)");}}}catch(e){}})();` }} />
+      </head>
       <body>
         <LanguageProvider initialLocale={locale}>
           <AppearanceBoot />

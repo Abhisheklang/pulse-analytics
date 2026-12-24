@@ -6,6 +6,7 @@ import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
 import { BarSeries } from "@/components/AnalyticsControls";
 import { LoadError, ProgressBar, ReportHeader, useReportQuery } from "@/components/Reports";
+import { SkeletonRows } from "@/components/pulse-shared";
 
 type Goal = {
   id: string; name: string; description: string | null;
@@ -48,9 +49,11 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
   const [currency, setCurrency] = useState("USD");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     if (!ready) return;
+    setLoading(true);
     try {
       const [goalRows, statRows] = await Promise.all([
         api<Goal[]>(`/api/websites/${websiteId}/goals`),
@@ -61,6 +64,8 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : pulseT("Could not load goals"));
+    } finally {
+      setLoading(false);
     }
   }, [websiteId, query, ready]);
 
@@ -132,7 +137,15 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
         actions={<Button variant="primary" onClick={openAdd}><Plus size={16} />  {pulseT("Add goal")} </Button>} />
       <LoadError error={error} onRetry={load} />
 
-      {!goals.length
+      {loading && !goals.length
+        ? (
+          <div className="grid-2" aria-label={pulseT("Loading")}>
+            {[0, 1].map((i) => (
+              <section key={i} className="card"><SkeletonRows rows={5} /></section>
+            ))}
+          </div>
+        )
+        : !goals.length && !error
         ? (
           <section className="card empty">
             <Target size={28} style={{ color: "var(--muted)" }} />
@@ -140,6 +153,8 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
             <Button variant="primary" onClick={openAdd}><Plus size={16} />  {pulseT("Add goal")} </Button>
           </section>
         )
+        : !goals.length
+        ? null
         : (
           <div className="grid-2">
             {goals.map((goal) => {

@@ -1,6 +1,6 @@
 "use client";
 import { translate as pulseT } from "../../i18n";
-import { tabListKeyDown } from "@/components/pulse-shared";
+import { SkeletonBlock, SkeletonRows, tabListKeyDown } from "@/components/pulse-shared";
 import { formatDateTime } from "@/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -35,12 +35,15 @@ export function EventsView({ websiteId }: { websiteId: string }) {
   const [page, setPage] = useState(1);
   const [profileSession, setProfileSession] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [activityLoading, setActivityLoading] = useState(true);
   const pageSize = 20;
 
   const query = `${rangeQuery(range)}${filterQuery(filters)}`;
 
   const load = useCallback(async () => {
     if (!ready) return;
+    setLoading(true);
     try {
       const [statsData, seriesData] = await Promise.all([
         api<EventStats>(`/api/websites/${websiteId}/events/stats?${query}`),
@@ -53,11 +56,14 @@ export function EventsView({ websiteId }: { websiteId: string }) {
       setError("");
     } catch (err) {
       setError(err instanceof Error ? err.message : pulseT("Could not load events"));
+    } finally {
+      setLoading(false);
     }
   }, [websiteId, query, ready]);
 
   const loadActivity = useCallback(async () => {
     if (!ready || tab !== "activity") return;
+    setActivityLoading(true);
     try {
       const data = await api<{ data: ActivityRow[]; count: number }>(
         `/api/websites/${websiteId}/events?${query}&eventType=2&page=${page}&pageSize=${pageSize}` +
@@ -66,6 +72,8 @@ export function EventsView({ websiteId }: { websiteId: string }) {
       setActivity(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : pulseT("Could not load activity"));
+    } finally {
+      setActivityLoading(false);
     }
   }, [websiteId, query, ready, tab, page, search]);
 
@@ -89,6 +97,17 @@ export function EventsView({ websiteId }: { websiteId: string }) {
       <FilterBar websiteId={websiteId} filters={filters} onChange={setFilters} />
       {error && <p className="error-text" role="alert">{error}</p>}
 
+      {loading && !stats && !error && (
+        <section className="metrics-bar" style={{ "--stat-cols": 4 } as React.CSSProperties}
+          aria-label={pulseT("Loading")}>
+          {[0, 1, 2, 3].map((i) => (
+            <div className="metric-cell" key={i}>
+              <div className="skeleton" style={{ height: 14, width: "60%" }} />
+              <div className="skeleton" style={{ height: 28, width: "45%", marginTop: 10 }} />
+            </div>
+          ))}
+        </section>
+      )}
       {stats && (
         <StatCells cells={[
           { label: pulseT("Visitors"), value: formatNumber(stats.visitors) },
@@ -99,7 +118,9 @@ export function EventsView({ websiteId }: { websiteId: string }) {
       )}
 
       <section className="card" style={{ marginBottom: 16, padding: 24 }} aria-label={pulseT("Events chart")}>
-        <BarSeries data={series} label={pulseT("Events over time")} />
+        {loading && !series.length
+          ? <SkeletonBlock height={220} />
+          : <BarSeries data={series} label={pulseT("Events over time")} />}
       </section>
 
       <div className="tabs" role="tablist" aria-label={pulseT("Events views")} style={{ marginBottom: 16 }} onKeyDown={tabListKeyDown}>
@@ -122,8 +143,12 @@ export function EventsView({ websiteId }: { websiteId: string }) {
       {tab === "events" ? (
         <>
           <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Event names")}>
-            {!rows.length
+            {loading && !stats
+              ? <SkeletonRows rows={5} />
+              : !rows.length && !error
               ? <div className="empty"> {pulseT("No custom events in this range")} </div>
+              : !rows.length
+              ? null
               : (
                 <div className="table-wrap">
                   <table className="data-table">
@@ -166,8 +191,12 @@ export function EventsView({ websiteId }: { websiteId: string }) {
         </>
       ) : (
         <section className="card" aria-label={pulseT("Event activity")}>
-          {!activity.data.length
+          {activityLoading && !activity.data.length
+            ? <SkeletonRows rows={5} />
+            : !activity.data.length && !error
             ? <div className="empty"> {pulseT("No event activity in this range")} </div>
+            : !activity.data.length
+            ? null
             : (
               <div className="table-wrap">
                 <table className="data-table">
