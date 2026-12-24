@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -56,7 +57,7 @@ export function PerformanceView({ websiteId }: { websiteId: string }) {
       setRows(rowsData);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load performance data");
+      setError(err instanceof Error ? err.message : pulseT("Could not load performance data"));
     }
   }, [websiteId, query, ready, metric, breakdownType]);
 
@@ -66,18 +67,18 @@ export function PerformanceView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="Performance"
-        description="Page timing from real visits. Headline values are the 75th percentile, so most visitors are faster."
+      <ReportHeader websiteId={websiteId} title={pulseT("Performance")}
+        description={pulseT("Page timing from real visits. Headline values are the 75th percentile, so most visitors are faster.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters} />
       <LoadError error={error} onRetry={load} />
 
       {stats.length > 0 && !hasData
         ? (
           <section className="card empty">
-            <p>No page timing samples in this range.</p>
+            <p> {pulseT("No page timing samples in this range.")} </p>
             <p className="small">
-              Timing is recorded with pageviews when performance collection is on for the site.
-            </p>
+               {pulseT("Timing is recorded with pageviews when performance collection is on for the site.")}
+</p>
           </section>
         )
         : (
@@ -85,16 +86,16 @@ export function PerformanceView({ websiteId }: { websiteId: string }) {
             <StatCells cells={stats.map((stat) => ({
               label: VITAL_LABELS[stat.metric].hint,
               value: formatVital(stat.metric, stat.p75),
-              hint: `${RATING_STYLE[stat.rating].label} · ${formatNumber(stat.samples)} samples`,
+              hint: pulseT("{0} · {1} samples", [RATING_STYLE[stat.rating].label, formatNumber(stat.samples)]),
             }))} />
 
             <section className="card" style={{ marginBottom: 16, padding: 24 }}
-              aria-label="Performance trend">
+              aria-label={pulseT("Performance trend")}>
               <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
                 <h2 style={{ fontSize: 16, margin: 0, flex: 1 }}>
-                  {VITAL_LABELS[metric].name} over time
-                </h2>
-                <CustomSelect label="Performance metric" value={metric}
+                  {VITAL_LABELS[metric].name}  {pulseT("over time")}
+</h2>
+                <CustomSelect label={pulseT("Performance metric")} value={metric}
                   options={Object.entries(VITAL_LABELS).map(([value, v]) => ({
                     value, label: v.hint.split(",")[0],
                   }))}
@@ -107,15 +108,15 @@ export function PerformanceView({ websiteId }: { websiteId: string }) {
               </div>
             </section>
 
-            <section className="card" style={{ marginBottom: 16 }} aria-label="Timing percentiles">
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Percentiles</h2>
+            <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Timing percentiles")}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Percentiles")} </h2>
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>Metric</th><th className="num">Samples</th><th className="num">Median</th>
-                      <th className="num">75th percentile</th><th className="num">95th percentile</th>
-                      <th className="num">Average</th><th>Rating</th>
+                      <th> {pulseT("Metric")} </th><th className="num"> {pulseT("Samples")} </th><th className="num"> {pulseT("Median")} </th>
+                      <th className="num"> {pulseT("75th percentile")} </th><th className="num"> {pulseT("95th percentile")} </th>
+                      <th className="num"> {pulseT("Average")} </th><th> {pulseT("Rating")} </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -125,7 +126,7 @@ export function PerformanceView({ websiteId }: { websiteId: string }) {
                         <tr key={stat.metric}>
                           <td>
                             <strong>{VITAL_LABELS[stat.metric].name}</strong>
-                            <div className="muted small">{VITAL_LABELS[stat.metric].hint}</div>
+                            <div className="muted small">{pulseT(VITAL_LABELS[stat.metric].hint)}</div>
                           </td>
                           <td className="num">{formatNumber(stat.samples)}</td>
                           <td className="num">{formatVital(stat.metric, stat.p50)}</td>
@@ -137,7 +138,7 @@ export function PerformanceView({ websiteId }: { websiteId: string }) {
                               display: "inline-flex", alignItems: "center", gap: 6,
                               padding: "2px 10px", borderRadius: 999, fontSize: 13, fontWeight: 600,
                               color: rating.color, background: rating.background,
-                            }}>{rating.label}</span>
+                            }}>{pulseT(rating.label)}</span>
                           </td>
                         </tr>
                       );
@@ -147,16 +148,16 @@ export function PerformanceView({ websiteId }: { websiteId: string }) {
               </div>
             </section>
 
-            <section className="card" aria-label="Performance breakdown">
+            <section className="card" aria-label={pulseT("Performance breakdown")}>
               <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-                <h2 style={{ fontSize: 16, margin: 0, flex: 1 }}>Slowest groups</h2>
-                <CustomSelect label="Breakdown by" value={breakdownType}
+                <h2 style={{ fontSize: 16, margin: 0, flex: 1 }}> {pulseT("Slowest groups")} </h2>
+                <CustomSelect label={pulseT("Breakdown by")} value={breakdownType}
                   options={[
-                    { value: "path", label: "By page" },
-                    { value: "browser", label: "By browser" },
-                    { value: "device", label: "By device" },
-                    { value: "os", label: "By system" },
-                    { value: "country", label: "By country" },
+                    { value: "path", label: pulseT("By page") },
+                    { value: "browser", label: pulseT("By browser") },
+                    { value: "device", label: pulseT("By device") },
+                    { value: "os", label: pulseT("By system") },
+                    { value: "country", label: pulseT("By country") },
                   ]}
                   onChange={setBreakdownType} />
               </div>
@@ -164,9 +165,9 @@ export function PerformanceView({ websiteId }: { websiteId: string }) {
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>Name</th><th className="num">Samples</th><th className="num">LCP</th>
-                      <th className="num">INP</th><th className="num">CLS</th>
-                      <th className="num">FCP</th><th className="num">TTFB</th>
+                      <th> {pulseT("Name")} </th><th className="num"> {pulseT("Samples")} </th><th className="num"> {pulseT("LCP")} </th>
+                      <th className="num"> {pulseT("INP")} </th><th className="num"> {pulseT("CLS")} </th>
+                      <th className="num"> {pulseT("FCP")} </th><th className="num"> {pulseT("TTFB")} </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -185,8 +186,8 @@ export function PerformanceView({ websiteId }: { websiteId: string }) {
                 </table>
               </div>
               <p className="muted small" style={{ marginBottom: 0 }}>
-                Values are 75th percentiles for each group, slowest LCP first.
-              </p>
+                 {pulseT("Values are 75th percentiles for each group, slowest LCP first.")}
+</p>
             </section>
           </>
         )}

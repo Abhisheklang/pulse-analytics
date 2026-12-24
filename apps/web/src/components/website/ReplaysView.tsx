@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import { copyText, COPY_FAILED, tabListKeyDown } from "@/components/pulse-shared";
 import { formatDateTime } from "@/i18n";
 import Link from "next/link";
@@ -48,7 +49,7 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
       setRows(data.data); setCount(data.count); setRecorder(data.recorder);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load replays");
+      setError(err instanceof Error ? err.message : pulseT("Could not load replays"));
     }
   }, [websiteId, query, ready, page, minDuration, search, tab]);
 
@@ -67,10 +68,10 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
           },
         }),
       });
-      setNotice("Recording settings saved.");
+      setNotice(pulseT("Recording settings saved."));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save recording settings");
+      setError(err instanceof Error ? err.message : pulseT("Could not save recording settings"));
       load();
     }
   };
@@ -79,54 +80,52 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="Replays"
-        description="Watch recorded visits back, step by step. Field values are never recorded."
+      <ReportHeader websiteId={websiteId} title={pulseT("Replays")}
+        description={pulseT("Watch recorded visits back, step by step. Field values are never recorded.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters} />
       <LoadError error={error} onRetry={load} />
       {notice && <p className="small" role="status" style={{ marginTop: 0 }}>{notice}</p>}
 
       {recorder && (
-        <section className="card" style={{ marginBottom: 16 }} aria-label="Recording settings">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Recording</h2>
+        <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Recording settings")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Recording")} </h2>
           {!recorder.enabled && (
             <p className="muted small">
-              Recording is off for this website, so no new replays or heatmap points
-              are being collected. Switch it on and add the recorder script to the site.
-            </p>
+               {pulseT("Recording is off for this website, so no new replays or heatmap points are being collected. Switch it on and add the recorder script to the site.")}
+</p>
           )}
           <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-end" }}>
-            <Toggle label="Recording on" checked={recorder.enabled}
+            <Toggle label={pulseT("Recording on")} checked={recorder.enabled}
               onChange={(v) => saveRecorder({ ...recorder, enabled: v })} />
-            <Toggle label="Session replay" checked={recorder.replay}
+            <Toggle label={pulseT("Session replay")} checked={recorder.replay}
               onChange={(v) => saveRecorder({ ...recorder, replay: v })} />
-            <Toggle label="Heatmaps" checked={recorder.heatmaps}
+            <Toggle label={pulseT("Heatmaps")} checked={recorder.heatmaps}
               onChange={(v) => saveRecorder({ ...recorder, heatmaps: v })} />
             <div className="field">
-              <span className="field-label">Visitors recorded</span>
-              <CustomSelect label="Sample rate" value={String(recorder.sampleRate)}
+              <span className="field-label"> {pulseT("Visitors recorded")} </span>
+              <CustomSelect label={pulseT("Sample rate")} value={String(recorder.sampleRate)}
                 options={[
-                  { value: "0.05", label: "1 in 20" },
-                  { value: "0.15", label: "About 1 in 7" },
-                  { value: "0.25", label: "1 in 4" },
-                  { value: "0.5", label: "1 in 2" },
-                  { value: "1", label: "Everyone" },
+                  { value: "0.05", label: pulseT("1 in 20") },
+                  { value: "0.15", label: pulseT("About 1 in 7") },
+                  { value: "0.25", label: pulseT("1 in 4") },
+                  { value: "0.5", label: pulseT("1 in 2") },
+                  { value: "1", label: pulseT("Everyone") },
                 ]}
                 onChange={(v) => saveRecorder({ ...recorder, sampleRate: Number(v) })} />
             </div>
             <div className="field">
-              <span className="field-label">Text masking</span>
-              <CustomSelect label="Masking level" value={recorder.masking}
+              <span className="field-label"> {pulseT("Text masking")} </span>
+              <CustomSelect label={pulseT("Masking level")} value={recorder.masking}
                 options={[
-                  { value: "moderate", label: "Moderate" },
-                  { value: "strict", label: "Strict, hide all text" },
+                  { value: "moderate", label: pulseT("Moderate") },
+                  { value: "strict", label: pulseT("Strict, hide all text") },
                 ]}
                 onChange={(v) => saveRecorder({ ...recorder, masking: v })} />
             </div>
           </div>
           <p className="muted small" style={{ marginBottom: 6 }}>
-            Add this after the tracker script on pages you want recorded. Inputs marked
-            with data-pulse-mask, and every field value, stay out of the recording.
-          </p>
+             {pulseT("Add this after the tracker script on pages you want recorded. Inputs marked with data-pulse-mask, and every field value, stay out of the recording.")}
+</p>
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             <code className="small" style={{
               flex: 1, minWidth: 240, overflowX: "auto", whiteSpace: "nowrap",
@@ -135,14 +134,14 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
             <Button variant="outline" size="sm" onClick={async () => {
               if (await copyText(snippet)) { setCopied(true); setError(""); }
               else { setCopied(false); setError(COPY_FAILED); }
-            }}><Copy size={15} /> {copied ? "Copied" : "Copy"}</Button>
+            }}><Copy size={15} /> {copied ? pulseT("Copied") : pulseT("Copy")}</Button>
           </div>
         </section>
       )}
 
-      <section className="card" aria-label="Recorded visits">
+      <section className="card" aria-label={pulseT("Recorded visits")}>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 12 }}>
-          <div style={{ display: "flex", gap: 6 }} role="tablist" aria-label="Replay filter" onKeyDown={tabListKeyDown}>
+          <div style={{ display: "flex", gap: 6 }} role="tablist" aria-label={pulseT("Replay filter")} onKeyDown={tabListKeyDown}>
             {[["all", "All replays"], ["saved", "Saved"]].map(([value, label]) => (
               <button key={value} type="button" role="tab" aria-selected={tab === value}
                 className={`btn sm ${tab === value ? "primary" : "outline"}`}
@@ -150,43 +149,43 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
             ))}
           </div>
           <div className="field" style={{ flex: 1, minWidth: 200 }}>
-            <label htmlFor="replay-search">Search</label>
+            <label htmlFor="replay-search"> {pulseT("Search")} </label>
             <div style={{ position: "relative" }}>
               <Search size={15} style={{ position: "absolute", left: 10, top: 12, color: "var(--muted)" }} />
               <input id="replay-search" className="input" style={{ paddingLeft: 32 }}
-                placeholder="Page, place, browser or visitor"
+                placeholder={pulseT("Page, place, browser or visitor")}
                 value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
             </div>
           </div>
           <div className="field">
-            <span className="field-label">Minimum length</span>
-            <CustomSelect label="Minimum duration" value={minDuration}
+            <span className="field-label"> {pulseT("Minimum length")} </span>
+            <CustomSelect label={pulseT("Minimum duration")} value={minDuration}
               options={[
-                { value: "0", label: "Any length" },
-                { value: "10", label: "10 seconds" },
-                { value: "30", label: "30 seconds" },
-                { value: "60", label: "1 minute" },
+                { value: "0", label: pulseT("Any length") },
+                { value: "10", label: pulseT("10 seconds") },
+                { value: "30", label: pulseT("30 seconds") },
+                { value: "60", label: pulseT("1 minute") },
               ]}
               onChange={(v) => { setMinDuration(v); setPage(1); }} />
           </div>
         </div>
         {rows.length === 0 ? (
           <div className="empty">
-            <p style={{ fontWeight: 600, color: "var(--text)" }}>No replays here yet</p>
+            <p style={{ fontWeight: 600, color: "var(--text)" }}> {pulseT("No replays here yet")} </p>
             <p className="small">
               {tab === "saved"
-                ? "Save a replay from its player and it will be listed here."
+                ? pulseT("Save a replay from its player and it will be listed here.")
                 : search
-                  ? "Nothing matches that search in this range. Try a wider date range."
-                  : "Recorded visits will appear here once the recorder script is live on the site."}
+                  ? pulseT("Nothing matches that search in this range. Try a wider date range.")
+                  : pulseT("Recorded visits will appear here once the recorder script is live on the site.")}
             </p>
           </div>
         ) : (
           <div className="table-wrap">
             <table className="data-table">
               <thead><tr>
-                <th>Started</th><th>Visitor</th><th>Pages</th>
-                <th className="num">Length</th><th className="num">Steps</th><th />
+                <th> {pulseT("Started")} </th><th> {pulseT("Visitor")} </th><th> {pulseT("Pages")} </th>
+                <th className="num"> {pulseT("Length")} </th><th className="num"> {pulseT("Steps")} </th><th />
               </tr></thead>
               <tbody>
                 {rows.map((row) => (
@@ -200,20 +199,20 @@ export function ReplaysView({ websiteId }: { websiteId: string }) {
                       )}
                     </td>
                     <td>
-                      <div>{row.distinctId || "Anonymous visitor"}</div>
+                      <div>{row.distinctId || pulseT("Anonymous visitor")}</div>
                       <div className="small muted">
-                        {[row.city, row.country].filter(Boolean).join(", ") || "Unknown place"}
-                        {" · "}{[row.browser, row.device].filter(Boolean).join(", ") || "Unknown device"}
+                        {[row.city, row.country].filter(Boolean).join(", ") || pulseT("Unknown place")}
+                        {" · "}{[row.browser, row.device].filter(Boolean).join(", ") || pulseT("Unknown device")}
                       </div>
                     </td>
-                    <td>{row.pages.join(", ") || "Unknown page"}</td>
+                    <td>{row.pages.join(", ") || pulseT("Unknown page")}</td>
                     <td className="num">{formatDuration(row.durationSeconds)}</td>
                     <td className="num">{formatNumber(row.eventCount)}</td>
                     <td style={{ textAlign: "right" }}>
                       <Link prefetch={false} className="btn outline sm"
                         href={`/websites/${websiteId}/replays/${row.visitId}`}>
-                        <Play size={14} /> Watch
-                      </Link>
+                        <Play size={14} />  {pulseT("Watch")}
+</Link>
                     </td>
                   </tr>
                 ))}
@@ -260,7 +259,7 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
       setDetail(await api<ReplayDetail>(`/api/websites/${websiteId}/replays/${visitId}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load this replay");
+      setError(err instanceof Error ? err.message : pulseT("Could not load this replay"));
     }
   }, [websiteId, visitId]);
 
@@ -285,8 +284,8 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
   }, [playing, speed, durationMs]);
 
   if (error) return <div className="card empty"><p className="error-text">{error}</p>
-    <Link className="btn outline" href={`/websites/${websiteId}/replays`}>Back to replays</Link></div>;
-  if (!detail) return <div className="card empty">Loading replay</div>;
+    <Link className="btn outline" href={`/websites/${websiteId}/replays`}> {pulseT("Back to replays")} </Link></div>;
+  if (!detail) return <div className="card empty"> {pulseT("Loading replay")} </div>;
 
   const visible = detail.events.filter((e) => e.t <= position);
   const snapshot = [...visible].reverse().find((e) => e.type === "snapshot");
@@ -309,10 +308,10 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
         method: "POST",
         body: JSON.stringify({ visitId, name: saveName.trim() || "Saved replay" }),
       });
-      setSaveOpen(false); setNotice("Replay saved.");
+      setSaveOpen(false); setNotice(pulseT("Replay saved."));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save this replay");
+      setError(err instanceof Error ? err.message : pulseT("Could not save this replay"));
       setSaveOpen(false);
     }
   };
@@ -323,10 +322,10 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
         `/api/websites/${websiteId}/replays/saved`);
       const mine = saved.find((s) => s.visitId === visitId);
       if (mine) await api(`/api/websites/${websiteId}/replays/saved/${mine.id}`, { method: "DELETE" });
-      setNotice("Removed from saved replays.");
+      setNotice(pulseT("Removed from saved replays."));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not remove this saved replay");
+      setError(err instanceof Error ? err.message : pulseT("Could not remove this saved replay"));
     }
   };
 
@@ -334,46 +333,46 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
     <>
       <div className="page-header">
         <div>
-          <h1>Replay</h1>
+          <h1> {pulseT("Replay")} </h1>
           <p>
             {formatDateTime(detail.startedAt)} · {formatDuration(detail.durationSeconds)}
-            {" · "}{detail.pages.join(", ") || "Unknown page"}
-            {detail.savedName ? ` · Saved as ${detail.savedName}` : ""}
+            {" · "}{detail.pages.join(", ") || pulseT("Unknown page")}
+            {detail.savedName ? pulseT(" · Saved as {0}", [detail.savedName]) : ""}
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {detail.previousVisitId && (
             <Link prefetch={false} className="btn outline"
               href={`/websites/${websiteId}/replays/${detail.previousVisitId}`}>
-              <ChevronLeft size={16} /> Newer
-            </Link>
+              <ChevronLeft size={16} />  {pulseT("Newer")}
+</Link>
           )}
           {detail.nextVisitId && (
             <Link prefetch={false} className="btn outline"
               href={`/websites/${websiteId}/replays/${detail.nextVisitId}`}>
-              Older <ChevronRight size={16} />
+               {pulseT("Older")} <ChevronRight size={16} />
             </Link>
           )}
           {detail.savedName
-            ? <Button variant="outline" onClick={unsave}><Trash2 size={15} /> Remove save</Button>
-            : <Button variant="outline" onClick={() => setSaveOpen(true)}><Bookmark size={15} /> Save replay</Button>}
+            ? <Button variant="outline" onClick={unsave}><Trash2 size={15} />  {pulseT("Remove save")} </Button>
+            : <Button variant="outline" onClick={() => setSaveOpen(true)}><Bookmark size={15} />  {pulseT("Save replay")} </Button>}
           <Link prefetch={false} className="btn outline" href={`/websites/${websiteId}/replays`}>
-            All replays
-          </Link>
+             {pulseT("All replays")}
+</Link>
         </div>
       </div>
       {notice && <p className="small" role="status">{notice}</p>}
 
       <StatCells cells={[
-        { label: "Length", value: formatDuration(detail.durationSeconds) },
-        { label: "Steps", value: formatNumber(detail.events.length) },
-        { label: "Pages", value: formatNumber(detail.pages.length) },
-        { label: "Device", value: detail.session?.device || "Unknown" },
+        { label: pulseT("Length"), value: formatDuration(detail.durationSeconds) },
+        { label: pulseT("Steps"), value: formatNumber(detail.events.length) },
+        { label: pulseT("Pages"), value: formatNumber(detail.pages.length) },
+        { label: pulseT("Device"), value: detail.session?.device || "Unknown" },
       ]} />
 
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 300px", gap: 16 }}
         className="replay-layout">
-        <section className="card" aria-label="Replay player">
+        <section className="card" aria-label={pulseT("Replay player")}>
           <div style={{
             position: "relative", border: "1px solid var(--border)", borderRadius: 16,
             overflow: "hidden", background: "var(--sunken)", minHeight: 420,
@@ -388,7 +387,7 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
               <span className="muted small" style={{
                 flex: 1, textAlign: "center", overflow: "hidden",
                 textOverflow: "ellipsis", whiteSpace: "nowrap",
-              }}>{snapshot?.title || snapshot?.path || "Recorded page"}</span>
+              }}>{snapshot?.title || snapshot?.path || pulseT("Recorded page")}</span>
             </div>
             <div style={{ position: "relative", height: 460, overflow: "hidden", background: "var(--surface)" }}>
               {(snapshot?.elements || []).map((el, i) => (
@@ -410,8 +409,8 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
               ))}
               {!snapshot && (
                 <div className="empty" style={{ paddingTop: 120 }}>
-                  Press play to watch this visit.
-                </div>
+                   {pulseT("Press play to watch this visit.")}
+</div>
               )}
               {cursor && (
                 <span aria-hidden style={{
@@ -426,9 +425,9 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
                   position: "absolute", left: 14, bottom: 12, background: "var(--surface)",
                   border: "1px solid var(--border)", borderRadius: 999, padding: "4px 12px",
                 }}>
-                  {lastAction.type === "click" ? `Clicked ${lastAction.label || "the page"}`
-                    : lastAction.type === "input" ? `Typed in ${lastAction.label || "a field"} (value hidden)`
-                    : lastAction.type === "scroll" ? `Scrolled to ${lastAction.scrollPct ?? 0}% of the page`
+                  {lastAction.type === "click" ? pulseT("Clicked {0}", [lastAction.label || "the page"])
+                    : lastAction.type === "input" ? pulseT("Typed in {0} (value hidden)", [lastAction.label || "a field"])
+                    : lastAction.type === "scroll" ? pulseT("Scrolled to {0}% of the page", [lastAction.scrollPct ?? 0])
                     : lastAction.type}
                 </span>
               )}
@@ -436,7 +435,7 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
           </div>
 
           <div style={{ marginTop: 16 }}>
-            <div role="slider" aria-label="Replay position" aria-valuemin={0}
+            <div role="slider" aria-label={pulseT("Replay position")} aria-valuemin={0}
               aria-valuemax={Math.round(durationMs / 1000)}
               aria-valuenow={Math.round(position / 1000)} tabIndex={0}
               onClick={scrub}
@@ -466,22 +465,22 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
                 setPlaying(!playing);
               }}>
                 {playing ? <Pause size={16} /> : <Play size={16} />}
-                {playing ? "Pause" : position >= durationMs ? "Watch again" : "Play"}
+                {playing ? pulseT("Pause") : position >= durationMs ? pulseT("Watch again") : pulseT("Play")}
               </Button>
-              <Button variant="outline" size="sm" aria-label="Back 10 seconds"
+              <Button variant="outline" size="sm" aria-label={pulseT("Back 10 seconds")}
                 onClick={() => setPosition(Math.max(0, position - 10000))}>
-                <RotateCcw size={15} /> 10s
-              </Button>
-              <Button variant="outline" size="sm" aria-label="Forward 10 seconds"
+                <RotateCcw size={15} />  {pulseT("10s")}
+</Button>
+              <Button variant="outline" size="sm" aria-label={pulseT("Forward 10 seconds")}
                 onClick={() => setPosition(Math.min(durationMs, position + 10000))}>
-                10s <RotateCw size={15} />
+                 {pulseT("10s")} <RotateCw size={15} />
               </Button>
-              <CustomSelect label="Playback speed" value={speed} onChange={setSpeed}
+              <CustomSelect label={pulseT("Playback speed")} value={speed} onChange={setSpeed}
                 options={[
-                  { value: "0.5", label: "0.5x speed" },
-                  { value: "1", label: "1x speed" },
-                  { value: "2", label: "2x speed" },
-                  { value: "4", label: "4x speed" },
+                  { value: "0.5", label: pulseT("0.5x speed") },
+                  { value: "1", label: pulseT("1x speed") },
+                  { value: "2", label: pulseT("2x speed") },
+                  { value: "4", label: pulseT("4x speed") },
                 ]} />
               <span className="muted small">
                 {formatDuration(position / 1000)} of {formatDuration(durationMs / 1000)}
@@ -491,21 +490,21 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
         </section>
 
         <aside>
-          <section className="card" style={{ marginBottom: 16 }} aria-label="Visitor">
-            <h2 style={{ fontSize: 16, marginTop: 0 }}>Visitor</h2>
+          <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Visitor")}>
+            <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Visitor")} </h2>
             <dl className="kv-grid" style={{ gridTemplateColumns: "1fr" }}>
-              <div><dt>Distinct ID</dt><dd>{detail.session?.distinctId || "Anonymous"}</dd></div>
-              <div><dt>Place</dt><dd>{[detail.session?.city, detail.session?.country].filter(Boolean).join(", ") || "Unknown"}</dd></div>
-              <div><dt>Browser</dt><dd>{[detail.session?.browser, detail.session?.os].filter(Boolean).join(", ") || "Unknown"}</dd></div>
-              <div><dt>Screen</dt><dd>{detail.session?.screen || "Unknown"}</dd></div>
+              <div><dt> {pulseT("Distinct ID")} </dt><dd>{detail.session?.distinctId || pulseT("Anonymous")}</dd></div>
+              <div><dt> {pulseT("Place")} </dt><dd>{[detail.session?.city, detail.session?.country].filter(Boolean).join(", ") || pulseT("Unknown")}</dd></div>
+              <div><dt> {pulseT("Browser")} </dt><dd>{[detail.session?.browser, detail.session?.os].filter(Boolean).join(", ") || pulseT("Unknown")}</dd></div>
+              <div><dt> {pulseT("Screen")} </dt><dd>{detail.session?.screen || pulseT("Unknown")}</dd></div>
             </dl>
             <Link prefetch={false} className="btn outline sm"
               href={`/websites/${websiteId}/sessions/${detail.sessionId}`}>
-              Visitor profile
-            </Link>
+               {pulseT("Visitor profile")}
+</Link>
           </section>
-          <section className="card" aria-label="Replay steps">
-            <h2 style={{ fontSize: 16, marginTop: 0 }}>Steps</h2>
+          <section className="card" aria-label={pulseT("Replay steps")}>
+            <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Steps")} </h2>
             <div style={{ display: "grid", gap: 4, maxHeight: 420, overflowY: "auto" }}>
               {detail.events.map((event, i) => (
                 <button key={i} type="button" className="btn quiet sm" title={event.label || event.path || event.type}
@@ -516,10 +515,10 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
                   onClick={() => setPosition(event.t)}>
                   <span className="muted">{formatDuration(event.t / 1000)}</span>
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {event.type === "snapshot" ? `Opened ${event.path || "a page"}`
-                      : event.type === "click" ? `Clicked ${event.label || "the page"}`
-                      : event.type === "input" ? `Typed in ${event.label || "a field"}`
-                      : event.type === "scroll" ? `Scrolled to ${event.scrollPct ?? 0}%`
+                    {event.type === "snapshot" ? pulseT("Opened {0}", [event.path || "a page"])
+                      : event.type === "click" ? pulseT("Clicked {0}", [event.label || "the page"])
+                      : event.type === "input" ? pulseT("Typed in {0}", [event.label || "a field"])
+                      : event.type === "scroll" ? pulseT("Scrolled to {0}%", [event.scrollPct ?? 0])
                       : event.type}
                   </span>
                 </button>
@@ -531,18 +530,18 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
       <style>{`@media (max-width: 900px){.replay-layout{grid-template-columns:1fr !important}}`}</style>
 
       {saveOpen && (
-        <Dialog title="Save this replay"
-          description="Saved replays stay listed under the Saved tab."
+        <Dialog title={pulseT("Save this replay")}
+          description={pulseT("Saved replays stay listed under the Saved tab.")}
           onClose={() => setSaveOpen(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="save-replay-name">Name</label>
+            <label htmlFor="save-replay-name"> {pulseT("Name")} </label>
             <input id="save-replay-name" className="input" value={saveName}
-              placeholder="Checkout with coupon"
+              placeholder={pulseT("Checkout with coupon")}
               onChange={(e) => setSaveName(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <Button variant="primary" onClick={save}>Save replay</Button>
-            <Button variant="outline" onClick={() => setSaveOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={save}> {pulseT("Save replay")} </Button>
+            <Button variant="outline" onClick={() => setSaveOpen(false)}> {pulseT("Cancel")} </Button>
           </div>
         </Dialog>
       )}

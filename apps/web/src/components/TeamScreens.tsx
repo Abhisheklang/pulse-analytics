@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { copyText, COPY_FAILED } from "./pulse-shared";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -30,7 +31,7 @@ export function TeamsListPage() {
       setTeams(await api<Team[]>("/api/teams"));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load teams");
+      setError(err instanceof Error ? err.message : pulseT("Could not load teams"));
     } finally {
       setLoading(false);
     }
@@ -47,7 +48,7 @@ export function TeamsListPage() {
       const team = await api<Team>("/api/teams", { method: "POST", body: JSON.stringify({ name }) });
       router.push(`/teams/${team.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create the team");
+      setError(err instanceof Error ? err.message : pulseT("Could not create the team"));
     }
   };
 
@@ -59,7 +60,7 @@ export function TeamsListPage() {
       });
       router.push(`/teams/${team.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not join that team");
+      setError(err instanceof Error ? err.message : pulseT("Could not join that team"));
     }
   };
 
@@ -67,32 +68,32 @@ export function TeamsListPage() {
     <>
       <div className="page-header">
         <div>
-          <h1>Teams</h1>
-          <p>Share websites, links, pixels and boards with the people you work with.</p>
+          <h1> {pulseT("Teams")} </h1>
+          <p> {pulseT("Share websites, links, pixels and boards with the people you work with.")} </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Button variant="outline" onClick={() => setJoinOpen(true)}>Join team</Button>
-          <Button variant="primary" onClick={() => setCreateOpen(true)}><Plus size={16} /> Create team</Button>
+          <Button variant="outline" onClick={() => setJoinOpen(true)}> {pulseT("Join team")} </Button>
+          <Button variant="primary" onClick={() => setCreateOpen(true)}><Plus size={16} />  {pulseT("Create team")} </Button>
         </div>
       </div>
 
       <div className="toolbar">
         <div className="grow" style={{ position: "relative" }}>
           <Search size={16} style={{ position: "absolute", left: 12, top: 11, color: "var(--muted)" }} />
-          <input className="input" style={{ paddingLeft: 36 }} placeholder="Search teams"
-            value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search teams" />
+          <input className="input" style={{ paddingLeft: 36 }} placeholder={pulseT("Search teams")}
+            value={search} onChange={(e) => setSearch(e.target.value)} aria-label={pulseT("Search teams")} />
         </div>
       </div>
 
       {error && <p className="error-text" role="alert">{error}</p>}
-      {loading ? <div className="card empty">Loading teams</div>
+      {loading ? <div className="card empty"> {pulseT("Loading teams")} </div>
         : !visible.length ? (
           <div className="card empty">
-            {search ? <p>No teams match your search.</p> : (<>
-            <p>No teams yet. Create one, or join with an access code.</p>
+            {search ? <p> {pulseT("No teams match your search.")} </p> : (<>
+            <p> {pulseT("No teams yet. Create one, or join with an access code.")} </p>
             <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
-              <Button variant="outline" onClick={() => setJoinOpen(true)}>Join team</Button>
-              <Button variant="primary" onClick={() => setCreateOpen(true)}><Plus size={16} /> Create team</Button>
+              <Button variant="outline" onClick={() => setJoinOpen(true)}> {pulseT("Join team")} </Button>
+              <Button variant="primary" onClick={() => setCreateOpen(true)}><Plus size={16} />  {pulseT("Create team")} </Button>
             </div>
             </>)}
           </div>
@@ -100,13 +101,13 @@ export function TeamsListPage() {
           <div className="card table-wrap">
             <table className="data-table">
               <thead>
-                <tr><th>Name</th><th>Owner</th><th>Your role</th><th className="num">Members</th><th className="num">Websites</th><th>Created</th></tr>
+                <tr><th> {pulseT("Name")} </th><th> {pulseT("Owner")} </th><th> {pulseT("Your role")} </th><th className="num"> {pulseT("Members")} </th><th className="num"> {pulseT("Websites")} </th><th> {pulseT("Created")} </th></tr>
               </thead>
               <tbody>
                 {visible.map((team) => (
                   <tr key={team.id}>
                     <td><Link prefetch={false} href={`/teams/${team.id}`}><strong>{team.name}</strong></Link></td>
-                    <td className="muted">{team.owner || "Unknown"}</td>
+                    <td className="muted">{team.owner || pulseT("Unknown")}</td>
                     <td className="muted">{teamRoleLabel(team.role)}</td>
                     <td className="num">{team.memberCount}</td>
                     <td className="num">{team.websiteCount}</td>
@@ -119,29 +120,29 @@ export function TeamsListPage() {
         )}
 
       {createOpen && (
-        <Dialog title="Create team" description="You will be the team owner. An access code is created so others can join."
+        <Dialog title={pulseT("Create team")} description={pulseT("You will be the team owner. An access code is created so others can join.")}
           onClose={() => setCreateOpen(false)}>
           <div className="field" style={{ marginBottom: 16 }}>
-            <label htmlFor="team-name">Team name</label>
+            <label htmlFor="team-name"> {pulseT("Team name")} </label>
             <input id="team-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={create}>Create team</Button>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}> {pulseT("Cancel")} </Button>
+            <Button variant="primary" onClick={create}> {pulseT("Create team")} </Button>
           </div>
         </Dialog>
       )}
       {joinOpen && (
-        <Dialog title="Join team" description="Enter the access code a team manager shared with you."
+        <Dialog title={pulseT("Join team")} description={pulseT("Enter the access code a team manager shared with you.")}
           onClose={() => setJoinOpen(false)}>
           <div className="field" style={{ marginBottom: 16 }}>
-            <label htmlFor="join-code">Access code</label>
+            <label htmlFor="join-code"> {pulseT("Access code")} </label>
             <input id="join-code" className="input" value={accessCode}
               onChange={(e) => setAccessCode(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setJoinOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={join}>Join team</Button>
+            <Button variant="outline" onClick={() => setJoinOpen(false)}> {pulseT("Cancel")} </Button>
+            <Button variant="primary" onClick={join}> {pulseT("Join team")} </Button>
           </div>
         </Dialog>
       )}
@@ -181,7 +182,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       setWebsites(siteList); setLinks(linkList); setPixels(pixelList); setBoards(boardList);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load this team");
+      setError(err instanceof Error ? err.message : pulseT("Could not load this team"));
     }
   }, [teamId]);
 
@@ -194,16 +195,16 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       setSaved(message);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "That did not work");
+      setError(err instanceof Error ? err.message : pulseT("That did not work"));
     }
   };
 
   if (!team) {
     return (
       <>
-        <div className="page-header"><div><h1>Team</h1></div></div>
+        <div className="page-header"><div><h1> {pulseT("Team")} </h1></div></div>
         {error ? <div className="card empty"><p className="error-text">{error}</p></div>
-          : <div className="card empty">Loading team</div>}
+          : <div className="card empty"> {pulseT("Loading team")} </div>}
       </>
     );
   }
@@ -217,11 +218,11 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       <div className="page-header">
         <div>
           <h1>{team.name}</h1>
-          <p>You are {teamRoleLabel(team.role).toLowerCase()} in this team · {team.memberCount} members</p>
+          <p> {pulseT("You are")} {teamRoleLabel(team.role).toLowerCase()}  {pulseT("in this team ·")} {team.memberCount}  {pulseT("members")} </p>
         </div>
         <Button variant="outline" onClick={() => setConfirm({ kind: "leave", label: team.name })}>
-          <LogOut size={16} /> Leave team
-        </Button>
+          <LogOut size={16} />  {pulseT("Leave team")}
+</Button>
       </div>
 
       {error && <p className="error-text" role="alert">{error}</p>}
@@ -229,16 +230,16 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
 
       {canManage && (
         <section className="card" style={{ marginBottom: 16 }}>
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Invitations</h2>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Invitations")} </h2>
           <TeamInvites teamId={teamId} websites={websites} />
         </section>
       )}
 
       <div className="grid-2" style={{ marginBottom: 16 }}>
         <section className="card">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Team settings</h2>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Team settings")} </h2>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="team-edit-name">Name</label>
+            <label htmlFor="team-edit-name"> {pulseT("Name")} </label>
             <input id="team-edit-name" className="input" value={name} disabled={!canManage}
               onChange={(e) => setName(e.target.value)} />
           </div>
@@ -246,10 +247,10 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
             <Button variant="primary" onClick={() => act(
               () => api(`/api/teams/${teamId}`, { method: "POST", body: JSON.stringify({ name }) }),
               "Team name saved.",
-            )}>Save name</Button>
+            )}> {pulseT("Save name")} </Button>
           )}
           <div style={{ marginTop: 18 }}>
-            <div className="eyebrow">Access code</div>
+            <div className="eyebrow"> {pulseT("Access code")} </div>
             {team.accessCode ? (
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 6 }}>
                 <code style={{ background: "var(--sunken)", padding: "6px 10px", borderRadius: 10 }}>{team.accessCode}</code>
@@ -257,36 +258,36 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                   if (await copyText(team.accessCode || "")) { setCopied(true); setError(""); }
                   else { setCopied(false); setError(COPY_FAILED); }
                 }}>
-                  {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
+                  {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? pulseT("Copied") : pulseT("Copy")}
                 </Button>
                 {canManage && (
                   <>
                     <Button variant="quiet" size="sm" onClick={() => act(
                       () => api(`/api/teams/${teamId}`, { method: "POST", body: JSON.stringify({ regenerateAccessCode: true }) }),
                       "New access code created. The old code no longer works.",
-                    )}><RefreshCw size={14} /> Regenerate</Button>
+                    )}><RefreshCw size={14} />  {pulseT("Regenerate")} </Button>
                     <Button variant="quiet" size="sm" onClick={() => act(
                       () => api(`/api/teams/${teamId}`, { method: "POST", body: JSON.stringify({ accessCode: null }) }),
                       "Access code removed. Joining by code is off.",
-                    )}>Turn off</Button>
+                    )}> {pulseT("Turn off")} </Button>
                   </>
                 )}
               </div>
             ) : (
               <div style={{ marginTop: 6 }}>
-                <p className="muted small">Joining by access code is off.</p>
+                <p className="muted small"> {pulseT("Joining by access code is off.")} </p>
                 {canManage && (
                   <Button variant="outline" size="sm" onClick={() => act(
                     () => api(`/api/teams/${teamId}`, { method: "POST", body: JSON.stringify({ regenerateAccessCode: true }) }),
                     "Access code created.",
-                  )}>Create access code</Button>
+                  )}> {pulseT("Create access code")} </Button>
                 )}
               </div>
             )}
-            <p className="muted small">Anyone with the code can join as a member.</p>
+            <p className="muted small"> {pulseT("Anyone with the code can join as a member.")} </p>
           </div>
           <div style={{ marginTop: 14 }}>
-            <Toggle checked={team.twoFactorRequired} label="Require two-factor sign-in for members"
+            <Toggle checked={team.twoFactorRequired} label={pulseT("Require two-factor sign-in for members")}
               onChange={(value) => {
                 if (!canManage) return;
                 act(
@@ -294,36 +295,36 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                   value ? "Two-factor sign-in is now required for this team." : "Two-factor requirement removed.",
                 );
               }} />
-            {!canManage && <p className="muted small">Only managers and owners can change team settings.</p>}
+            {!canManage && <p className="muted small"> {pulseT("Only managers and owners can change team settings.")} </p>}
           </div>
           {isOwner && (
             <div style={{ borderTop: "1px solid var(--border)", marginTop: 20, paddingTop: 16 }}>
               <Button variant="danger" onClick={() => { setDeleteText(""); setConfirm({ kind: "delete", label: team.name }); }}>
-                <Trash2 size={16} /> Delete team
-              </Button>
+                <Trash2 size={16} />  {pulseT("Delete team")}
+</Button>
             </div>
           )}
         </section>
 
         <section className="card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={{ fontSize: 16, margin: 0 }}>Members</h2>
+            <h2 style={{ fontSize: 16, margin: 0 }}> {pulseT("Members")} </h2>
             {canManage && (
               <Button variant="primary" size="sm" onClick={() => setAddOpen(true)}>
-                <UserPlus size={14} /> Add member
-              </Button>
+                <UserPlus size={14} />  {pulseT("Add member")}
+</Button>
             )}
           </div>
           <div className="table-wrap">
             <table className="data-table" style={{ minWidth: 0 }}>
-              <thead><tr><th>Member</th><th>Role</th><th /></tr></thead>
+              <thead><tr><th> {pulseT("Member")} </th><th> {pulseT("Role")} </th><th /></tr></thead>
               <tbody>
                 {team.members.map((member) => (
                   <tr key={member.userId}>
                     <td>
                       <strong>{member.displayName || member.username}</strong>
                       <span className="muted small" style={{ display: "block" }}>
-                        {member.username}{member.userId === meId ? " · you" : ""}
+                        {member.username}{member.userId === meId ? pulseT(" · you") : ""}
                       </span>
                     </td>
                     <td>
@@ -352,26 +353,24 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
             </table>
           </div>
           <p className="muted small">
-            Owners can do everything. Managers edit the team and its members.
-            Members create and edit team websites, links, pixels and boards.
-            View-only members can look, but change nothing.
-          </p>
+             {pulseT("Owners can do everything. Managers edit the team and its members. Members create and edit team websites, links, pixels and boards. View-only members can look, but change nothing.")}
+</p>
         </section>
       </div>
 
       <div className="grid-2">
         <section className="card">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Team websites</h2>
-          {!websites.length ? <p className="muted">No team websites yet. Add one from the websites page and pick this team as owner, or transfer a website into the team.</p>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Team websites")} </h2>
+          {!websites.length ? <p className="muted"> {pulseT("No team websites yet. Add one from the websites page and pick this team as owner, or transfer a website into the team.")} </p>
             : websites.map((site) => (
               <p key={site.id} style={{ margin: "8px 0" }}>
                 <Link prefetch={false} href={`/websites/${site.id}`}><strong>{site.name}</strong></Link>
-                <span className="muted small"> · {site.domain || "no domain"}</span>
+                <span className="muted small"> · {site.domain || pulseT("no domain")}</span>
               </p>
             ))}
         </section>
         <section className="card">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Team links, pixels and boards</h2>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Team links, pixels and boards")} </h2>
           {[...links.map((l) => ({ id: l.id, name: l.name, href: `/links/${l.id}`, kind: "Link" })),
             ...pixels.map((p) => ({ id: p.id, name: p.name, href: `/pixels/${p.id}`, kind: "Pixel" })),
             ...boards.map((b) => ({ id: b.id, name: b.name, href: `/boards/${b.id}`, kind: "Board" })),
@@ -382,26 +381,26 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
             </p>
           ))}
           {!links.length && !pixels.length && !boards.length && (
-            <p className="muted">Nothing here yet. Create a link, pixel or board and pick this team as owner.</p>
+            <p className="muted"> {pulseT("Nothing here yet. Create a link, pixel or board and pick this team as owner.")} </p>
           )}
         </section>
       </div>
 
       {addOpen && (
-        <Dialog title="Add member" description="The person needs a Pulse account with this username."
+        <Dialog title={pulseT("Add member")} description={pulseT("The person needs a Pulse account with this username.")}
           onClose={() => setAddOpen(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="member-username">Username</label>
+            <label htmlFor="member-username"> {pulseT("Username")} </label>
             <input id="member-username" className="input" value={username}
               onChange={(e) => setUsername(e.target.value)} />
           </div>
           <div className="field" style={{ marginBottom: 16 }}>
-            <span className="field-label">Role</span>
-            <CustomSelect label="Member role" value={newRole} onChange={setNewRole}
+            <span className="field-label"> {pulseT("Role")} </span>
+            <CustomSelect label={pulseT("Member role")} value={newRole} onChange={setNewRole}
               options={TEAM_ROLE_OPTIONS.filter((o) => rank(o.value) <= myRank)} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setAddOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setAddOpen(false)}> {pulseT("Cancel")} </Button>
             <Button variant="primary" onClick={async () => {
               await act(
                 () => api(`/api/teams/${teamId}/users`, {
@@ -410,7 +409,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                 `${username} added to the team.`,
               );
               setAddOpen(false); setUsername("");
-            }}>Add member</Button>
+            }}> {pulseT("Add member")} </Button>
           </div>
         </Dialog>
       )}
@@ -428,13 +427,13 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
           onClose={() => setConfirm(null)}>
           {confirm.kind === "delete" && (
             <div className="field" style={{ marginBottom: 16 }}>
-              <label htmlFor="delete-confirm">Type the team name to confirm</label>
+              <label htmlFor="delete-confirm"> {pulseT("Type the team name to confirm")} </label>
               <input id="delete-confirm" className="input" value={deleteText}
                 onChange={(e) => setDeleteText(e.target.value)} />
             </div>
           )}
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setConfirm(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setConfirm(null)}> {pulseT("Cancel")} </Button>
             <Button variant="danger"
               disabled={confirm.kind === "delete" && deleteText !== team.name}
               onClick={async () => {
@@ -452,11 +451,11 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                     load();
                   }
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : "That did not work");
+                  setError(err instanceof Error ? err.message : pulseT("That did not work"));
                   setConfirm(null);
                 }
               }}>
-              {confirm.kind === "delete" ? "Delete team" : confirm.kind === "leave" ? "Leave team" : "Remove member"}
+              {confirm.kind === "delete" ? pulseT("Delete team") : confirm.kind === "leave" ? pulseT("Leave team") : pulseT("Remove member")}
             </Button>
           </div>
         </Dialog>

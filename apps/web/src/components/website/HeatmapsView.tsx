@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Flame, MousePointerClick } from "lucide-react";
 import { CustomSelect } from "@pulse/ui";
@@ -32,7 +33,7 @@ export function HeatmapsView({ websiteId }: { websiteId: string }) {
       if (!page && result.path) setPage(result.path);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load heatmaps");
+      setError(err instanceof Error ? err.message : pulseT("Could not load heatmaps"));
     }
   }, [websiteId, query, ready, width, page]);
 
@@ -44,46 +45,46 @@ export function HeatmapsView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="Heatmaps"
-        description="Where visitors click and how far they scroll, page by page."
+      <ReportHeader websiteId={websiteId} title={pulseT("Heatmaps")}
+        description={pulseT("Where visitors click and how far they scroll, page by page.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters} />
       <LoadError error={error} onRetry={load} />
       <StatCells cells={[
-        { label: "Clicks recorded", value: formatNumber(data?.clickCount || 0) },
-        { label: "Scroll readings", value: formatNumber(scrollTotal) },
-        { label: "Average scroll", value: `${data?.scroll.avgScroll || 0}%` },
-        { label: "Pages with data", value: formatNumber(pages.length) },
+        { label: pulseT("Clicks recorded"), value: formatNumber(data?.clickCount || 0) },
+        { label: pulseT("Scroll readings"), value: formatNumber(scrollTotal) },
+        { label: pulseT("Average scroll"), value: `${data?.scroll.avgScroll || 0}%` },
+        { label: pulseT("Pages with data"), value: formatNumber(pages.length) },
       ]} />
-      <section className="card" style={{ marginBottom: 16 }} aria-label="Heatmap settings">
+      <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Heatmap settings")}>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="field" style={{ flex: 1, minWidth: 220 }}>
-            <span className="field-label">Page</span>
-            <CustomSelect label="Heatmap page" value={page} minWidth={280}
+            <span className="field-label"> {pulseT("Page")} </span>
+            <CustomSelect label={pulseT("Heatmap page")} value={page} minWidth={280}
               options={pages.length
                 ? pages.map((p) => ({ value: p.path, label: `${p.path} (${formatNumber(p.clicks + p.scrolls)})` }))
-                : [{ value: "", label: "No pages in this range" }]}
+                : [{ value: "", label: pulseT("No pages in this range") }]}
               onChange={setPage} />
           </div>
           <div className="field">
-            <span className="field-label">Screen width</span>
-            <CustomSelect label="Screen width" value={width}
+            <span className="field-label"> {pulseT("Screen width")} </span>
+            <CustomSelect label={pulseT("Screen width")} value={width}
               options={[
-                { value: "desktop", label: "Desktop" },
-                { value: "tablet", label: "Tablet" },
-                { value: "mobile", label: "Mobile" },
+                { value: "desktop", label: pulseT("Desktop") },
+                { value: "tablet", label: pulseT("Tablet") },
+                { value: "mobile", label: pulseT("Mobile") },
               ]} onChange={setWidth} />
           </div>
           <div className="field">
-            <span className="field-label">View</span>
-            <CustomSelect label="Heatmap view" value={mode}
+            <span className="field-label"> {pulseT("View")} </span>
+            <CustomSelect label={pulseT("Heatmap view")} value={mode}
               options={[
-                { value: "clicks", label: "Clicks" },
-                { value: "scroll", label: "Scroll depth" },
+                { value: "clicks", label: pulseT("Clicks") },
+                { value: "scroll", label: pulseT("Scroll depth") },
               ]} onChange={setMode} />
           </div>
         </div>
       </section>
-      <section className="card" aria-label="Heatmap preview">
+      <section className="card" aria-label={pulseT("Heatmap preview")}>
         <div style={{
           maxWidth: frameWidth, margin: "0 auto", border: "1px solid var(--border)",
           borderRadius: 16, overflow: "hidden", background: "var(--sunken)", transition: "max-width .25s",
@@ -97,23 +98,22 @@ export function HeatmapsView({ websiteId }: { websiteId: string }) {
             <span style={{ width: 10, height: 10, borderRadius: 5, background: "#86efac" }} />
             <span className="muted small" style={{
               flex: 1, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-            }}>{page || "No page selected"}</span>
+            }}>{page || pulseT("No page selected")}</span>
           </div>
           {mode === "clicks" ? (
             (data?.clickCount || 0) === 0 ? (
               <div className="empty" style={{ padding: "56px 24px" }}>
                 <Flame size={30} style={{ color: "var(--muted)" }} />
                 <p style={{ fontWeight: 600, color: "var(--text)" }}>
-                  No click data for this page at {width} width yet
-                </p>
+                   {pulseT("No click data for this page at")} {width}  {pulseT("width yet")}
+</p>
                 <p className="small" style={{ maxWidth: 520, margin: "0 auto" }}>
-                  Heatmaps are collected by the recorder script. Switch recording on
-                  under Replays, add the script to the site, and clicks will build up here.
-                </p>
+                   {pulseT("Heatmaps are collected by the recorder script. Switch recording on under Replays, add the script to the site, and clicks will build up here.")}
+</p>
                 <p className="small" style={{ marginTop: 16 }}>
                   <MousePointerClick size={15} style={{ verticalAlign: -2 }} />{" "}
-                  Pageviews and events for this page are already tracked in Overview and Events.
-                </p>
+                   {pulseT("Pageviews and events for this page are already tracked in Overview and Events.")}
+</p>
               </div>
             ) : (
               <div style={{ position: "relative", height: 560, background: "var(--surface)", overflow: "hidden" }}
@@ -137,8 +137,8 @@ export function HeatmapsView({ websiteId }: { websiteId: string }) {
                   position: "absolute", left: 14, bottom: 12, background: "var(--surface)",
                   border: "1px solid var(--border)", borderRadius: 999, padding: "4px 12px",
                 }}>
-                  {formatNumber(data?.clickCount || 0)} clicks, hotter where more visitors clicked
-                </span>
+                  {formatNumber(data?.clickCount || 0)}  {pulseT("clicks, hotter where more visitors clicked")}
+</span>
               </div>
             )
           ) : (
@@ -146,15 +146,14 @@ export function HeatmapsView({ websiteId }: { websiteId: string }) {
               {scrollTotal === 0 ? (
                 <div className="empty">
                   <p style={{ fontWeight: 600, color: "var(--text)" }}>
-                    No scroll data for this page at {width} width yet
-                  </p>
-                  <p className="small">Scroll depth is collected by the recorder script alongside clicks.</p>
+                     {pulseT("No scroll data for this page at")} {width}  {pulseT("width yet")}
+</p>
+                  <p className="small"> {pulseT("Scroll depth is collected by the recorder script alongside clicks.")} </p>
                 </div>
               ) : (
                 <>
                   <p className="muted small" style={{ marginTop: 0 }}>
-                    Share of recorded visits that reached each part of {page}.
-                    Average deepest scroll was {data?.scroll.avgScroll}%.
+                     {pulseT("Share of recorded visits that reached each part of")} {page} {pulseT(". Average deepest scroll was")} {data?.scroll.avgScroll}%.
                   </p>
                   <div style={{ display: "grid", gap: 8 }}>
                     {(data?.scroll.bands || []).map((band) => {
@@ -164,7 +163,7 @@ export function HeatmapsView({ websiteId }: { websiteId: string }) {
                           display: "grid", gridTemplateColumns: "110px minmax(0,1fr) 90px",
                           gap: 12, alignItems: "center",
                         }}>
-                          <span className="small muted">{band.from} to {band.to}% down</span>
+                          <span className="small muted">{band.from} to {band.to} {pulseT("% down")} </span>
                           <ProgressBar value={pct} label={`${pct}% reached ${band.to}% of the page`} />
                           <span className="small" style={{ textAlign: "right" }}>
                             {pct}% · {formatNumber(band.visitors)}

@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -169,7 +170,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       <div className="body-grid">
         <aside className={`sidebar ${navOpen ? "open" : ""}`}>
           <div className="brand-row"><Logo /> pulse</div>
-          <nav className="sidebar-nav" aria-label="Main">
+          <nav className="sidebar-nav" aria-label={pulseT("Main")}>
             {settingsContext ? (
               <>
                 {navLink("/websites", "Back", ArrowLeft)}
@@ -289,7 +290,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             }}>
               <span style={{ flex: 1, minWidth: 220 }}>
                 <strong>{t("Getting started")}.</strong>{" "}
-                <span className="muted">A few setup steps are still open.</span>
+                <span className="muted"> {pulseT("A few setup steps are still open.")} </span>
               </span>
               <Link href="/getting-started" className="btn outline sm">{t("Open checklist")}</Link>
               <Button variant="quiet" size="sm" onClick={async () => {
@@ -310,7 +311,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       </div>
       {me?.twoFactorSetupRequired && !me?.passwordChangeRequired && (
         <Dialog title={t("Set up two-factor sign-in")} dismissible={false}
-          description="Two-factor sign-in is required for your account. Set it up to continue."
+          description={pulseT("Two-factor sign-in is required for your account. Set it up to continue.")}
           onClose={() => undefined} width={560}>
           <TwoFactorSetupFlow onDone={() => {
             setMe({ ...me, twoFactorSetupRequired: false, twoFactorEnabled: true });
@@ -319,7 +320,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         </Dialog>
       )}
       {me?.passwordChangeRequired && (
-        <Dialog title={t("Set a new password")} dismissible={false} description="This account still uses its first password. Choose a new one to continue." onClose={() => undefined}>
+        <Dialog title={t("Set a new password")} dismissible={false} description={pulseT("This account still uses its first password. Choose a new one to continue.")} onClose={() => undefined}>
           <form onSubmit={(e) => { e.preventDefault(); changePassword(); }}>
           <div className="field" style={{ marginBottom: 12 }}>
             <label htmlFor="current-password">{t("Current password")}</label>
@@ -330,7 +331,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             <label htmlFor="new-password">{t("New password")}</label>
             <input id="new-password" className="input" type="password" value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" />
-            <p className="muted small">At least 8 characters.</p>
+            <p className="muted small"> {pulseT("At least 8 characters.")} </p>
           </div>
           {pwError && <p className="error-text" role="alert">{pwError}</p>}
           <Button variant="primary" type="submit"

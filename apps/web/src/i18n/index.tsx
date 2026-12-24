@@ -1,6 +1,12 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, Fragment, useContext, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
+import { deepHi } from "./deep/hi";
+import { deepEs } from "./deep/es";
+import { deepFr } from "./deep/fr";
+import { deepDe } from "./deep/de";
+import { deepPt } from "./deep/pt";
+import { deepJa } from "./deep/ja";
 
 export const locales = ["en", "hi", "es", "fr", "de", "pt", "ja"] as const;
 export type Locale = (typeof locales)[number];
@@ -77,7 +83,8 @@ export function formatTime(value: string | number | Date): string {
 
 /* Core interface strings, keyed by the English label: navigation,
    settings, common actions, empty and error states, share and sign-in.
-   Screens beyond that fall back to English; Preferences says so. */
+   Deeper body copy lives in ./deep. Server messages and some generated
+   labels stay in English; Preferences says so. */
 export const dictionaries: Record<Locale, Record<string, string>> = {
   en: {},
   hi: {
@@ -1012,6 +1019,41 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
   },
 };
 
+/* Deeper body-copy dictionaries, merged over the core strings. */
+Object.assign(dictionaries.hi, deepHi);
+Object.assign(dictionaries.es, deepEs);
+Object.assign(dictionaries.fr, deepFr);
+Object.assign(dictionaries.de, deepDe);
+Object.assign(dictionaries.pt, deepPt);
+Object.assign(dictionaries.ja, deepJa);
+
+/* Render-time translation for screens that do not call the hook.
+   LanguageProvider keeps currentLocale in step and remounts the tree
+   on a language change, so these calls re-evaluate in the new
+   language. Placeholders use {0}, {1} and so on. */
+let currentLocale: Locale = "en";
+export function translate(text: string | undefined | null, vars?: Array<string | number | undefined | null>): string {
+  let out = text ? (dictionaries[currentLocale][text] ?? text) : "";
+  if (vars) vars.forEach((v, i) => { out = out.split(`{${i}}`).join(String(v ?? "")); });
+  return out;
+}
+
+/* Option lists defined at module level keep English labels; this
+   translates them at render time. */
+export function translateOptions<T>(options: readonly T[]): T[] {
+  return options.map((option) => {
+    if (typeof option === "string") return translate(option) as T;
+    if (option && typeof option === "object") {
+      const copy: Record<string, unknown> = { ...(option as Record<string, unknown>) };
+      for (const key of ["label", "title", "group", "hint", "description"]) {
+        if (typeof copy[key] === "string") copy[key] = translate(copy[key] as string);
+      }
+      return copy as T;
+    }
+    return option;
+  });
+}
+
 const LanguageContext = createContext<{
   locale: Locale; setLocale: (l: Locale) => void; t: (s: string) => string;
 }>({ locale: "en", setLocale: () => undefined, t: (s) => s });
@@ -1033,16 +1075,23 @@ export function LanguageProvider({ children, initialLocale = "en" }: {
     document.documentElement.lang = next;
     window.dispatchEvent(new Event("pulse-language-change"));
   };
+  currentLocale = locale;
   const t = (text: string) => dictionaries[locale][text] ?? text;
   return (
     <LanguageContext.Provider value={{ locale, setLocale, t }}>
-      {children}
+      <Fragment key={locale}>{children}</Fragment>
     </LanguageContext.Provider>
   );
 }
 
 export function useLanguage() { return useContext(LanguageContext); }
 export function useT() { return useContext(LanguageContext).t; }
+
+/* Client text node for server-rendered pages (status, embed, 404). */
+export function T({ text }: { text: string }) {
+  const t = useT();
+  return <>{t(text)}</>;
+}
 
 export function LanguagePicker() {
   const { locale, setLocale, t } = useLanguage();

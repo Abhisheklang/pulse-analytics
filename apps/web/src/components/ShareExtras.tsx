@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { copyText } from "./pulse-shared";
 import { useState } from "react";
 import { Check, Code2, Copy, Lock, LockOpen } from "lucide-react";
@@ -42,13 +43,13 @@ export function ShareExtras({ share, onChanged }: {
       setNote(message);
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update this share link");
+      setError(err instanceof Error ? err.message : pulseT("Could not update this share link"));
     }
   };
 
   const setSharePassword = async () => {
     if (password.length < 8) {
-      setError("Use a password of at least 8 characters");
+      setError(pulseT("Use a password of at least 8 characters"));
       return;
     }
     await update(
@@ -79,29 +80,29 @@ export function ShareExtras({ share, onChanged }: {
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         {share.hasPassword ? <Lock size={15} /> : <LockOpen size={15} />}
         <span className="small" style={{ minWidth: 150 }}>
-          {share.hasPassword ? "Password required" : "No password"}
+          {share.hasPassword ? pulseT("Password required") : pulseT("No password")}
         </span>
         <input className="input" type="password" value={password}
           aria-label={`New password for ${share.name}`}
-          placeholder={share.hasPassword ? "New password" : "Set a password"}
+          placeholder={share.hasPassword ? pulseT("New password") : pulseT("Set a password")}
           autoComplete="new-password" style={{ width: 190 }}
           onChange={(event) => setPassword(event.target.value)} />
         <Button variant="outline" size="sm" onClick={setSharePassword}>
-          {share.hasPassword ? "Change password" : "Set password"}
+          {share.hasPassword ? pulseT("Change password") : pulseT("Set password")}
         </Button>
         {share.hasPassword && (
           <Button variant="quiet" size="sm" onClick={() => update(
             { password: null },
             "Password removed. Anyone with the link can open it again.",
           )}>
-            Remove password
-          </Button>
+             {pulseT("Remove password")}
+</Button>
         )}
       </div>
 
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <EmbedToggle checked={Boolean(share.embeddable)}
-          label="Allow embedding on other sites"
+          label={pulseT("Allow embedding on other sites")}
           onChange={(value) => update(
             { embeddable: value },
             value
@@ -112,18 +113,17 @@ export function ShareExtras({ share, onChanged }: {
           <>
             <Button variant="outline" size="sm" onClick={copySnippet}>
               {copied ? <Check size={14} /> : <Copy size={14} />}
-              {copied ? "Copied" : "Copy embed snippet"}
+              {copied ? pulseT("Copied") : pulseT("Copy embed snippet")}
             </Button>
             <Button variant="quiet" size="sm" onClick={() => setShowSnippet(!showSnippet)}>
-              <Code2 size={14} /> {showSnippet ? "Hide snippet" : "Show snippet"}
+              <Code2 size={14} /> {showSnippet ? pulseT("Hide snippet") : pulseT("Show snippet")}
             </Button>
           </>
         )}
         {share.embeddable && share.hasPassword && (
           <span className="muted small">
-            Embedded views cannot ask for the password, so this share will not
-            load in a frame while a password is set. Remove the password to embed it.
-          </span>
+             {pulseT("Embedded views cannot ask for the password, so this share will not load in a frame while a password is set. Remove the password to embed it.")}
+</span>
         )}
       </div>
 

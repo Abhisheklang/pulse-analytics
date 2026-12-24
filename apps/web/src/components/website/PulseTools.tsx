@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bell, FlaskConical, Lightbulb, Mail, MessageCircleQuestion, Pause, Play,
@@ -32,25 +33,25 @@ export function InsightsView({ websiteId }: { websiteId: string }) {
       setData(await api(`/api/pulse/websites/${websiteId}/insights?days=${days}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load insights");
+      setError(err instanceof Error ? err.message : pulseT("Could not load insights"));
     }
   }, [websiteId, days]);
   useEffect(() => { load(); }, [load]);
   const toneColor = (tone: string) => tone === "good" ? "var(--success-text)" : tone === "warn" ? "var(--warn-text)" : "var(--muted)";
   return (
     <>
-      <PageHead title="Insights"
-        description="Plain readings from the last period against the one before it. Every card comes from the same numbers as the overview."
+      <PageHead title={pulseT("Insights")}
+        description={pulseT("Plain readings from the last period against the one before it. Every card comes from the same numbers as the overview.")}
         actions={<PeriodPicker value={days} onChange={setDays} />} />
       <LoadError error={error} onRetry={load} />
-      {!data && !error && <div className="card empty">Reading the numbers</div>}
+      {!data && !error && <div className="card empty"> {pulseT("Reading the numbers")} </div>}
       {data && (
         <>
           <StatCells cells={[
-            { label: "Visitors", value: formatNumber(data.current.visitors), hint: `was ${formatNumber(data.previous.visitors)}` },
-            { label: "Pageviews", value: formatNumber(data.current.pageviews), hint: `was ${formatNumber(data.previous.pageviews)}` },
-            { label: "Visits", value: formatNumber(data.current.visits), hint: `was ${formatNumber(data.previous.visits)}` },
-            { label: "Bounce rate", value: `${data.current.bounceRate}%`, hint: `was ${data.previous.bounceRate}%` },
+            { label: pulseT("Visitors"), value: formatNumber(data.current.visitors), hint: pulseT("was {0}", [formatNumber(data.previous.visitors)]) },
+            { label: pulseT("Pageviews"), value: formatNumber(data.current.pageviews), hint: pulseT("was {0}", [formatNumber(data.previous.pageviews)]) },
+            { label: pulseT("Visits"), value: formatNumber(data.current.visits), hint: pulseT("was {0}", [formatNumber(data.previous.visits)]) },
+            { label: pulseT("Bounce rate"), value: `${data.current.bounceRate}%`, hint: pulseT("was {0}%", [data.previous.bounceRate]) },
           ]} />
           <div className="grid-2">
             {data.cards.map((card) => (
@@ -58,7 +59,7 @@ export function InsightsView({ websiteId }: { websiteId: string }) {
                 <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                   <Lightbulb size={18} style={{ color: toneColor(card.tone), flex: "none", marginTop: 2 }} />
                   <div>
-                    <h2 style={{ fontSize: 16, margin: "0 0 6px" }}>{card.title}</h2>
+                    <h2 style={{ fontSize: 16, margin: "0 0 6px" }}>{pulseT(card.title)}</h2>
                     <p className="muted" style={{ margin: 0 }}>{card.detail}</p>
                   </div>
                 </div>
@@ -89,8 +90,7 @@ export function AskView({ websiteId }: { websiteId: string }) {
     api<{ examples: string[]; capabilities: string[] }>(`/api/pulse/websites/${websiteId}/ask`)
       .then((data) => { setExamples(data.examples); setCapabilities(data.capabilities); })
       .catch((err) => setError(
-        `Example questions could not be loaded: ${
-          err instanceof Error ? err.message : "the server did not answer"}. You can still type a question.`));
+        pulseT("Example questions could not be loaded: {0}. You can still type a question.", [err instanceof Error ? err.message : "the server did not answer"])));
   }, [websiteId]);
   const ask = async (text: string) => {
     const trimmed = text.trim();
@@ -101,25 +101,25 @@ export function AskView({ websiteId }: { websiteId: string }) {
         method: "POST", body: JSON.stringify({ question: trimmed }),
       }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not answer that");
+      setError(err instanceof Error ? err.message : pulseT("Could not answer that"));
     } finally { setBusy(false); }
   };
   return (
     <>
-      <PageHead title="Ask Pulse"
-        description="Ask about this website in plain words. The plan that ran is shown with the answer, and questions outside the supported shapes are refused rather than guessed." />
+      <PageHead title={pulseT("Ask Pulse")}
+        description={pulseT("Ask about this website in plain words. The plan that ran is shown with the answer, and questions outside the supported shapes are refused rather than guessed.")} />
       <LoadError error={error} onRetry={() => ask(question)} />
-      <section className="card" aria-label="Ask a question" style={{ marginBottom: 16 }}>
+      <section className="card" aria-label={pulseT("Ask a question")} style={{ marginBottom: 16 }}>
         <div className="field" style={{ marginBottom: 12 }}>
-          <label htmlFor="ask-question">Your question</label>
+          <label htmlFor="ask-question"> {pulseT("Your question")} </label>
           <input id="ask-question" className="input" value={question}
-            placeholder="Top pages last 7 days"
+            placeholder={pulseT("Top pages last 7 days")}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") ask(question); }} />
         </div>
         <Button variant="primary" disabled={busy || !question.trim()} onClick={() => ask(question)}>
-          <MessageCircleQuestion size={15} /> Ask
-        </Button>
+          <MessageCircleQuestion size={15} />  {pulseT("Ask")}
+</Button>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
           {examples.map((example) => (
             <button key={example} type="button" className="chip"
@@ -131,7 +131,7 @@ export function AskView({ websiteId }: { websiteId: string }) {
         </div>
       </section>
       {result && (
-        <section className="card" aria-label="Answer">
+        <section className="card" aria-label={pulseT("Answer")}>
           {result.supported ? (
             <>
               <h2 style={{ fontSize: 16, marginTop: 0 }}>{result.answer}</h2>
@@ -139,14 +139,14 @@ export function AskView({ websiteId }: { websiteId: string }) {
                 <MetricList rows={result.rows} />
               )}
               <p className="muted small" style={{ marginBottom: 0 }}>
-                Plan that ran: {Object.entries(result.plan || {})
+                 {pulseT("Plan that ran:")} {Object.entries(result.plan || {})
                   .map(([key, value]) => `${key} ${typeof value === "object" ? JSON.stringify(value) : value}`)
                   .join(", ")}.
               </p>
             </>
           ) : (
             <>
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Not a supported question yet</h2>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Not a supported question yet")} </h2>
               <p className="muted">{result.message}</p>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 {(result.capabilities || capabilities).map((line) => <li key={line}>{line}</li>)}
@@ -156,8 +156,8 @@ export function AskView({ websiteId }: { websiteId: string }) {
         </section>
       )}
       {!result && capabilities.length > 0 && (
-        <section className="card" aria-label="What can be asked">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>What can be asked</h2>
+        <section className="card" aria-label={pulseT("What can be asked")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("What can be asked")} </h2>
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             {capabilities.map((line) => <li key={line}>{line}</li>)}
           </ul>
@@ -233,7 +233,7 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
         `/api/pulse/websites/${websiteId}/alerts`);
       setRules(data.rules); setLogs(data.logs); setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load alerts");
+      setError(err instanceof Error ? err.message : pulseT("Could not load alerts"));
     }
   }, [websiteId]);
   useEffect(() => { load(); }, [load]);
@@ -242,11 +242,11 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
     const threshold = Number(form.threshold);
     const windowHours = Number(form.windowHours);
     if (form.condition !== "nodata" && (!Number.isFinite(threshold) || threshold < 0)) {
-      setError("Threshold needs to be a number, 0 or more. Nothing was saved.");
+      setError(pulseT("Threshold needs to be a number, 0 or more. Nothing was saved."));
       return;
     }
     if (!Number.isFinite(windowHours) || windowHours <= 0) {
-      setError("Window needs to be a number of hours above 0. Nothing was saved.");
+      setError(pulseT("Window needs to be a number of hours above 0. Nothing was saved."));
       return;
     }
     try {
@@ -263,10 +263,10 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
       setCreating(false);
       setForm({ name: "", metric: "pageviews", condition: "spike", threshold: "50", windowHours: "24", cooldownMinutes: "1440" });
       setChannel({ channel: "webhook", channelTarget: "", channelSecret: "" });
-      setNotice("Alert rule saved. It is checked on the scheduler interval.");
+      setNotice(pulseT("Alert rule saved. It is checked on the scheduler interval."));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the alert");
+      setError(err instanceof Error ? err.message : pulseT("Could not save the alert"));
     }
   };
 
@@ -275,10 +275,10 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
       await api(`/api/pulse/websites/${websiteId}/alerts`, {
         method: "PUT", body: JSON.stringify({ id: rule.id, enabled }),
       });
-      setNotice(enabled ? `${rule.name} is on.` : `${rule.name} is off.`);
+      setNotice(enabled ? pulseT("{0} is on.", [rule.name]) : pulseT("{0} is off.", [rule.name]));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not change the alert");
+      setError(err instanceof Error ? err.message : pulseT("Could not change the alert"));
     }
   };
 
@@ -286,31 +286,31 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
     if (!confirmDelete) return;
     try {
       await api(`/api/pulse/websites/${websiteId}/alerts/${confirmDelete.id}`, { method: "DELETE" });
-      setNotice(`${confirmDelete.name} deleted, with its history.`);
+      setNotice(pulseT("{0} deleted, with its history.", [confirmDelete.name]));
       setConfirmDelete(null);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the alert");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the alert"));
     }
   };
 
   return (
     <>
-      <PageHead title="Alerts"
-        description="Watch pageviews or visitors over a trailing window against the window before it. After a rule fires it stays quiet for its cooldown, so one long spike sends one message. Every check is logged."
+      <PageHead title={pulseT("Alerts")}
+        description={pulseT("Watch pageviews or visitors over a trailing window against the window before it. After a rule fires it stays quiet for its cooldown, so one long spike sends one message. Every check is logged.")}
         actions={(
           <Button variant="primary" onClick={() => setCreating(true)}>
-            <Plus size={15} /> New alert
-          </Button>
+            <Plus size={15} />  {pulseT("New alert")}
+</Button>
         )} />
       <LoadError error={error} onRetry={load} />
       <Notice text={notice} />
-      <section className="card" aria-label="Alert rules" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Rules</h2>
+      <section className="card" aria-label={pulseT("Alert rules")} style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Rules")} </h2>
         {rules.length ? (
           <div className="table-wrap">
             <table className="data-table">
-              <thead><tr><th>Rule</th><th>Watches</th><th>Delivers by</th><th>Last fired</th><th>Cooldown</th><th>On</th><th /></tr></thead>
+              <thead><tr><th> {pulseT("Rule")} </th><th> {pulseT("Watches")} </th><th> {pulseT("Delivers by")} </th><th> {pulseT("Last fired")} </th><th> {pulseT("Cooldown")} </th><th> {pulseT("On")} </th><th /></tr></thead>
               <tbody>
                 {rules.map((rule) => (
                   <tr key={rule.id}>
@@ -321,7 +321,7 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
                     <td>
                       {cooldownText(rule.cooldownMinutes)}
                       {rule.cooldownUntil && (
-                        <div className="muted small">Quiet until {fmtDate(rule.cooldownUntil)}</div>
+                        <div className="muted small"> {pulseT("Quiet until")} {fmtDate(rule.cooldownUntil)}</div>
                       )}
                     </td>
                     <td><Toggle checked={rule.enabled} label={rule.enabled ? "On" : "Off"}
@@ -340,93 +340,93 @@ export function AlertsView({ websiteId }: { websiteId: string }) {
         ) : (
           <div className="empty">
             <Bell size={22} style={{ display: "block", margin: "0 auto 8px" }} />
-            No alert rules yet. Add one to hear about spikes, drops or silence.
-          </div>
+             {pulseT("No alert rules yet. Add one to hear about spikes, drops or silence.")}
+</div>
         )}
       </section>
-      <section className="card" aria-label="Alert history">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Recent checks</h2>
+      <section className="card" aria-label={pulseT("Alert history")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Recent checks")} </h2>
         {logs.length ? (
           <ul className="timeline">
             {logs.map((log) => (
               <li key={log.id}>
                 <span className={`timeline-dot ${log.fired ? "warn" : "muted"}`} aria-hidden />
                 <span>
-                  <strong>{log.fired ? "Fired" : log.deliveryStatus === "cooldown" ? "Held by cooldown" : "Checked"}</strong> · {fmtDate(log.createdAt)}
+                  <strong>{log.fired ? pulseT("Fired") : log.deliveryStatus === "cooldown" ? pulseT("Held by cooldown") : pulseT("Checked")}</strong> · {fmtDate(log.createdAt)}
                   <div className="muted small">{log.message}</div>
                   {log.fired && (
                     <div className="muted small">
-                      Delivery by {channelLabel(log.channel)}: {log.delivered ? "delivered" : "not delivered"} ({log.deliveryStatus})
+                       {pulseT("Delivery by")} {channelLabel(log.channel)}: {log.delivered ? pulseT("delivered") : pulseT("not delivered")} ({log.deliveryStatus})
                     </div>
                   )}
                 </span>
               </li>
             ))}
           </ul>
-        ) : <div className="empty">No checks recorded yet. The scheduler writes one row per check.</div>}
+        ) : <div className="empty"> {pulseT("No checks recorded yet. The scheduler writes one row per check.")} </div>}
       </section>
 
       {creating && (
-        <Dialog title="New alert" description="Rules are checked on the scheduler interval. To change a rule later, delete it and create a new one."
+        <Dialog title={pulseT("New alert")} description={pulseT("Rules are checked on the scheduler interval. To change a rule later, delete it and create a new one.")}
           onClose={() => setCreating(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="alert-name">Name</label>
+            <label htmlFor="alert-name"> {pulseT("Name")} </label>
             <input id="alert-name" className="input" value={form.name}
-              placeholder="Traffic spike"
+              placeholder={pulseT("Traffic spike")}
               onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </div>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             <div className="field">
-              <span className="field-label">Metric</span>
-              <CustomSelect label="Metric" value={form.metric}
-                options={[{ value: "pageviews", label: "Pageviews" }, { value: "visitors", label: "Visitors" }]}
+              <span className="field-label"> {pulseT("Metric")} </span>
+              <CustomSelect label={pulseT("Metric")} value={form.metric}
+                options={[{ value: "pageviews", label: pulseT("Pageviews") }, { value: "visitors", label: pulseT("Visitors") }]}
                 onChange={(metric) => setForm({ ...form, metric })} />
             </div>
             <div className="field">
-              <span className="field-label">Condition</span>
-              <CustomSelect label="Condition" value={form.condition} options={CONDITION_OPTIONS}
+              <span className="field-label"> {pulseT("Condition")} </span>
+              <CustomSelect label={pulseT("Condition")} value={form.condition} options={pulseOptions(CONDITION_OPTIONS)}
                 onChange={(condition) => setForm({ ...form, condition })} />
             </div>
           </div>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             <div className="field">
               <label htmlFor="alert-threshold">
-                {["spike", "drop"].includes(form.condition) ? "Percent" : "Threshold"}
+                {["spike", "drop"].includes(form.condition) ? pulseT("Percent") : pulseT("Threshold")}
               </label>
               <input id="alert-threshold" className="input" inputMode="numeric"
                 value={form.threshold} disabled={form.condition === "nodata"}
                 onChange={(e) => setForm({ ...form, threshold: e.target.value })} />
             </div>
             <div className="field">
-              <label htmlFor="alert-window">Window, hours</label>
+              <label htmlFor="alert-window"> {pulseT("Window, hours")} </label>
               <input id="alert-window" className="input" inputMode="numeric"
                 value={form.windowHours}
                 onChange={(e) => setForm({ ...form, windowHours: e.target.value })} />
             </div>
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <span className="field-label">Cooldown</span>
-            <CustomSelect label="Cooldown" value={form.cooldownMinutes} options={COOLDOWN_OPTIONS}
+            <span className="field-label"> {pulseT("Cooldown")} </span>
+            <CustomSelect label={pulseT("Cooldown")} value={form.cooldownMinutes} options={pulseOptions(COOLDOWN_OPTIONS)}
               onChange={(cooldownMinutes) => setForm({ ...form, cooldownMinutes })} />
             <p className="muted small" style={{ margin: "6px 0 0" }}>
-              While the cooldown runs, checks still log but nothing is sent again.
-            </p>
+               {pulseT("While the cooldown runs, checks still log but nothing is sent again.")}
+</p>
           </div>
           <ChannelFields value={channel} onChange={setChannel} idPrefix="alert" />
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8 }}>
-            <Button variant="outline" onClick={() => setCreating(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setCreating(false)}> {pulseT("Cancel")} </Button>
             <Button variant="primary" disabled={!form.name.trim() || !channel.channelTarget.trim()}
-              onClick={create}>Save alert</Button>
+              onClick={create}> {pulseT("Save alert")} </Button>
           </div>
         </Dialog>
       )}
       {confirmDelete && (
         <Dialog title={`Delete ${confirmDelete.name}?`}
-          description="The rule and its check history are removed."
+          description={pulseT("The rule and its check history are removed.")}
           onClose={() => setConfirmDelete(null)}>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setConfirmDelete(null)}>Keep it</Button>
-            <Button variant="danger" onClick={remove}>Delete alert</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(null)}> {pulseT("Keep it")} </Button>
+            <Button variant="danger" onClick={remove}> {pulseT("Delete alert")} </Button>
           </div>
         </Dialog>
       )}
@@ -499,7 +499,7 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
         `/api/pulse/websites/${websiteId}/reports`);
       setSchedules(data.schedules); setLogs(data.logs); setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load scheduled reports");
+      setError(err instanceof Error ? err.message : pulseT("Could not load scheduled reports"));
     }
   }, [websiteId]);
   useEffect(() => { load(); }, [load]);
@@ -523,10 +523,10 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
         sendHour: "9", timezone: "UTC", format: "text",
       });
       setChannel({ channel: "email", channelTarget: "", channelSecret: "" });
-      setNotice("Digest saved. It sends on its schedule, or send one now to check delivery.");
+      setNotice(pulseT("Digest saved. It sends on its schedule, or send one now to check delivery."));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the digest");
+      setError(err instanceof Error ? err.message : pulseT("Could not save the digest"));
     }
   };
 
@@ -536,11 +536,11 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
       const result = await api<{ delivered: boolean; deliveryStatus: string }>(
         `/api/pulse/websites/${websiteId}/reports/${schedule.id}/send`, { method: "POST" });
       setNotice(result.delivered
-        ? `${schedule.name} sent by ${channelLabel(schedule.channel)}.`
-        : `${schedule.name} could not be delivered: ${result.deliveryStatus}. The attempt is in the history below.`);
+        ? pulseT("{0} sent by {1}.", [schedule.name, channelLabel(schedule.channel)])
+        : pulseT("{0} could not be delivered: {1}. The attempt is in the history below.", [schedule.name, result.deliveryStatus]));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send the digest");
+      setError(err instanceof Error ? err.message : pulseT("Could not send the digest"));
     } finally { setSending(""); }
   };
 
@@ -549,10 +549,10 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
       await api(`/api/pulse/websites/${websiteId}/reports`, {
         method: "PUT", body: JSON.stringify({ id: schedule.id, enabled }),
       });
-      setNotice(enabled ? `${schedule.name} is on.` : `${schedule.name} is paused.`);
+      setNotice(enabled ? pulseT("{0} is on.", [schedule.name]) : pulseT("{0} is paused.", [schedule.name]));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not change the digest");
+      setError(err instanceof Error ? err.message : pulseT("Could not change the digest"));
     }
   };
 
@@ -565,7 +565,7 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
         format: data.format,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not build the preview");
+      setError(err instanceof Error ? err.message : pulseT("Could not build the preview"));
     }
   };
 
@@ -575,59 +575,59 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
       await api(`/api/pulse/websites/${websiteId}/reports`, {
         method: "DELETE", body: JSON.stringify({ id: confirmDelete.id }),
       });
-      setNotice(`${confirmDelete.name} deleted.`);
+      setNotice(pulseT("{0} deleted.", [confirmDelete.name]));
       setConfirmDelete(null);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the digest");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the digest"));
     }
   };
 
   return (
     <>
-      <PageHead title="Scheduled reports"
-        description="Summaries for this website on the schedule you pick: daily, weekly, or a monthly PDF report branded with the site name and sent by email. Each covers visitors, pageviews, top pages, goals and revenue. Email also carries a CSV of the tables."
+      <PageHead title={pulseT("Scheduled reports")}
+        description={pulseT("Summaries for this website on the schedule you pick: daily, weekly, or a monthly PDF report branded with the site name and sent by email. Each covers visitors, pageviews, top pages, goals and revenue. Email also carries a CSV of the tables.")}
         actions={(
           <Button variant="primary" onClick={() => setCreating(true)}>
-            <Plus size={15} /> New digest
-          </Button>
+            <Plus size={15} />  {pulseT("New digest")}
+</Button>
         )} />
       <LoadError error={error} onRetry={load} />
       <Notice text={notice} />
-      <section className="card" aria-label="Digest schedules" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Digests</h2>
+      <section className="card" aria-label={pulseT("Digest schedules")} style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Digests")} </h2>
         {schedules.length ? (
           <div className="table-wrap">
             <table className="data-table">
-              <thead><tr><th>Digest</th><th>Sends</th><th>Delivers by</th><th>Last sent</th><th>Next send</th><th>On</th><th /></tr></thead>
+              <thead><tr><th> {pulseT("Digest")} </th><th> {pulseT("Sends")} </th><th> {pulseT("Delivers by")} </th><th> {pulseT("Last sent")} </th><th> {pulseT("Next send")} </th><th> {pulseT("On")} </th><th /></tr></thead>
               <tbody>
                 {schedules.map((schedule) => (
                   <tr key={schedule.id}>
                     <td>
                       <strong>{schedule.name}</strong>
-                      {!schedule.enabled && <div className="muted small">Paused</div>}
+                      {!schedule.enabled && <div className="muted small"> {pulseT("Paused")} </div>}
                     </td>
                     <td>{scheduleText(schedule)}</td>
                     <td>{channelLabel(schedule.channel)}<div className="muted small">{schedule.channelTarget}</div></td>
                     <td>{fmtDate(schedule.lastSentAt)}</td>
-                    <td>{schedule.enabled ? fmtDate(schedule.nextSendAt) : "Paused"}</td>
+                    <td>{schedule.enabled ? fmtDate(schedule.nextSendAt) : pulseT("Paused")}</td>
                     <td><Toggle checked={schedule.enabled} label={schedule.enabled ? "On" : "Off"}
                       onChange={(value) => toggle(schedule, value)} /></td>
                     <td>
                       <div style={{ display: "flex", gap: 6, justifyContent: "flex-end", flexWrap: "wrap" }}>
                         <Button variant="outline" size="sm" onClick={() => showPreview(schedule)}>
-                          Preview
-                        </Button>
+                           {pulseT("Preview")}
+</Button>
                         {(schedule.frequency === "monthly" || schedule.format === "pdf") && (
                           <a className="btn outline sm"
                             href={`/api/pulse/websites/${websiteId}/reports/${schedule.id}/pdf`}>
-                            Download PDF
-                          </a>
+                             {pulseT("Download PDF")}
+</a>
                         )}
                         <Button variant="outline" size="sm" disabled={sending === schedule.id}
                           onClick={() => sendNow(schedule)}>
-                          <Send size={14} /> Send now
-                        </Button>
+                          <Send size={14} />  {pulseT("Send now")}
+</Button>
                         <Button variant="quiet" size="sm" aria-label={`Delete ${schedule.name}`}
                           onClick={() => setConfirmDelete(schedule)}>
                           <Trash2 size={15} />
@@ -642,118 +642,116 @@ export function ReportsDigestView({ websiteId }: { websiteId: string }) {
         ) : (
           <div className="empty">
             <Mail size={22} style={{ display: "block", margin: "0 auto 8px" }} />
-            No digests yet. Add one and the summary arrives on its own.
-          </div>
+             {pulseT("No digests yet. Add one and the summary arrives on its own.")}
+</div>
         )}
       </section>
-      <section className="card" aria-label="Digest history">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Send history</h2>
+      <section className="card" aria-label={pulseT("Digest history")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Send history")} </h2>
         {logs.length ? (
           <ul className="timeline">
             {logs.map((log) => (
               <li key={log.id}>
                 <span className={`timeline-dot ${log.delivered ? "event" : ""}`} aria-hidden />
                 <span>
-                  <strong>{log.delivered ? "Delivered" : "Not delivered"}</strong> · {fmtDate(log.createdAt)}
+                  <strong>{log.delivered ? pulseT("Delivered") : pulseT("Not delivered")}</strong> · {fmtDate(log.createdAt)}
                   <div className="muted small">
-                    By {channelLabel(log.channel)} ({log.deliveryStatus})
+                     {pulseT("By")} {channelLabel(log.channel)} ({log.deliveryStatus})
                     {log.summary?.visitors !== undefined
-                      ? ` · ${formatNumber(log.summary.visitors)} visitors, ${formatNumber(log.summary.pageviews || 0)} pageviews over ${log.summary.days} day${log.summary.days === 1 ? "" : "s"}`
+                      ? pulseT(" · {0} visitors, {1} pageviews over {2} day{3}", [formatNumber(log.summary.visitors), formatNumber(log.summary.pageviews || 0), log.summary.days, log.summary.days === 1 ? "" : "s"])
                       : ""}
                   </div>
                 </span>
               </li>
             ))}
           </ul>
-        ) : <div className="empty">Nothing sent yet.</div>}
+        ) : <div className="empty"> {pulseT("Nothing sent yet.")} </div>}
       </section>
 
       {creating && (
-        <Dialog title="New digest" onClose={() => setCreating(false)}>
+        <Dialog title={pulseT("New digest")} onClose={() => setCreating(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="digest-name">Name</label>
+            <label htmlFor="digest-name"> {pulseT("Name")} </label>
             <input id="digest-name" className="input" value={form.name}
-              placeholder="Weekly store digest"
+              placeholder={pulseT("Weekly store digest")}
               onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <span className="field-label">How often</span>
-            <CustomSelect label="Frequency" value={form.frequency}
+            <span className="field-label"> {pulseT("How often")} </span>
+            <CustomSelect label={pulseT("Frequency")} value={form.frequency}
               options={[
-                { value: "daily", label: "Daily, last day" },
-                { value: "weekly", label: "Weekly, last 7 days" },
-                { value: "monthly", label: "Monthly PDF, last 30 days" },
+                { value: "daily", label: pulseT("Daily, last day") },
+                { value: "weekly", label: pulseT("Weekly, last 7 days") },
+                { value: "monthly", label: pulseT("Monthly PDF, last 30 days") },
               ]}
               onChange={(frequency) => setForm({ ...form, frequency })} />
           </div>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             {form.frequency === "weekly" && (
               <div className="field">
-                <span className="field-label">Send on</span>
-                <CustomSelect label="Send weekday" value={form.sendWeekday} options={WEEKDAY_OPTIONS}
+                <span className="field-label"> {pulseT("Send on")} </span>
+                <CustomSelect label={pulseT("Send weekday")} value={form.sendWeekday} options={pulseOptions(WEEKDAY_OPTIONS)}
                   onChange={(sendWeekday) => setForm({ ...form, sendWeekday })} />
               </div>
             )}
             {form.frequency === "monthly" && (
               <div className="field">
-                <span className="field-label">Send on day of month</span>
-                <CustomSelect label="Send day of month" value={form.sendDayOfMonth}
+                <span className="field-label"> {pulseT("Send on day of month")} </span>
+                <CustomSelect label={pulseT("Send day of month")} value={form.sendDayOfMonth}
                   options={Array.from({ length: 31 }, (_, index) => ({
-                    value: String(index + 1), label: `Day ${index + 1}`,
+                    value: String(index + 1), label: pulseT("Day {0}", [index + 1]),
                   }))}
                   onChange={(sendDayOfMonth) => setForm({ ...form, sendDayOfMonth })} />
                 <p className="muted small">
-                  Short months send on their last day. The PDF is branded
-                  with the site name and delivered by email.
-                </p>
+                   {pulseT("Short months send on their last day. The PDF is branded with the site name and delivered by email.")}
+</p>
               </div>
             )}
             <div className="field">
-              <span className="field-label">At hour</span>
-              <CustomSelect label="Send hour" value={form.sendHour} options={HOUR_OPTIONS}
+              <span className="field-label"> {pulseT("At hour")} </span>
+              <CustomSelect label={pulseT("Send hour")} value={form.sendHour} options={pulseOptions(HOUR_OPTIONS)}
                 onChange={(sendHour) => setForm({ ...form, sendHour })} />
             </div>
             <div className="field">
-              <span className="field-label">Timezone</span>
-              <CustomSelect label="Timezone" value={form.timezone} options={TIMEZONE_OPTIONS}
+              <span className="field-label"> {pulseT("Timezone")} </span>
+              <CustomSelect label={pulseT("Timezone")} value={form.timezone} options={pulseOptions(TIMEZONE_OPTIONS)}
                 onChange={(timezone) => setForm({ ...form, timezone })} />
             </div>
           </div>
           <ChannelFields value={channel} onChange={setChannel} idPrefix="digest" />
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8 }}>
-            <Button variant="outline" onClick={() => setCreating(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setCreating(false)}> {pulseT("Cancel")} </Button>
             <Button variant="primary" disabled={!form.name.trim() || !channel.channelTarget.trim()}
-              onClick={create}>Save digest</Button>
+              onClick={create}> {pulseT("Save digest")} </Button>
           </div>
         </Dialog>
       )}
       {preview && (
         <Dialog title={`Preview: ${preview.name}`}
-          description="This is the text the next send carries. Nothing has been sent."
+          description={pulseT("This is the text the next send carries. Nothing has been sent.")}
           onClose={() => setPreview(null)} width={620}>
-          <p className="small" style={{ marginTop: 0 }}><strong>Subject:</strong> {preview.subject}</p>
+          <p className="small" style={{ marginTop: 0 }}><strong> {pulseT("Subject:")} </strong> {preview.subject}</p>
           {preview.format === "pdf" && (
             <p className="small">
-              The email carries this summary with the branded PDF attached.
-              Use Download PDF on the schedule to see the file itself.
-            </p>
+               {pulseT("The email carries this summary with the branded PDF attached. Use Download PDF on the schedule to see the file itself.")}
+</p>
           )}
           <pre style={{
             whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "inherit",
             fontSize: 14, lineHeight: 1.6, margin: 0,
           }}>{preview.text}</pre>
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 16 }}>
-            <Button variant="outline" onClick={() => setPreview(null)}>Close</Button>
+            <Button variant="outline" onClick={() => setPreview(null)}> {pulseT("Close")} </Button>
           </div>
         </Dialog>
       )}
       {confirmDelete && (
         <Dialog title={`Delete ${confirmDelete.name}?`}
-          description="The schedule and its send history are removed."
+          description={pulseT("The schedule and its send history are removed.")}
           onClose={() => setConfirmDelete(null)}>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setConfirmDelete(null)}>Keep it</Button>
-            <Button variant="danger" onClick={remove}>Delete digest</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(null)}> {pulseT("Keep it")} </Button>
+            <Button variant="danger" onClick={remove}> {pulseT("Delete digest")} </Button>
           </div>
         </Dialog>
       )}
@@ -788,7 +786,7 @@ export function DebuggerView({ websiteId }: { websiteId: string }) {
       setEvents(await api(`/api/pulse/websites/${websiteId}/events/live?${params}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load live events");
+      setError(err instanceof Error ? err.message : pulseT("Could not load live events"));
     }
   }, [websiteId, search, type]);
 
@@ -808,68 +806,67 @@ export function DebuggerView({ websiteId }: { websiteId: string }) {
           payload: {
             website: websiteId, name: testName.trim() || "test-event",
             url: "/debugger-test", hostname: "debugger.local",
-            title: "Debugger test", data: { source: "live-debugger" },
+            title: pulseT("Debugger test"), data: { source: "live-debugger" },
           },
         }),
       });
       if (!res.ok) throw new Error("The test event was refused");
-      setNotice("Test event sent. It appears at the top of the feed.");
+      setNotice(pulseT("Test event sent. It appears at the top of the feed."));
       setPaused(false);
       setTimeout(load, 400);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send the test event");
+      setError(err instanceof Error ? err.message : pulseT("Could not send the test event"));
     }
   };
 
   return (
     <>
-      <PageHead title="Live debugger"
-        description="The newest pageviews and events as they arrive, refreshed every few seconds. Open one to see its full payload."
+      <PageHead title={pulseT("Live debugger")}
+        description={pulseT("The newest pageviews and events as they arrive, refreshed every few seconds. Open one to see its full payload.")}
         actions={(
           <Button variant="outline" onClick={() => setPaused(!paused)}>
             {paused ? <Play size={15} /> : <Pause size={15} />}
-            {paused ? "Resume" : "Pause"}
+            {paused ? pulseT("Resume") : pulseT("Pause")}
           </Button>
         )} />
       <LoadError error={error} onRetry={load} />
       <Notice text={notice} />
       <div className="toolbar">
         <div className="field grow">
-          <label htmlFor="debugger-search">Filter by event name or page</label>
+          <label htmlFor="debugger-search"> {pulseT("Filter by event name or page")} </label>
           <input id="debugger-search" className="input" value={search}
-            placeholder="purchase or /checkout"
+            placeholder={pulseT("purchase or /checkout")}
             onChange={(e) => setSearch(e.target.value)} />
         </div>
         <div className="field">
-          <span className="field-label">Type</span>
-          <CustomSelect label="Event type" value={type}
+          <span className="field-label"> {pulseT("Type")} </span>
+          <CustomSelect label={pulseT("Event type")} value={type}
             options={[
-              { value: "all", label: "Pageviews and events" },
-              { value: "pageview", label: "Pageviews only" },
-              { value: "event", label: "Events only" },
-              { value: "performance", label: "Performance only" },
+              { value: "all", label: pulseT("Pageviews and events") },
+              { value: "pageview", label: pulseT("Pageviews only") },
+              { value: "event", label: pulseT("Events only") },
+              { value: "performance", label: pulseT("Performance only") },
             ]}
             onChange={setType} />
         </div>
       </div>
-      <section className="card" aria-label="Send a test event" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Send a test event</h2>
+      <section className="card" aria-label={pulseT("Send a test event")} style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Send a test event")} </h2>
         <p className="muted small">
-          Fires one custom event through the same collection endpoint your site uses,
-          so you can watch it land here.
-        </p>
+           {pulseT("Fires one custom event through the same collection endpoint your site uses, so you can watch it land here.")}
+</p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="field" style={{ flex: 1, minWidth: 180 }}>
-            <label htmlFor="test-event-name">Event name</label>
+            <label htmlFor="test-event-name"> {pulseT("Event name")} </label>
             <input id="test-event-name" className="input" value={testName}
               onChange={(e) => setTestName(e.target.value)} />
           </div>
-          <Button variant="primary" onClick={sendTest}><Send size={15} /> Send test event</Button>
+          <Button variant="primary" onClick={sendTest}><Send size={15} />  {pulseT("Send test event")} </Button>
         </div>
       </section>
-      <section className="card" aria-label="Live events">
+      <section className="card" aria-label={pulseT("Live events")}>
         <h2 style={{ fontSize: 16, marginTop: 0 }}>
-          {paused ? "Feed paused" : "Live feed"}
+          {paused ? pulseT("Feed paused") : pulseT("Live feed")}
         </h2>
         {events.length ? (
           <ul className="timeline">
@@ -881,7 +878,7 @@ export function DebuggerView({ websiteId }: { websiteId: string }) {
                     style={{ padding: "0 4px", height: "auto", fontWeight: 600 }}
                     aria-expanded={expanded === event.id}
                     onClick={() => setExpanded(expanded === event.id ? "" : event.id)}>
-                    {event.type === "event" ? event.eventName || "event" : event.urlPath || "/"}
+                    {event.type === "event" ? event.eventName || pulseT("event") : event.urlPath || "/"}
                   </button>
                   <span className="muted small">
                     {" "}{event.type} · {fmtDate(event.createdAt)}
@@ -902,8 +899,8 @@ export function DebuggerView({ websiteId }: { websiteId: string }) {
         ) : (
           <div className="empty">
             <Radio size={22} style={{ display: "block", margin: "0 auto 8px" }} />
-            Nothing matches yet. Send a test event, or open your site and watch it arrive.
-          </div>
+             {pulseT("Nothing matches yet. Send a test event, or open your site and watch it arrive.")}
+</div>
         )}
       </section>
     </>
@@ -943,7 +940,7 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
       setExperiments(await api(`/api/pulse/websites/${websiteId}/experiments`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load experiments");
+      setError(err instanceof Error ? err.message : pulseT("Could not load experiments"));
     }
   }, [websiteId]);
   useEffect(() => { load(); }, [load]);
@@ -962,10 +959,10 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
         }),
       });
       setCreating(false);
-      setNotice("Experiment saved. Add the A/B script to your site and set it running when ready.");
+      setNotice(pulseT("Experiment saved. Add the A/B script to your site and set it running when ready."));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the experiment");
+      setError(err instanceof Error ? err.message : pulseT("Could not save the experiment"));
     }
   };
 
@@ -974,10 +971,10 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
       await api(`/api/pulse/websites/${websiteId}/experiments/${experiment.id}`, {
         method: "PUT", body: JSON.stringify({ status }),
       });
-      setNotice(`${experiment.name} is now ${status}.`);
+      setNotice(pulseT("{0} is now {1}.", [experiment.name, status]));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not change the experiment");
+      setError(err instanceof Error ? err.message : pulseT("Could not change the experiment"));
     }
   };
 
@@ -986,34 +983,33 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
     try {
       await api(`/api/pulse/websites/${websiteId}/experiments/${confirmDelete.id}`,
         { method: "DELETE" });
-      setNotice(`${confirmDelete.name} deleted. Exposure events stay in the traffic data.`);
+      setNotice(pulseT("{0} deleted. Exposure events stay in the traffic data.", [confirmDelete.name]));
       setConfirmDelete(null);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the experiment");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the experiment"));
     }
   };
 
   return (
     <>
-      <PageHead title="Experiments"
-        description="Split visitors between variants and count how many go on to convert. A verdict needs at least 30 exposures per variant."
+      <PageHead title={pulseT("Experiments")}
+        description={pulseT("Split visitors between variants and count how many go on to convert. A verdict needs at least 30 exposures per variant.")}
         actions={(
           <Button variant="primary" onClick={() => setCreating(true)}>
-            <Plus size={15} /> New experiment
-          </Button>
+            <Plus size={15} />  {pulseT("New experiment")}
+</Button>
         )} />
       <LoadError error={error} onRetry={load} />
       <Notice text={notice} />
-      <section className="card" aria-label="A/B script" style={{ marginBottom: 16 }}>
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>On your site</h2>
+      <section className="card" aria-label={pulseT("A/B script")} style={{ marginBottom: 16 }}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("On your site")} </h2>
         <p className="muted small">
-          Add this after the tracker script. It assigns each visitor a variant,
-          sets it on the page as a data attribute, and reports the exposure.
-        </p>
+           {pulseT("Add this after the tracker script. It assigns each visitor a variant, sets it on the page as a data attribute, and reports the exposure.")}
+</p>
         <pre className="small" style={{
           background: "var(--sunken)", borderRadius: 12, padding: 12, overflowX: "auto", margin: 0,
-        }}>{`<script defer src="/pulse-ab.js" data-website-id="${websiteId}"></script>`}</pre>
+        }}>{pulseT("<script defer src=\"/pulse-ab.js\" data-website-id=\"{0}\"></script>", [websiteId])}</pre>
       </section>
       {experiments.length ? experiments.map((experiment) => (
         <section className="card" key={experiment.id} aria-label={experiment.name}
@@ -1022,17 +1018,17 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
             <div style={{ flex: 1, minWidth: 220 }}>
               <h2 style={{ fontSize: 16, margin: "0 0 4px" }}>{experiment.name}</h2>
               <p className="muted small" style={{ margin: 0 }}>
-                Key {experiment.key} · converts on {experiment.conversionEvent} ·{" "}
-                {formatNumber(experiment.totalExposures)} exposures · {experiment.status}
+                 {pulseT("Key")} {experiment.key}  {pulseT("· converts on")} {experiment.conversionEvent} ·{" "}
+                {formatNumber(experiment.totalExposures)}  {pulseT("exposures ·")} {experiment.status}
               </p>
             </div>
             <div className="field">
-              <span className="field-label">Status</span>
+              <span className="field-label"> {pulseT("Status")} </span>
               <CustomSelect label={`Status for ${experiment.name}`} value={experiment.status}
                 options={[
-                  { value: "draft", label: "Draft" },
-                  { value: "running", label: "Running" },
-                  { value: "paused", label: "Paused" },
+                  { value: "draft", label: pulseT("Draft") },
+                  { value: "running", label: pulseT("Running") },
+                  { value: "paused", label: pulseT("Paused") },
                 ]}
                 onChange={(status) => setStatus(experiment, status)} minWidth={140} />
             </div>
@@ -1045,9 +1041,9 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Variant</th><th className="num">Weight</th><th className="num">Exposures</th>
-                  <th className="num">Conversions</th><th className="num">Rate</th>
-                  <th className="num">Uplift</th><th>Verdict</th>
+                  <th> {pulseT("Variant")} </th><th className="num"> {pulseT("Weight")} </th><th className="num"> {pulseT("Exposures")} </th>
+                  <th className="num"> {pulseT("Conversions")} </th><th className="num"> {pulseT("Rate")} </th>
+                  <th className="num"> {pulseT("Uplift")} </th><th> {pulseT("Verdict")} </th>
                 </tr>
               </thead>
               <tbody>
@@ -1059,12 +1055,12 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
                     <td className="num">{formatNumber(variant.conversions)}</td>
                     <td className="num">{variant.rate}%</td>
                     <td className="num">
-                      {variant.verdict === "control" || variant.verdict === "not-enough-data" ? "No verdict yet" : `${variant.uplift >= 0 ? "+" : ""}${variant.uplift}%`}
+                      {variant.verdict === "control" || variant.verdict === "not-enough-data" ? pulseT("No verdict yet") : `${variant.uplift >= 0 ? "+" : ""}${variant.uplift}%`}
                     </td>
                     <td>
                       {verdictText(variant)}
                       {variant.pValue !== null && (
-                        <div className="muted small">p = {variant.pValue}</div>
+                        <div className="muted small"> {pulseT("p =")} {variant.pValue}</div>
                       )}
                     </td>
                   </tr>
@@ -1076,79 +1072,79 @@ export function ExperimentsView({ websiteId }: { websiteId: string }) {
       )) : (
         <div className="card empty">
           <FlaskConical size={22} style={{ display: "block", margin: "0 auto 8px" }} />
-          No experiments yet. Create one, add the A/B script, and set it running.
-        </div>
+           {pulseT("No experiments yet. Create one, add the A/B script, and set it running.")}
+</div>
       )}
 
       {creating && (
-        <Dialog title="New experiment" onClose={() => setCreating(false)}>
+        <Dialog title={pulseT("New experiment")} onClose={() => setCreating(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="exp-name">Name</label>
+            <label htmlFor="exp-name"> {pulseT("Name")} </label>
             <input id="exp-name" className="input" value={form.name}
-              placeholder="Checkout button wording"
+              placeholder={pulseT("Checkout button wording")}
               onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </div>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             <div className="field">
-              <label htmlFor="exp-key">Key</label>
+              <label htmlFor="exp-key"> {pulseT("Key")} </label>
               <input id="exp-key" className="input" value={form.key}
-                placeholder="checkout-button"
+                placeholder={pulseT("checkout-button")}
                 onChange={(e) => setForm({ ...form, key: e.target.value })} />
-              <p className="muted small">Lower case letters, numbers and dashes. Used on your site.</p>
+              <p className="muted small"> {pulseT("Lower case letters, numbers and dashes. Used on your site.")} </p>
             </div>
             <div className="field">
-              <label htmlFor="exp-conversion">Conversion event</label>
+              <label htmlFor="exp-conversion"> {pulseT("Conversion event")} </label>
               <input id="exp-conversion" className="input" value={form.conversionEvent}
                 onChange={(e) => setForm({ ...form, conversionEvent: e.target.value })} />
             </div>
           </div>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             <div className="field">
-              <label htmlFor="exp-a">First variant</label>
+              <label htmlFor="exp-a"> {pulseT("First variant")} </label>
               <input id="exp-a" className="input" value={form.variantA}
                 onChange={(e) => setForm({ ...form, variantA: e.target.value })} />
             </div>
             <div className="field">
-              <label htmlFor="exp-wa">Weight</label>
+              <label htmlFor="exp-wa"> {pulseT("Weight")} </label>
               <input id="exp-wa" className="input" inputMode="numeric" value={form.weightA}
                 onChange={(e) => setForm({ ...form, weightA: e.target.value })} />
             </div>
             <div className="field">
-              <label htmlFor="exp-b">Second variant</label>
+              <label htmlFor="exp-b"> {pulseT("Second variant")} </label>
               <input id="exp-b" className="input" value={form.variantB}
                 onChange={(e) => setForm({ ...form, variantB: e.target.value })} />
             </div>
             <div className="field">
-              <label htmlFor="exp-wb">Weight</label>
+              <label htmlFor="exp-wb"> {pulseT("Weight")} </label>
               <input id="exp-wb" className="input" inputMode="numeric" value={form.weightB}
                 onChange={(e) => setForm({ ...form, weightB: e.target.value })} />
             </div>
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <span className="field-label">Start as</span>
-            <CustomSelect label="Starting status" value={form.status}
+            <span className="field-label"> {pulseT("Start as")} </span>
+            <CustomSelect label={pulseT("Starting status")} value={form.status}
               options={[
-                { value: "draft", label: "Draft" },
-                { value: "running", label: "Running" },
-                { value: "paused", label: "Paused" },
+                { value: "draft", label: pulseT("Draft") },
+                { value: "running", label: pulseT("Running") },
+                { value: "paused", label: pulseT("Paused") },
               ]}
               onChange={(status) => setForm({ ...form, status })} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setCreating(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setCreating(false)}> {pulseT("Cancel")} </Button>
             <Button variant="primary"
               disabled={!form.name.trim() || !form.key.trim() || !form.conversionEvent.trim()}
-              onClick={create}>Save experiment</Button>
+              onClick={create}> {pulseT("Save experiment")} </Button>
           </div>
         </Dialog>
       )}
       {confirmDelete && (
         <Dialog title={`Delete ${confirmDelete.name}?`}
-          description="The experiment definition is removed. Exposure events stay in the traffic data."
+          description={pulseT("The experiment definition is removed. Exposure events stay in the traffic data.")}
           onClose={() => setConfirmDelete(null)}>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setConfirmDelete(null)}>Keep it</Button>
-            <Button variant="danger" onClick={remove}>Delete experiment</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(null)}> {pulseT("Keep it")} </Button>
+            <Button variant="danger" onClick={remove}> {pulseT("Delete experiment")} </Button>
           </div>
         </Dialog>
       )}

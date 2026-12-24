@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, Waypoints, X } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
@@ -46,7 +47,7 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
       setStats(statRows);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load funnels");
+      setError(err instanceof Error ? err.message : pulseT("Could not load funnels"));
     }
   }, [websiteId, query, ready]);
 
@@ -97,7 +98,7 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
       setAdding(false); setEditing(null);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the funnel");
+      setError(err instanceof Error ? err.message : pulseT("Could not save the funnel"));
     } finally {
       setBusy(false);
     }
@@ -109,7 +110,7 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
       await api(`/api/websites/${websiteId}/funnels/${funnel.id}`, { method: "DELETE" });
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the funnel");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the funnel"));
     } finally {
       setBusy(false);
     }
@@ -117,18 +118,18 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="Funnels"
-        description="Ordered steps visitors take, with conversion and drop-off at each step."
+      <ReportHeader websiteId={websiteId} title={pulseT("Funnels")}
+        description={pulseT("Ordered steps visitors take, with conversion and drop-off at each step.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters}
-        actions={<Button variant="primary" onClick={openAdd}><Plus size={16} /> Add funnel</Button>} />
+        actions={<Button variant="primary" onClick={openAdd}><Plus size={16} />  {pulseT("Add funnel")} </Button>} />
       <LoadError error={error} onRetry={load} />
 
       {!funnels.length
         ? (
           <section className="card empty">
             <Waypoints size={28} style={{ color: "var(--muted)" }} />
-            <p>No funnels yet. Add one to see where visitors drop off on the way to a conversion.</p>
-            <Button variant="primary" onClick={openAdd}><Plus size={16} /> Add funnel</Button>
+            <p> {pulseT("No funnels yet. Add one to see where visitors drop off on the way to a conversion.")} </p>
+            <Button variant="primary" onClick={openAdd}><Plus size={16} />  {pulseT("Add funnel")} </Button>
           </section>
         )
         : funnels.map((funnel) => {
@@ -140,12 +141,12 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
                 <div style={{ flex: 1, minWidth: 200 }}>
                   <h2 style={{ fontSize: 16, margin: "0 0 2px" }}>{funnel.name}</h2>
                   <p className="muted small" style={{ margin: 0 }}>
-                    {funnel.description || `Steps completed within ${funnel.parameters.windowDays} days count.`}
+                    {funnel.description || pulseT("Steps completed within {0} days count.", [funnel.parameters.windowDays])}
                   </p>
                 </div>
                 {stat && (
                   <div style={{ textAlign: "right" }}>
-                    <div className="eyebrow">Overall conversion</div>
+                    <div className="eyebrow"> {pulseT("Overall conversion")} </div>
                     <div className="stat-value">{stat.overallConversion}%</div>
                   </div>
                 )}
@@ -159,16 +160,16 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
                   {stat.steps.map((step, i) => (
                     <div key={`${step.value}-${i}`}>
                       <div style={{ display: "flex", gap: 12, alignItems: "baseline", flexWrap: "wrap" }}>
-                        <span className="muted small" style={{ minWidth: 52 }}>Step {i + 1}</span>
+                        <span className="muted small" style={{ minWidth: 52 }}> {pulseT("Step")} {i + 1}</span>
                         <strong style={{ flex: 1, minWidth: 140 }}>
-                          {step.type === "page" ? "Viewed " : "Triggered "}{step.value}
+                          {step.type === "page" ? pulseT("Viewed ") : pulseT("Triggered ")}{step.value}
                         </strong>
-                        <span>{formatNumber(step.visitors)} visitors</span>
-                        <span className="muted small">{step.conversionFromFirst}% of first step</span>
+                        <span>{formatNumber(step.visitors)}  {pulseT("visitors")} </span>
+                        <span className="muted small">{step.conversionFromFirst} {pulseT("% of first step")} </span>
                         {i > 0 && (
                           <span className="small" style={{ color: step.dropoff ? "var(--danger-text)" : "var(--success-text)" }}>
-                            {step.conversionFromPrevious}% continued, {formatNumber(step.dropoff)} dropped off
-                          </span>
+                            {step.conversionFromPrevious} {pulseT("% continued,")} {formatNumber(step.dropoff)}  {pulseT("dropped off")}
+</span>
                         )}
                       </div>
                       <div style={{ marginLeft: 64, marginTop: 6 }}>
@@ -178,7 +179,7 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
                     </div>
                   ))}
                 </div>
-              ) : <div className="empty">Loading funnel stats</div>}
+              ) : <div className="empty"> {pulseT("Loading funnel stats")} </div>}
             </section>
           );
         })}
@@ -186,36 +187,36 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
       {(adding || editing) && (
         <Dialog title={editing ? "Edit funnel" : "Add funnel"} width={720}
           onClose={() => { setAdding(false); setEditing(null); }}
-          description="Order the steps a visitor takes. A step can also require an event property.">
+          description={pulseT("Order the steps a visitor takes. A step can also require an event property.")}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="funnel-name">Name</label>
+            <label htmlFor="funnel-name"> {pulseT("Name")} </label>
             <input id="funnel-name" className="input" value={name} maxLength={100}
-              placeholder="Store checkout funnel" onChange={(e) => setName(e.target.value)} />
+              placeholder={pulseT("Store checkout funnel")} onChange={(e) => setName(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
             <div className="field" style={{ flex: 1, minWidth: 200 }}>
-              <label htmlFor="funnel-description">Description (optional)</label>
+              <label htmlFor="funnel-description"> {pulseT("Description (optional)")} </label>
               <input id="funnel-description" className="input" value={description} maxLength={500}
                 onChange={(e) => setDescription(e.target.value)} />
             </div>
             <div className="field" style={{ width: 180 }}>
-              <label htmlFor="funnel-window">Conversion window (days)</label>
+              <label htmlFor="funnel-window"> {pulseT("Conversion window (days)")} </label>
               <input id="funnel-window" className="input" inputMode="numeric" value={windowDays}
                 onChange={(e) => setWindowDays(e.target.value.replace(/[^0-9]/g, ""))} />
             </div>
           </div>
 
-          <h3 className="filter-heading">Steps</h3>
+          <h3 className="filter-heading"> {pulseT("Steps")} </h3>
           {steps.map((step, i) => (
             <div key={i} style={{
               border: "1px solid var(--border)", borderRadius: 12, padding: 12, marginBottom: 10,
             }}>
               <div className="filter-row" style={{ marginBottom: 0 }}>
-                <span className="muted small" style={{ alignSelf: "center", minWidth: 44 }}>Step {i + 1}</span>
+                <span className="muted small" style={{ alignSelf: "center", minWidth: 44 }}> {pulseT("Step")} {i + 1}</span>
                 <CustomSelect label={`Step ${i + 1} type`} value={step.type}
                   options={[
-                    { value: "page", label: "Viewed page" },
-                    { value: "event", label: "Triggered event" },
+                    { value: "page", label: pulseT("Viewed page") },
+                    { value: "event", label: pulseT("Triggered event") },
                   ]}
                   onChange={(v) => updateStep(i, { type: v as "page" | "event" })} />
                 <input className="input" style={{ flex: 1, minWidth: 140 }} value={step.value}
@@ -233,24 +234,24 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
               {(step.propertyFilters || []).map((filter, j) => (
                 <div key={j} className="filter-row" style={{ margin: "10px 0 0 52px" }}>
                   <input className="input" style={{ flex: 1, minWidth: 110 }} value={filter.key}
-                    aria-label="Property name" placeholder="Property, for example product"
+                    aria-label={pulseT("Property name")} placeholder={pulseT("Property, for example product")}
                     onChange={(e) => updateStep(i, {
                       propertyFilters: (step.propertyFilters || []).map((f, k) =>
                         k === j ? { ...f, key: e.target.value } : f),
                     })} />
-                  <CustomSelect label="Property operator" value={filter.operator}
-                    options={PROPERTY_OPERATOR_OPTIONS}
+                  <CustomSelect label={pulseT("Property operator")} value={filter.operator}
+                    options={pulseOptions(PROPERTY_OPERATOR_OPTIONS)}
                     onChange={(v) => updateStep(i, {
                       propertyFilters: (step.propertyFilters || []).map((f, k) =>
                         k === j ? { ...f, operator: v } : f),
                     })} />
                   <input className="input" style={{ flex: 1, minWidth: 110 }} value={filter.value || ""}
-                    aria-label="Property value" placeholder="Value"
+                    aria-label={pulseT("Property value")} placeholder={pulseT("Value")}
                     onChange={(e) => updateStep(i, {
                       propertyFilters: (step.propertyFilters || []).map((f, k) =>
                         k === j ? { ...f, value: e.target.value } : f),
                     })} />
-                  <button className="btn quiet sm" aria-label="Remove property filter"
+                  <button className="btn quiet sm" aria-label={pulseT("Remove property filter")}
                     onClick={() => updateStep(i, {
                       propertyFilters: (step.propertyFilters || []).filter((_, k) => k !== j),
                     })}><Trash2 size={15} /></button>
@@ -261,23 +262,23 @@ export function FunnelsView({ websiteId }: { websiteId: string }) {
                   propertyFilters: [...(step.propertyFilters || []),
                     { scope: "event", key: "", operator: "eq", value: "" }],
                 })}>
-                <Plus size={14} /> Require a property
-              </button>
+                <Plus size={14} />  {pulseT("Require a property")}
+</button>
             </div>
           ))}
           <Button variant="outline" size="sm" disabled={steps.length >= 8}
             title={steps.length >= 8 ? "8 steps is the limit for one funnel" : undefined}
             onClick={() => setSteps([...steps, { type: "page", value: "" }])}>
-            <Plus size={16} /> Add step
-          </Button>
+            <Plus size={16} />  {pulseT("Add step")}
+</Button>
           {steps.length >= 8 && (
-            <span className="muted small" style={{ marginLeft: 8 }}>8 steps is the limit for one funnel</span>
+            <span className="muted small" style={{ marginLeft: 8 }}> {pulseT("8 steps is the limit for one funnel")} </span>
           )}
 
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 20 }}>
-            <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }}>Cancel</Button>
+            <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }}> {pulseT("Cancel")} </Button>
             <Button variant="primary" disabled={busy || !valid} onClick={save}>
-              {editing ? "Save changes" : "Add funnel"}
+              {editing ? pulseT("Save changes") : pulseT("Add funnel")}
             </Button>
           </div>
         </Dialog>

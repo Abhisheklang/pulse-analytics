@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -127,7 +128,7 @@ function DataTable({ columns, rows, emptyTitle, emptyHint, error, onRetry }: {
   return (
     <div className="table-wrap" style={{ overflowX: "auto" }}>
       <table className="data-table" style={{ width: "100%" }}>
-        <thead><tr>{columns.map((c) => <th key={c.key}>{c.label}</th>)}</tr></thead>
+        <thead><tr>{columns.map((c) => <th key={c.key}>{pulseT(c.label)}</th>)}</tr></thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={text(r.id, String(i))}>
@@ -152,7 +153,7 @@ function useGapsList(websiteId: string, path: string, deps: unknown[] = []) {
       setRows(asRows(data));
       setError("");
     } catch (err) {
-      setError(`This list could not be loaded: ${errorText(err)}. Nothing here is shown as empty on purpose; try again.`);
+      setError(pulseT("This list could not be loaded: {0}. Nothing here is shown as empty on purpose; try again.", [errorText(err)]));
     }
     setLoaded(true);
   }, [websiteId, path, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -169,7 +170,7 @@ async function postForm(
       method: "POST", body: JSON.stringify(body),
     });
   } catch (err) {
-    setNotice(`Not saved: ${errorText(err)}`);
+    setNotice(pulseT("Not saved: {0}", [errorText(err)]));
     return false;
   }
   setNotice(doneText);
@@ -193,9 +194,9 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
 
   useEffect(() => {
     gapsFetch<Row>(websiteId, "bots/config").then(setConfig)
-      .catch((err) => setNotice(`Bot settings could not be loaded: ${errorText(err)}`));
+      .catch((err) => setNotice(pulseT("Bot settings could not be loaded: {0}", [errorText(err)])));
     gapsFetch<Row>(websiteId, "tracker").then(setTracker)
-      .catch((err) => setNotice(`Tracker settings could not be loaded: ${errorText(err)}`));
+      .catch((err) => setNotice(pulseT("Tracker settings could not be loaded: {0}", [errorText(err)])));
   }, [websiteId]);
 
   const totalBlocked = report.rows.reduce((sum, r) => sum + num(r.count ?? r.blocked ?? r.visits), 0);
@@ -229,22 +230,22 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
     <>
       <Notice text={notice} />
       <StatCells cells={[
-        { label: "Blocked visits", value: formatNumber(totalBlocked) },
-        { label: "Bot sources seen", value: formatNumber(report.rows.length) },
-        { label: "Categories hit", value: formatNumber(byCategory.length) },
-        { label: "Detection level", value: text(config.level, "Basic") },
+        { label: pulseT("Blocked visits"), value: formatNumber(totalBlocked) },
+        { label: pulseT("Bot sources seen"), value: formatNumber(report.rows.length) },
+        { label: pulseT("Categories hit"), value: formatNumber(byCategory.length) },
+        { label: pulseT("Detection level"), value: text(config.level, "Basic") },
       ]} />
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Bots report">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Blocked traffic</h2>
-          <DataTable rows={report.rows} error={report.error} onRetry={report.reload} emptyTitle="No blocked bot traffic in this range"
+        <section className="card" aria-label={pulseT("Bots report")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Blocked traffic")} </h2>
+          <DataTable rows={report.rows} error={report.error} onRetry={report.reload} emptyTitle={pulseT("No blocked bot traffic in this range")}
             emptyHint="Bot visits are stored apart from visitor data and listed here by source and category."
             columns={[
-              { key: "name", label: "Source", format: (v, r) => text(v ?? r.userAgent ?? r.source) },
-              { key: "category", label: "Category" },
-              { key: "country", label: "Country" },
-              { key: "count", label: "Blocked", format: (v, r) => formatNumber(num(v ?? r.blocked)) },
-              { key: "lastSeenAt", label: "Last seen", format: (v) => v ? new Date(String(v)).toLocaleDateString() : "-" },
+              { key: "name", label: pulseT("Source"), format: (v, r) => text(v ?? r.userAgent ?? r.source) },
+              { key: "category", label: pulseT("Category") },
+              { key: "country", label: pulseT("Country") },
+              { key: "count", label: pulseT("Blocked"), format: (v, r) => formatNumber(num(v ?? r.blocked)) },
+              { key: "lastSeenAt", label: pulseT("Last seen"), format: (v) => v ? new Date(String(v)).toLocaleDateString() : "-" },
             ]} />
           {byCategory.length > 0 && (
             <p className="small muted" style={{ marginBottom: 0 }}>
@@ -252,14 +253,14 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
             </p>
           )}
         </section>
-        <section className="card" aria-label="Bot detection settings">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Detection and exclusions</h2>
+        <section className="card" aria-label={pulseT("Bot detection settings")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Detection and exclusions")} </h2>
           <div style={{ ...rowFlex, marginBottom: 12 }}>
-            <Field label="Detection level">
-              <CustomSelect label="Detection level" value={text(config.level, "basic")}
+            <Field label={pulseT("Detection level")}>
+              <CustomSelect label={pulseT("Detection level")} value={text(config.level, "basic")}
                 options={[
-                  { value: "off", label: "Off" }, { value: "basic", label: "Basic" },
-                  { value: "strict", label: "Strict" },
+                  { value: "off", label: pulseT("Off") }, { value: "basic", label: pulseT("Basic") },
+                  { value: "strict", label: pulseT("Strict") },
                 ]}
                 onChange={(v) => saveConfig({ ...config, level: v })} />
             </Field>
@@ -267,20 +268,20 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
             {toggle(config, "rateAnomalyChecks", saveConfig)}
           </div>
           <div style={rowFlex}>
-            <Field label="Exclusion list">
-              <CustomSelect label="Exclusion list" value={listKind}
+            <Field label={pulseT("Exclusion list")}>
+              <CustomSelect label={pulseT("Exclusion list")} value={listKind}
                 options={[
-                  { value: "cidr", label: "IP or CIDR range" },
-                  { value: "asn", label: "ASN" },
-                  { value: "userAgent", label: "User agent text" },
-                  { value: "queryParam", label: "Query parameter" },
-                  { value: "hostname", label: "Hostname" },
-                  { value: "allowedOrigin", label: "Allowed origin" },
-                  { value: "trustedIp", label: "Trusted IP (bypass)" },
+                  { value: "cidr", label: pulseT("IP or CIDR range") },
+                  { value: "asn", label: pulseT("ASN") },
+                  { value: "userAgent", label: pulseT("User agent text") },
+                  { value: "queryParam", label: pulseT("Query parameter") },
+                  { value: "hostname", label: pulseT("Hostname") },
+                  { value: "allowedOrigin", label: pulseT("Allowed origin") },
+                  { value: "trustedIp", label: pulseT("Trusted IP (bypass)") },
                 ]}
                 onChange={setListKind} />
             </Field>
-            <Field label="Value" grow>
+            <Field label={pulseT("Value")} grow>
               <input className="input" value={listValue} placeholder="203.0.113.0/24"
                 onChange={(e) => setListValue(e.target.value)} />
             </Field>
@@ -289,63 +290,62 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
               const ok = await postForm(websiteId, "bots/exclusions",
                 { kind: listKind, value: listValue.trim() }, setNotice, "Exclusion added.");
               if (ok) setListValue("");
-            }}>Add</Button>
+            }}> {pulseT("Add")} </Button>
           </div>
           <p className="small muted" style={{ marginBottom: 0 }}>
-            Trusted IPs skip bot checks. Allowed origins limit which sites may send data for this website.
-          </p>
+             {pulseT("Trusted IPs skip bot checks. Allowed origins limit which sites may send data for this website.")}
+</p>
         </section>
       </div>
-      <section className="card" style={card} aria-label="Tracker controls">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Tracker controls</h2>
+      <section className="card" style={card} aria-label={pulseT("Tracker controls")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Tracker controls")} </h2>
         <div style={{ ...rowFlex, marginBottom: 12 }}>
           {["buttonClicks", "formInteractions", "copiedText", "inputChanges",
             "declarativeEvents", "hashRoutes", "visitorOptOut", "firstPartyProxy"]
             .map((key) => <span key={key}>{toggle(tracker, key, saveTracker)}</span>)}
         </div>
         <div style={rowFlex}>
-          <Field label="Skip paths (one pattern per line)" grow>
+          <Field label={pulseT("Skip paths (one pattern per line)")} grow>
             <textarea className="input" rows={3} value={text(tracker.skipPaths, "")}
               placeholder={"/admin/*\n/health"}
               onChange={(e) => setTracker({ ...tracker, skipPaths: e.target.value })} />
           </Field>
-          <Field label="Mask paths (one pattern per line)" grow>
+          <Field label={pulseT("Mask paths (one pattern per line)")} grow>
             <textarea className="input" rows={3} value={text(tracker.maskPaths, "")}
               placeholder={"/users/*/settings"}
               onChange={(e) => setTracker({ ...tracker, maskPaths: e.target.value })} />
           </Field>
         </div>
         <div style={{ ...rowFlex, marginTop: 12 }}>
-          <Field label="Query string">
-            <CustomSelect label="Query string handling" value={text(tracker.queryString, "strip")}
+          <Field label={pulseT("Query string")}>
+            <CustomSelect label={pulseT("Query string handling")} value={text(tracker.queryString, "strip")}
               options={[
-                { value: "strip", label: "Strip all parameters" },
-                { value: "allowlist", label: "Keep listed parameters" },
-                { value: "keep", label: "Keep all parameters" },
+                { value: "strip", label: pulseT("Strip all parameters") },
+                { value: "allowlist", label: pulseT("Keep listed parameters") },
+                { value: "keep", label: pulseT("Keep all parameters") },
               ]}
               onChange={(v) => setTracker({ ...tracker, queryString: v })} />
           </Field>
-          <Field label="Pageview debounce (ms)">
+          <Field label={pulseT("Pageview debounce (ms)")}>
             <input className="input" inputMode="numeric" value={text(tracker.debounceMs, "500")}
               onChange={(e) => setTracker({ ...tracker, debounceMs: e.target.value })} />
           </Field>
-          <Field label="Instance namespace">
+          <Field label={pulseT("Instance namespace")}>
             <input className="input" value={text(tracker.namespace, "")} placeholder="pulse"
               onChange={(e) => setTracker({ ...tracker, namespace: e.target.value })} />
           </Field>
           <Button variant="primary" onClick={() => {
             const debounce = Number(tracker.debounceMs ?? 500);
             if (!Number.isFinite(debounce) || debounce < 0) {
-              setNotice("Pageview debounce needs to be a number of milliseconds, 0 or more. Nothing was saved.");
+              setNotice(pulseT("Pageview debounce needs to be a number of milliseconds, 0 or more. Nothing was saved."));
               return;
             }
             saveTracker({ ...tracker, debounceMs: debounce });
-          }}>Save tracker settings</Button>
+          }}> {pulseT("Save tracker settings")} </Button>
         </div>
         <p className="small muted" style={{ marginBottom: 0 }}>
-          Patterns accept * wildcards and regular expressions. Form interaction capture never sends field values.
-          A namespace lets two tracker instances run on one page without sharing storage.
-        </p>
+           {pulseT("Patterns accept * wildcards and regular expressions. Form interaction capture never sends field values. A namespace lets two tracker instances run on one page without sharing storage.")}
+</p>
       </section>
     </>
   );
@@ -364,46 +364,46 @@ function FlagsPanel({ websiteId }: { websiteId: string }) {
   return (
     <>
       <Notice text={notice} />
-      <section className="card" style={card} aria-label="Feature flags">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Feature flags</h2>
-        <DataTable rows={flags.rows} error={flags.error} onRetry={flags.reload} emptyTitle="No feature flags yet"
+      <section className="card" style={card} aria-label={pulseT("Feature flags")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Feature flags")} </h2>
+        <DataTable rows={flags.rows} error={flags.error} onRetry={flags.reload} emptyTitle={pulseT("No feature flags yet")}
           emptyHint="Create a flag below. Rollout is the share of visitors who get the on variant."
           columns={[
-            { key: "key", label: "Key" }, { key: "name", label: "Name" },
-            { key: "rollout", label: "Rollout", format: (v) => `${num(v)}%` },
-            { key: "exposures", label: "Exposures", format: (v) => formatNumber(num(v)) },
-            { key: "confidence", label: "Confidence", format: (v) => v === undefined ? "-" : `${num(v)}%` },
-            { key: "enabled", label: "Enabled" },
+            { key: "key", label: pulseT("Key") }, { key: "name", label: pulseT("Name") },
+            { key: "rollout", label: pulseT("Rollout"), format: (v) => `${num(v)}%` },
+            { key: "exposures", label: pulseT("Exposures"), format: (v) => formatNumber(num(v)) },
+            { key: "confidence", label: pulseT("Confidence"), format: (v) => v === undefined ? "-" : `${num(v)}%` },
+            { key: "enabled", label: pulseT("Enabled") },
           ]} />
       </section>
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Create flag">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Create a flag</h2>
+        <section className="card" aria-label={pulseT("Create flag")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Create a flag")} </h2>
           <div style={{ display: "grid", gap: 12 }}>
-            <Field label="Key"><input className="input" value={form.key} placeholder="new-checkout"
+            <Field label={pulseT("Key")}><input className="input" value={form.key} placeholder={pulseT("new-checkout")}
               onChange={(e) => setForm({ ...form, key: e.target.value })} /></Field>
-            <Field label="Name"><input className="input" value={form.name} placeholder="New checkout"
+            <Field label={pulseT("Name")}><input className="input" value={form.name} placeholder={pulseT("New checkout")}
               onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
             <div style={rowFlex}>
-              <Field label="Rollout percent">
+              <Field label={pulseT("Rollout percent")}>
                 <input className="input" inputMode="numeric" value={form.rollout}
                   onChange={(e) => setForm({ ...form, rollout: e.target.value })} />
               </Field>
-              <Field label="Variants (comma separated)" grow>
+              <Field label={pulseT("Variants (comma separated)")} grow>
                 <input className="input" value={form.variants}
                   onChange={(e) => setForm({ ...form, variants: e.target.value })} />
               </Field>
             </div>
-            <Field label="Targeting (optional, for example country=DE or plan=pro)">
+            <Field label={pulseT("Targeting (optional, for example country=DE or plan=pro)")}>
               <input className="input" value={form.targeting}
                 onChange={(e) => setForm({ ...form, targeting: e.target.value })} />
             </Field>
             <div>
               <Button variant="primary" onClick={async () => {
-                if (!form.key.trim()) { setNotice("Give the flag a key first."); return; }
+                if (!form.key.trim()) { setNotice(pulseT("Give the flag a key first.")); return; }
                 const rollout = Number(form.rollout);
                 if (!Number.isFinite(rollout) || rollout < 0 || rollout > 100) {
-                  setNotice("Rollout percent needs to be a number from 0 to 100. Nothing was saved.");
+                  setNotice(pulseT("Rollout percent needs to be a number from 0 to 100. Nothing was saved."));
                   return;
                 }
                 const ok = await postForm(websiteId, "flags", {
@@ -413,19 +413,19 @@ function FlagsPanel({ websiteId }: { websiteId: string }) {
                   targeting: form.targeting.trim(),
                 }, setNotice, "Flag created.");
                 if (ok) { setForm({ key: "", name: "", rollout: "10", variants: "on, off", targeting: "" }); flags.reload(); }
-              }}>Create flag</Button>
+              }}> {pulseT("Create flag")} </Button>
             </div>
           </div>
         </section>
-        <section className="card" aria-label="Evaluate flag">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Test an evaluation</h2>
+        <section className="card" aria-label={pulseT("Evaluate flag")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Test an evaluation")} </h2>
           <p className="small muted">
-            Server-side evaluation for one visitor id. The same id always lands in the same bucket.
-          </p>
+             {pulseT("Server-side evaluation for one visitor id. The same id always lands in the same bucket.")}
+</p>
           <div style={{ display: "grid", gap: 12 }}>
-            <Field label="Flag key"><input className="input" value={evalKey}
+            <Field label={pulseT("Flag key")}><input className="input" value={evalKey}
               onChange={(e) => setEvalKey(e.target.value)} /></Field>
-            <Field label="Visitor id"><input className="input" value={evalUser}
+            <Field label={pulseT("Visitor id")}><input className="input" value={evalUser}
               onChange={(e) => setEvalUser(e.target.value)} /></Field>
             <div>
               <Button variant="outline" onClick={async () => {
@@ -438,7 +438,7 @@ function FlagsPanel({ websiteId }: { websiteId: string }) {
                 } catch (err) {
                   setEvalResult(`Evaluation failed: ${errorText(err)}. Check the flag key exists.`);
                 }
-              }}>Evaluate</Button>
+              }}> {pulseT("Evaluate")} </Button>
             </div>
             {evalResult && <p className="small" role="status" style={{ margin: 0 }}>{evalResult}</p>}
           </div>
@@ -461,37 +461,37 @@ function GroupsPanel({ websiteId }: { websiteId: string }) {
   return (
     <>
       <Notice text={notice} />
-      <section className="card" style={card} aria-label="Groups">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Groups</h2>
-        <DataTable rows={groups.rows} error={groups.error} onRetry={groups.reload} emptyTitle="No groups yet"
+      <section className="card" style={card} aria-label={pulseT("Groups")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Groups")} </h2>
+        <DataTable rows={groups.rows} error={groups.error} onRetry={groups.reload} emptyTitle={pulseT("No groups yet")}
           emptyHint="Groups collect visitors under a company, team or account so reports can filter by them."
           columns={[
-            { key: "name", label: "Name" }, { key: "type", label: "Type" },
-            { key: "members", label: "Members", format: (v) => formatNumber(num(v)) },
-            { key: "sessions", label: "Sessions", format: (v) => formatNumber(num(v)) },
-            { key: "properties", label: "Properties", format: (v) => typeof v === "object" && v ? JSON.stringify(v) : text(v) },
+            { key: "name", label: pulseT("Name") }, { key: "type", label: pulseT("Type") },
+            { key: "members", label: pulseT("Members"), format: (v) => formatNumber(num(v)) },
+            { key: "sessions", label: pulseT("Sessions"), format: (v) => formatNumber(num(v)) },
+            { key: "properties", label: pulseT("Properties"), format: (v) => typeof v === "object" && v ? JSON.stringify(v) : text(v) },
           ]} />
       </section>
       <div className="grid-3" style={card}>
-        <section className="card" aria-label="Create group">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Create a group</h2>
+        <section className="card" aria-label={pulseT("Create group")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Create a group")} </h2>
           <div style={{ display: "grid", gap: 12 }}>
-            <Field label="Type">
-              <CustomSelect label="Group type" value={form.type}
+            <Field label={pulseT("Type")}>
+              <CustomSelect label={pulseT("Group type")} value={form.type}
                 options={[
-                  { value: "company", label: "Company" }, { value: "team", label: "Team" },
-                  { value: "account", label: "Account" }, { value: "other", label: "Other" },
+                  { value: "company", label: pulseT("Company") }, { value: "team", label: pulseT("Team") },
+                  { value: "account", label: pulseT("Account") }, { value: "other", label: pulseT("Other") },
                 ]}
                 onChange={(v) => setForm({ ...form, type: v })} />
             </Field>
-            <Field label="Name"><input className="input" value={form.name}
+            <Field label={pulseT("Name")}><input className="input" value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-            <Field label="Properties (key=value, comma separated)">
-              <input className="input" value={form.properties} placeholder="plan=pro, seats=12"
+            <Field label={pulseT("Properties (key=value, comma separated)")}>
+              <input className="input" value={form.properties} placeholder={pulseT("plan=pro, seats=12")}
                 onChange={(e) => setForm({ ...form, properties: e.target.value })} />
             </Field>
             <div><Button variant="primary" onClick={async () => {
-              if (!form.name.trim()) { setNotice("Give the group a name first."); return; }
+              if (!form.name.trim()) { setNotice(pulseT("Give the group a name first.")); return; }
               const properties: Row = {};
               form.properties.split(",").forEach((pair) => {
                 const [k, ...rest] = pair.split("=");
@@ -500,58 +500,58 @@ function GroupsPanel({ websiteId }: { websiteId: string }) {
               const ok = await postForm(websiteId, "groups",
                 { type: form.type, name: form.name.trim(), properties }, setNotice, "Group created.");
               if (ok) { setForm({ type: "company", name: "", properties: "" }); groups.reload(); }
-            }}>Create group</Button></div>
+            }}> {pulseT("Create group")} </Button></div>
           </div>
         </section>
-        <section className="card" aria-label="Assign member">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Assign a visitor</h2>
+        <section className="card" aria-label={pulseT("Assign member")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Assign a visitor")} </h2>
           <div style={{ display: "grid", gap: 12 }}>
-            <Field label="Group">
-              <CustomSelect label="Group" value={assign.groupId}
-                options={[{ value: "", label: "Choose a group" },
+            <Field label={pulseT("Group")}>
+              <CustomSelect label={pulseT("Group")} value={assign.groupId}
+                options={[{ value: "", label: pulseT("Choose a group") },
                   ...groups.rows.map((g) => ({ value: text(g.id, ""), label: text(g.name) }))]}
                 onChange={(v) => setAssign({ ...assign, groupId: v })} />
             </Field>
-            <Field label="Visitor id"><input className="input" value={assign.visitorId}
+            <Field label={pulseT("Visitor id")}><input className="input" value={assign.visitorId}
               onChange={(e) => setAssign({ ...assign, visitorId: e.target.value })} /></Field>
             <div><Button variant="outline" onClick={async () => {
-              if (!assign.groupId || !assign.visitorId.trim()) { setNotice("Pick a group and a visitor id."); return; }
+              if (!assign.groupId || !assign.visitorId.trim()) { setNotice(pulseT("Pick a group and a visitor id.")); return; }
               const ok = await postForm(websiteId, `groups/${assign.groupId}/members`,
                 { visitorId: assign.visitorId.trim() }, setNotice, "Visitor assigned.");
               if (ok) groups.reload();
-            }}>Assign</Button></div>
+            }}> {pulseT("Assign")} </Button></div>
           </div>
-          <h2 style={{ fontSize: 16 }}>Profile counters</h2>
+          <h2 style={{ fontSize: 16 }}> {pulseT("Profile counters")} </h2>
           <div style={{ display: "grid", gap: 12 }}>
-            <Field label="Visitor id"><input className="input" value={counter.visitorId}
+            <Field label={pulseT("Visitor id")}><input className="input" value={counter.visitorId}
               onChange={(e) => setCounter({ ...counter, visitorId: e.target.value })} /></Field>
             <div style={rowFlex}>
-              <Field label="Property" grow><input className="input" value={counter.property}
-                placeholder="logins" onChange={(e) => setCounter({ ...counter, property: e.target.value })} /></Field>
-              <Field label="Change"><input className="input" inputMode="numeric" value={counter.delta}
+              <Field label={pulseT("Property")} grow><input className="input" value={counter.property}
+                placeholder={pulseT("logins")} onChange={(e) => setCounter({ ...counter, property: e.target.value })} /></Field>
+              <Field label={pulseT("Change")}><input className="input" inputMode="numeric" value={counter.delta}
                 onChange={(e) => setCounter({ ...counter, delta: e.target.value })} /></Field>
             </div>
             <div><Button variant="outline" onClick={async () => {
-              if (!counter.visitorId.trim() || !counter.property.trim()) { setNotice("Visitor id and property are needed."); return; }
+              if (!counter.visitorId.trim() || !counter.property.trim()) { setNotice(pulseT("Visitor id and property are needed.")); return; }
               if (!Number.isInteger(Number(counter.delta)) || counter.delta.trim() === "") {
-                setNotice("Counter change needs to be a whole number, for example 1 or -1. Nothing was saved.");
+                setNotice(pulseT("Counter change needs to be a whole number, for example 1 or -1. Nothing was saved."));
                 return;
               }
               await postForm(websiteId, "groups/counters", {
                 visitorId: counter.visitorId.trim(), property: counter.property.trim(),
                 delta: Number(counter.delta),
               }, setNotice, "Counter updated.");
-            }}>Apply counter change</Button></div>
+            }}> {pulseT("Apply counter change")} </Button></div>
           </div>
         </section>
-        <section className="card" aria-label="Heavy users">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Heavy users</h2>
-          <DataTable rows={heavy.rows} error={heavy.error} onRetry={heavy.reload} emptyTitle="No heavy users in this range"
+        <section className="card" aria-label={pulseT("Heavy users")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Heavy users")} </h2>
+          <DataTable rows={heavy.rows} error={heavy.error} onRetry={heavy.reload} emptyTitle={pulseT("No heavy users in this range")}
             emptyHint="Visitors with the most sessions and events appear here once data arrives."
             columns={[
-              { key: "name", label: "Visitor", format: (v, r) => text(v ?? r.visitorId) },
-              { key: "sessions", label: "Sessions", format: (v) => formatNumber(num(v)) },
-              { key: "events", label: "Events", format: (v) => formatNumber(num(v)) },
+              { key: "name", label: pulseT("Visitor"), format: (v, r) => text(v ?? r.visitorId) },
+              { key: "sessions", label: pulseT("Sessions"), format: (v) => formatNumber(num(v)) },
+              { key: "events", label: pulseT("Events"), format: (v) => formatNumber(num(v)) },
             ]} />
         </section>
       </div>
@@ -663,11 +663,11 @@ function ZoomChart({ series, formula }: { series: SeriesData[]; formula: string 
     return Math.min(visible.length - 1, Math.max(0, i));
   };
   if (labels.length === 0) {
-    return <Empty title="No series data yet" hint="Add a series above. Points come from the existing metrics endpoints." />;
+    return <Empty title={pulseT("No series data yet")} hint={pulseT("Add a series above. Points come from the existing metrics endpoints.")} />;
   }
   return (
     <div>
-      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Report chart. Drag to zoom, double click to reset."
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={pulseT("Report chart. Drag to zoom, double click to reset.")}
         style={{ width: "100%", height: "auto", touchAction: "none", cursor: "crosshair" }}
         onPointerDown={(e) => setDrag([indexAt(e.clientX), indexAt(e.clientX)])}
         onPointerMove={(e) => { if (drag) setDrag([drag[0], indexAt(e.clientX)]); }}
@@ -696,8 +696,8 @@ function ZoomChart({ series, formula }: { series: SeriesData[]; formula: string 
         </text>
       </svg>
       <p className="small muted" style={{ margin: 0 }}>
-        Drag across the chart to zoom into a range. Double click to reset.
-        {domain ? ` Showing ${visible.length} of ${labels.length} points.` : ""}
+         {pulseT("Drag across the chart to zoom into a range. Double click to reset.")}
+{domain ? pulseT(" Showing {0} of {1} points.", [visible.length, labels.length]) : ""}
       </p>
     </div>
   );
@@ -705,7 +705,7 @@ function ZoomChart({ series, formula }: { series: SeriesData[]; formula: string 
 
 function Histogram({ values }: { values: number[] }) {
   if (values.length === 0) {
-    return <Empty title="Nothing to distribute yet" hint="The histogram buckets daily pageviews from the current range." />;
+    return <Empty title={pulseT("Nothing to distribute yet")} hint={pulseT("The histogram buckets daily pageviews from the current range.")} />;
   }
   const buckets = 8;
   const max = Math.max(...values);
@@ -714,7 +714,7 @@ function Histogram({ values }: { values: number[] }) {
     values.filter((v) => v >= i * width && v < (i + 1) * width).length);
   const peak = Math.max(1, ...counts);
   return (
-    <div role="img" aria-label="Histogram of daily pageviews"
+    <div role="img" aria-label={pulseT("Histogram of daily pageviews")}
       style={{ display: "flex", gap: 6, alignItems: "flex-end", height: 140 }}>
       {counts.map((count, i) => (
         <div key={i} style={{ flex: 1, textAlign: "center" }}>
@@ -738,12 +738,12 @@ function SankeyFlow({ websiteId, days }: { websiteId: string; days: string }) {
     api<{ paths: { labels: string[]; visits: number }[] }>(
       `/api/websites/${websiteId}/journeys?${rangeQuery(days)}`)
       .then((d) => { setPaths(d.paths || []); setError(""); })
-      .catch((err) => setError(`Flows could not be loaded: ${errorText(err)}`));
+      .catch((err) => setError(pulseT("Flows could not be loaded: {0}", [errorText(err)])));
   }, [websiteId, days, reloadKey]);
   if (error) return <LoadError error={error} onRetry={() => setReloadKey((n) => n + 1)} />;
   const steps = Math.min(5, Math.max(0, ...paths.map((p) => p.labels.length)));
   if (steps < 2 || paths.length === 0) {
-    return <Empty title="No flows in this range" hint="Page to page flows appear here once visitors move through more than one page." />;
+    return <Empty title={pulseT("No flows in this range")} hint={pulseT("Page to page flows appear here once visitors move through more than one page.")} />;
   }
   const columns = Array.from({ length: steps }, (_, step) => {
     const totals = new Map<string, number>();
@@ -755,10 +755,10 @@ function SankeyFlow({ websiteId, days }: { websiteId: string; days: string }) {
   const peak = Math.max(1, ...columns.flatMap((c) => c.map(([, v]) => v)));
   return (
     <div style={{ display: "flex", gap: 18, overflowX: "auto", paddingBottom: 4 }}
-      role="img" aria-label="Visitor flow by step">
+      role="img" aria-label={pulseT("Visitor flow by step")}>
       {columns.map((column, step) => (
         <div key={step} style={{ minWidth: 150, flex: 1 }}>
-          <p className="small muted" style={{ marginTop: 0 }}>Step {step + 1}</p>
+          <p className="small muted" style={{ marginTop: 0 }}> {pulseT("Step")} {step + 1}</p>
           {column.map(([label, visits], i) => (
             <div key={label} style={{ marginBottom: 8 }}>
               <div style={{
@@ -783,12 +783,12 @@ function SqlExplorer({ websiteId }: { websiteId: string }) {
   const [plain, setPlain] = useState("");
   const columns = rows.length ? Object.keys(rows[0]).map((key) => ({ key, label: key })) : [];
   return (
-    <section className="card" style={card} aria-label="SQL explorer">
-      <h2 style={{ fontSize: 16, marginTop: 0 }}>SQL explorer</h2>
-      <p className="small muted">Read-only and scoped to this website. Results are capped by row count and run time on the server.</p>
+    <section className="card" style={card} aria-label={pulseT("SQL explorer")}>
+      <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("SQL explorer")} </h2>
+      <p className="small muted"> {pulseT("Read-only and scoped to this website. Results are capped by row count and run time on the server.")} </p>
       <div style={{ ...rowFlex, marginBottom: 12 }}>
-        <Field label="Describe it in plain words" grow>
-          <input className="input" value={plain} placeholder="Top pages last week"
+        <Field label={pulseT("Describe it in plain words")} grow>
+          <input className="input" value={plain} placeholder={pulseT("Top pages last week")}
             onChange={(e) => setPlain(e.target.value)} />
         </Field>
         <Button variant="outline" onClick={async () => {
@@ -796,14 +796,14 @@ function SqlExplorer({ websiteId }: { websiteId: string }) {
             const data = await gapsFetch<Row>(websiteId, "sql/generate", {
               method: "POST", body: JSON.stringify({ prompt: plain }),
             });
-            if (data?.sql) { setSql(String(data.sql)); setNotice("Query drafted. Check it before running."); }
-            else setNotice("No query came back for that description.");
+            if (data?.sql) { setSql(String(data.sql)); setNotice(pulseT("Query drafted. Check it before running.")); }
+            else setNotice(pulseT("No query came back for that description."));
           } catch (err) {
-            setNotice(`No query was drafted: ${errorText(err)}`);
+            setNotice(pulseT("No query was drafted: {0}", [errorText(err)]));
           }
-        }}>Draft SQL</Button>
+        }}> {pulseT("Draft SQL")} </Button>
       </div>
-      <Field label="Query">
+      <Field label={pulseT("Query")}>
         <textarea className="input" rows={4} value={sql} spellCheck={false}
           style={{ fontFamily: "ui-monospace, monospace", fontSize: 13 }}
           onChange={(e) => setSql(e.target.value)} />
@@ -816,12 +816,12 @@ function SqlExplorer({ websiteId }: { websiteId: string }) {
             });
             const result = asRows(data);
             setRows(result);
-            setNotice(`${result.length} rows returned.`);
+            setNotice(pulseT("{0} rows returned.", [result.length]));
           } catch (err) {
             setRows([]);
-            setNotice(`The query did not run: ${errorText(err)}. Only read-only queries are accepted.`);
+            setNotice(pulseT("The query did not run: {0}. Only read-only queries are accepted.", [errorText(err)]));
           }
-        }}>Run query</Button>
+        }}> {pulseT("Run query")} </Button>
         {rows.length > 0 && (
           <Button variant="quiet" onClick={() => {
             const csv = [columns.map((c) => c.key).join(","),
@@ -830,11 +830,11 @@ function SqlExplorer({ websiteId }: { websiteId: string }) {
             const a = document.createElement("a");
             a.href = url; a.download = "pulse-sql.csv"; a.click();
             URL.revokeObjectURL(url);
-          }}>Download CSV</Button>
+          }}> {pulseT("Download CSV")} </Button>
         )}
       </div>
       <Notice text={notice} />
-      <DataTable rows={rows} columns={columns} emptyTitle="No results yet"
+      <DataTable rows={rows} columns={columns} emptyTitle={pulseT("No results yet")}
         emptyHint="Run a query and its rows appear here." />
     </section>
   );
@@ -887,18 +887,18 @@ function ReportBuilderPanel({ websiteId, days }: { websiteId: string; days: stri
   return (
     <>
       <LoadError error={loadError} onRetry={() => { setLoadError(""); setReloadKey((n) => n + 1); }} />
-      <section className="card" style={card} aria-label="Report builder">
+      <section className="card" style={card} aria-label={pulseT("Report builder")}>
         <div style={{ ...rowFlex, justifyContent: "space-between", marginBottom: 12 }}>
-          <h2 style={{ fontSize: 16, margin: 0 }}>Report builder</h2>
+          <h2 style={{ fontSize: 16, margin: 0 }}> {pulseT("Report builder")} </h2>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <CustomSelect label="Tile view" value={view}
-              options={[{ value: "chart", label: "Chart" }, { value: "table", label: "Table" }]}
+            <CustomSelect label={pulseT("Tile view")} value={view}
+              options={[{ value: "chart", label: pulseT("Chart") }, { value: "table", label: pulseT("Table") }]}
               onChange={setView} />
             <Button variant="outline" disabled={defs.length >= 26}
               title={defs.length >= 26 ? "26 series is the limit for one report" : undefined} onClick={() => {
               setDefs([...defs, { id: nextId.current, metric: "referrer", days, hidden: false }]);
               nextId.current += 1;
-            }}>Add series ({defs.length}/26)</Button>
+            }}> {pulseT("Add series (")} {defs.length}/26)</Button>
           </div>
         </div>
         <div style={{ display: "grid", gap: 8, marginBottom: 12 }}>
@@ -910,34 +910,34 @@ function ReportBuilderPanel({ websiteId, days }: { websiteId: string; days: stri
               }} />
               <strong className="small">{String.fromCharCode(65 + i)}</strong>
               <CustomSelect label={`Series ${String.fromCharCode(65 + i)} metric`} value={def.metric}
-                options={METRIC_TYPES}
+                options={pulseOptions(METRIC_TYPES)}
                 onChange={(v) => setDefs(defs.map((d) => d.id === def.id ? { ...d, metric: v } : d))} />
-              <CustomSelect label="Series date range" value={def.days}
+              <CustomSelect label={pulseT("Series date range")} value={def.days}
                 options={[
-                  { value: "7", label: "Tile: last 7 days" },
-                  { value: "30", label: "Tile: last 30 days" },
-                  { value: "90", label: "Tile: last 90 days" },
-                  { value: "365", label: "Tile: last year" },
+                  { value: "7", label: pulseT("Tile: last 7 days") },
+                  { value: "30", label: pulseT("Tile: last 30 days") },
+                  { value: "90", label: pulseT("Tile: last 90 days") },
+                  { value: "365", label: pulseT("Tile: last year") },
                 ]}
                 onChange={(v) => setDefs(defs.map((d) => d.id === def.id ? { ...d, days: v } : d))} />
-              <Toggle label="Hide source" checked={def.hidden}
+              <Toggle label={pulseT("Hide source")} checked={def.hidden}
                 onChange={(v) => setDefs(defs.map((d) => d.id === def.id ? { ...d, hidden: v } : d))} />
               {defs.length > 1 && (
                 <Button variant="quiet" size="sm"
-                  onClick={() => setDefs(defs.filter((d) => d.id !== def.id))}>Remove</Button>
+                  onClick={() => setDefs(defs.filter((d) => d.id !== def.id))}> {pulseT("Remove")} </Button>
               )}
             </div>
           ))}
         </div>
         <div style={{ ...rowFlex, marginBottom: 12 }}>
-          <Field label="Formula series (letters refer to series above)" grow>
-            <input className="input" value={formula} placeholder="A / B * 100"
+          <Field label={pulseT("Formula series (letters refer to series above)")} grow>
+            <input className="input" value={formula} placeholder={pulseT("A / B * 100")}
               onChange={(e) => setFormula(e.target.value)} />
           </Field>
           {formula.trim() && (
             <p className="small" role="status" style={{ margin: 0 }}>
-              {formulaCheck === null ? "That formula does not parse."
-                : `Total across range: ${formatNumber(Math.round(formulaCheck * 100) / 100)}`}
+              {formulaCheck === null ? pulseT("That formula does not parse.")
+                : pulseT("Total across range: {0}", [formatNumber(Math.round(formulaCheck * 100) / 100)])}
             </p>
           )}
         </div>
@@ -948,19 +948,19 @@ function ReportBuilderPanel({ websiteId, days }: { websiteId: string; days: stri
               label: p.x, value: p.y,
             })))}
             columns={[
-              { key: "series", label: "Series" }, { key: "label", label: "Label" },
-              { key: "value", label: "Value", format: (v) => formatNumber(num(v)) },
+              { key: "series", label: pulseT("Series") }, { key: "label", label: pulseT("Label") },
+              { key: "value", label: pulseT("Value"), format: (v) => formatNumber(num(v)) },
             ]}
-            emptyTitle="No rows yet" emptyHint="Series values appear here as a table." />
+            emptyTitle={pulseT("No rows yet")} emptyHint="Series values appear here as a table." />
         )}
       </section>
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Distribution">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Daily pageviews distribution</h2>
+        <section className="card" aria-label={pulseT("Distribution")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Daily pageviews distribution")} </h2>
           <Histogram values={daily} />
         </section>
-        <section className="card" aria-label="Visitor flow">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Visitor flow</h2>
+        <section className="card" aria-label={pulseT("Visitor flow")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Visitor flow")} </h2>
           <SankeyFlow websiteId={websiteId} days={days} />
         </section>
       </div>
@@ -981,67 +981,66 @@ function ImportersPanel({ websiteId }: { websiteId: string }) {
     <>
       <Notice text={notice} />
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Start an import">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Import history from another tool</h2>
+        <section className="card" aria-label={pulseT("Start an import")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Import history from another tool")} </h2>
           <div style={{ display: "grid", gap: 12 }}>
-            <Field label="Source">
-              <CustomSelect label="Import source" value={form.source}
+            <Field label={pulseT("Source")}>
+              <CustomSelect label={pulseT("Import source")} value={form.source}
                 options={[
-                  { value: "mixpanel", label: "Mixpanel" },
-                  { value: "amplitude", label: "Amplitude" },
-                  { value: "simple-analytics", label: "Simple Analytics" },
-                  { value: "fathom", label: "Fathom" },
+                  { value: "mixpanel", label: pulseT("Mixpanel") },
+                  { value: "amplitude", label: pulseT("Amplitude") },
+                  { value: "simple-analytics", label: pulseT("Simple Analytics") },
+                  { value: "fathom", label: pulseT("Fathom") },
                 ]}
                 onChange={(v) => setForm({ ...form, source: v })} />
             </Field>
-            <Field label="API key or token">
+            <Field label={pulseT("API key or token")}>
               <input className="input" type="password" autoComplete="off" value={form.apiKey}
                 onChange={(e) => setForm({ ...form, apiKey: e.target.value })} />
             </Field>
-            <Field label="Project or site id">
+            <Field label={pulseT("Project or site id")}>
               <input className="input" value={form.projectId}
                 onChange={(e) => setForm({ ...form, projectId: e.target.value })} />
             </Field>
             <div style={rowFlex}>
-              <Field label="From" grow>
-                <DayPicker label="Import from date"
+              <Field label={pulseT("From")} grow>
+                <DayPicker label={pulseT("Import from date")}
                   value={form.from ? new Date(`${form.from}T00:00:00`) : new Date()}
                   onChange={(d) => setForm({ ...form, from: d.toISOString().slice(0, 10) })} />
                 <p className="small muted" style={{ margin: "6px 0 0" }}>
-                  {form.from ? `From ${form.from}` : "Pick the first day to import."}
+                  {form.from ? pulseT("From {0}", [form.from]) : pulseT("Pick the first day to import.")}
                 </p>
               </Field>
-              <Field label="To" grow>
-                <DayPicker label="Import to date"
+              <Field label={pulseT("To")} grow>
+                <DayPicker label={pulseT("Import to date")}
                   value={form.to ? new Date(`${form.to}T00:00:00`) : new Date()}
                   onChange={(d) => setForm({ ...form, to: d.toISOString().slice(0, 10) })} />
                 <p className="small muted" style={{ margin: "6px 0 0" }}>
-                  {form.to ? `To ${form.to}` : "Pick the last day to import."}
+                  {form.to ? pulseT("To {0}", [form.to]) : pulseT("Pick the last day to import.")}
                 </p>
               </Field>
             </div>
             <div><Button variant="primary" onClick={async () => {
-              if (!form.apiKey.trim()) { setNotice("An API key from the source tool is needed."); return; }
+              if (!form.apiKey.trim()) { setNotice(pulseT("An API key from the source tool is needed.")); return; }
               if (form.from && form.to && form.from > form.to) {
-                setNotice("The From date is after the To date. Swap them and try again.");
+                setNotice(pulseT("The From date is after the To date. Swap them and try again."));
                 return;
               }
               const ok = await postForm(websiteId, "imports", { ...form }, setNotice,
                 "Import started. Progress shows in the history.");
               if (ok) { setForm({ ...form, apiKey: "" }); history.reload(); }
-            }}>Start import</Button></div>
+            }}> {pulseT("Start import")} </Button></div>
             <p className="small muted" style={{ margin: 0 }}>
-              The key is sent to your own server only and is not shown again.
-            </p>
+               {pulseT("The key is sent to your own server only and is not shown again.")}
+</p>
           </div>
         </section>
-        <section className="card" aria-label="Bulk event import">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Bulk historical events</h2>
+        <section className="card" aria-label={pulseT("Bulk event import")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Bulk historical events")} </h2>
           <p className="small muted">
-            Paste JSON lines, one event per line, with name and timestamp fields.
-            Imported events keep their original dates.
-          </p>
-          <Field label="Events (JSON lines)">
+             {pulseT("Paste JSON lines, one event per line, with name and timestamp fields. Imported events keep their original dates.")}
+</p>
+          <Field label={pulseT("Events (JSON lines)")}>
             <textarea className="input" rows={6} value={bulk} spellCheck={false}
               placeholder={'{"name":"signup","timestamp":"2025-06-01T10:00:00Z"}'}
               style={{ fontFamily: "ui-monospace, monospace", fontSize: 13 }}
@@ -1052,25 +1051,25 @@ function ImportersPanel({ websiteId }: { websiteId: string }) {
               const lines = bulk.split("\n").map((l) => l.trim()).filter(Boolean);
               let events: Row[] = [];
               try { events = lines.map((l) => JSON.parse(l) as Row); }
-              catch { setNotice("One of those lines is not valid JSON."); return; }
-              if (events.length === 0) { setNotice("Paste at least one event line."); return; }
+              catch { setNotice(pulseT("One of those lines is not valid JSON.")); return; }
+              if (events.length === 0) { setNotice(pulseT("Paste at least one event line.")); return; }
               const ok = await postForm(websiteId, "imports/bulk", { events }, setNotice,
                 `${events.length} events sent for import.`);
               if (ok) { setBulk(""); history.reload(); }
-            }}>Import events</Button>
+            }}> {pulseT("Import events")} </Button>
           </div>
         </section>
       </div>
-      <section className="card" style={card} aria-label="Import history">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Import history</h2>
+      <section className="card" style={card} aria-label={pulseT("Import history")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Import history")} </h2>
         {history.error ? (
           <LoadError error={history.error} onRetry={history.reload} />
         ) : history.rows.length === 0 ? (
-          <Empty title="No imports yet" hint="Finished and failed imports are listed here with counts and a retry." />
+          <Empty title={pulseT("No imports yet")} hint={pulseT("Finished and failed imports are listed here with counts and a retry.")} />
         ) : (
           <div className="table-wrap" style={{ overflowX: "auto" }}>
             <table className="data-table" style={{ width: "100%" }}>
-              <thead><tr><th>Source</th><th>Status</th><th>Imported</th><th>Skipped</th><th>Started</th><th /></tr></thead>
+              <thead><tr><th> {pulseT("Source")} </th><th> {pulseT("Status")} </th><th> {pulseT("Imported")} </th><th> {pulseT("Skipped")} </th><th> {pulseT("Started")} </th><th /></tr></thead>
               <tbody>
                 {history.rows.map((r, i) => (
                   <tr key={text(r.id, String(i))}>
@@ -1083,7 +1082,7 @@ function ImportersPanel({ websiteId }: { websiteId: string }) {
                         await postForm(websiteId, `imports/${text(r.id, "")}/retry`, {},
                           setNotice, "Retry started.");
                         history.reload();
-                      }}>Retry</Button>
+                      }}> {pulseT("Retry")} </Button>
                     )}</td>
                   </tr>
                 ))}
@@ -1131,7 +1130,7 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
     ).then((data) => setPushKey(data || { configured: false, publicKey: null }))
       .catch((err) => {
         setPushKey({ configured: false, publicKey: null });
-        setNotice(`Web push setup could not be checked: ${errorText(err)}`);
+        setNotice(pulseT("Web push setup could not be checked: {0}", [errorText(err)]));
       });
     const supported = "serviceWorker" in navigator
       && "PushManager" in window && "Notification" in window;
@@ -1144,25 +1143,25 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
         if (subscription) setSubscribedEndpoint(subscription.endpoint);
       })
       .catch((err) => setNotice(
-        `This device push subscription could not be checked: ${errorText(err)}`));
+        pulseT("This device push subscription could not be checked: {0}", [errorText(err)])));
   }, [websiteId]);
 
   async function subscribeDevice(ruleId: string): Promise<boolean> {
     if (!pushSupported) {
-      setNotice("This browser does not support web push.");
+      setNotice(pulseT("This browser does not support web push."));
       return false;
     }
     if (!pushKey?.publicKey) {
-      setNotice("Web push is not configured on this server. Set the VAPID keys first.");
+      setNotice(pulseT("Web push is not configured on this server. Set the VAPID keys first."));
       return false;
     }
     setBusy(ruleId);
-    setNotice("Subscribing this device...");
+    setNotice(pulseT("Subscribing this device..."));
     try {
       const result = await Notification.requestPermission();
       setPermission(result);
       if (result !== "granted") {
-        setNotice("Notification permission was not granted, so this device was not subscribed.");
+        setNotice(pulseT("Notification permission was not granted, so this device was not subscribed."));
         return false;
       }
       await navigator.serviceWorker.register("/pulse-push-sw.js", { scope: "/" });
@@ -1199,12 +1198,11 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
         { method: "POST", body: JSON.stringify({ subscription: subscription.toJSON() }) },
       );
       setSubscribedEndpoint(subscription.endpoint);
-      setNotice("This device is subscribed to that rule.");
+      setNotice(pulseT("This device is subscribed to that rule."));
       rules.reload();
       return true;
     } catch (error) {
-      setNotice(`Could not subscribe this device: ${
-        error instanceof Error ? error.message : "unknown error"}`);
+      setNotice(pulseT("Could not subscribe this device: {0}", [error instanceof Error ? error.message : "unknown error"]));
       return false;
     } finally {
       setBusy("");
@@ -1224,11 +1222,10 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
       }
       if (subscription) await subscription.unsubscribe();
       setSubscribedEndpoint("");
-      setNotice("This device is unsubscribed from that rule.");
+      setNotice(pulseT("This device is unsubscribed from that rule."));
       rules.reload();
     } catch (error) {
-      setNotice(`Could not unsubscribe this device: ${
-        error instanceof Error ? error.message : "unknown error"}`);
+      setNotice(pulseT("Could not unsubscribe this device: {0}", [error instanceof Error ? error.message : "unknown error"]));
     } finally {
       setBusy("");
     }
@@ -1251,18 +1248,18 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
   return (
     <>
       <Notice text={notice} />
-      <section className="card" style={card} aria-label="Notification rules">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Event and funnel notification rules</h2>
+      <section className="card" style={card} aria-label={pulseT("Notification rules")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Event and funnel notification rules")} </h2>
         {rules.error ? (
           <LoadError error={rules.error} onRetry={rules.reload} />
         ) : rules.rows.length === 0 ? (
-          <Empty title="No notification rules yet"
-            hint="Rules fire when an event happens or a funnel completes, separate from threshold alerts." />
+          <Empty title={pulseT("No notification rules yet")}
+            hint={pulseT("Rules fire when an event happens or a funnel completes, separate from threshold alerts.")} />
         ) : (
           <div className="table-wrap" style={{ overflowX: "auto" }}>
             <table className="data-table" style={{ width: "100%", minWidth: 0 }}>
               <thead><tr>
-                <th>Name</th><th>Trigger</th><th>Actions</th>
+                <th> {pulseT("Name")} </th><th> {pulseT("Trigger")} </th><th> {pulseT("Actions")} </th>
               </tr></thead>
               <tbody>
                 {rules.rows.map((rule) => {
@@ -1276,11 +1273,11 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                         <div className="small muted">
                           {CHANNEL_LABELS[text(rule.channel, "")] || text(rule.channel)}
                           {rule.channel === "webpush"
-                            ? `, ${text(rule.pushSubscriptions, "0")} push device${rule.pushSubscriptions === 1 ? "" : "s"}` : ""}
-                          {rule.enabled ? "" : ", disabled"}
-                          {", last fired "}
+                            ? pulseT(", {0} push device{1}", [text(rule.pushSubscriptions, "0"), rule.pushSubscriptions === 1 ? "" : "s"]) : ""}
+                          {rule.enabled ? "" : pulseT(", disabled")}
+                          {pulseT(", last fired ")}
                           {rule.lastFiredAt
-                            ? formatDateTime(String(rule.lastFiredAt)) : "never"}
+                            ? formatDateTime(String(rule.lastFiredAt)) : pulseT("never")}
                         </div>
                       </td>
                       <td>{text(rule.kind)}: {text(rule.eventName, steps || "-")}</td>
@@ -1292,35 +1289,35 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                                 const result = await gapsFetch<Row>(
                                   websiteId, `notifications/${ruleId}/test`,
                                   { method: "POST", body: "{}" });
-                                setNotice(`Test sent: ${text(result.status, "done")}`);
+                                setNotice(pulseT("Test sent: {0}", [text(result.status, "done")]));
                               } catch (err) {
-                                setNotice(`The test did not run, nothing was sent: ${errorText(err)}`);
+                                setNotice(pulseT("The test did not run, nothing was sent: {0}", [errorText(err)]));
                               }
                               history.reload();
                               rules.reload();
-                            }}>Test</Button>
+                            }}> {pulseT("Test")} </Button>
                           {rule.channel === "webpush" && (subscribedEndpoint ? (
                             <Button variant="outline" size="sm" disabled={busy === ruleId}
                               onClick={() => unsubscribeDevice(ruleId)}>
-                              Unsubscribe this device
-                            </Button>
+                               {pulseT("Unsubscribe this device")}
+</Button>
                           ) : (
                             <Button variant="primary" size="sm" disabled={busy === ruleId}
                               onClick={() => subscribeDevice(ruleId)}>
-                              Subscribe this device
-                            </Button>
+                               {pulseT("Subscribe this device")}
+</Button>
                           ))}
                           <Button variant="outline" size="sm" disabled={busy === ruleId}
                             onClick={async () => {
                               try {
                                 await gapsFetch(websiteId, `notifications/${ruleId}`,
                                   { method: "DELETE" });
-                                setNotice("Rule deleted.");
+                                setNotice(pulseT("Rule deleted."));
                               } catch (err) {
-                                setNotice(`The rule was not deleted: ${errorText(err)}`);
+                                setNotice(pulseT("The rule was not deleted: {0}", [errorText(err)]));
                               }
                               rules.reload();
-                            }}>Delete</Button>
+                            }}> {pulseT("Delete")} </Button>
                         </div>
                       </td>
                     </tr>
@@ -1331,24 +1328,24 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
           </div>
         )}
       </section>
-      <section className="card" style={card} aria-label="Web push on this device">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Web push on this device</h2>
+      <section className="card" style={card} aria-label={pulseT("Web push on this device")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Web push on this device")} </h2>
         <p className="small" style={{ margin: 0 }}>{pushStatus}</p>
       </section>
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Create notification rule">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Create a rule</h2>
+        <section className="card" aria-label={pulseT("Create notification rule")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Create a rule")} </h2>
           <div style={{ display: "grid", gap: 12 }}>
-            <Field label="Rule name" grow>
-              <input className="input" value={form.name} placeholder="Signup watch"
+            <Field label={pulseT("Rule name")} grow>
+              <input className="input" value={form.name} placeholder={pulseT("Signup watch")}
                 onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </Field>
             <div style={rowFlex}>
-              <Field label="Fire on">
-                <CustomSelect label="Rule kind" value={form.kind}
+              <Field label={pulseT("Fire on")}>
+                <CustomSelect label={pulseT("Rule kind")} value={form.kind}
                   options={[
-                    { value: "event", label: "An event happens" },
-                    { value: "funnel", label: "A funnel completes" },
+                    { value: "event", label: pulseT("An event happens") },
+                    { value: "funnel", label: pulseT("A funnel completes") },
                   ]}
                   onChange={(v) => setForm({ ...form, kind: v })} />
               </Field>
@@ -1359,20 +1356,19 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
               </Field>
             </div>
             <div style={rowFlex}>
-              <Field label="Deliver by">
-                <CustomSelect label="Delivery channel" value={form.channel}
+              <Field label={pulseT("Deliver by")}>
+                <CustomSelect label={pulseT("Delivery channel")} value={form.channel}
                   options={[
-                    { value: "webhook", label: "Webhook" }, { value: "slack", label: "Slack" },
-                    { value: "discord", label: "Discord" }, { value: "telegram", label: "Telegram" },
-                    { value: "email", label: "Email" }, { value: "webpush", label: "Web push" },
+                    { value: "webhook", label: pulseT("Webhook") }, { value: "slack", label: pulseT("Slack") },
+                    { value: "discord", label: pulseT("Discord") }, { value: "telegram", label: pulseT("Telegram") },
+                    { value: "email", label: pulseT("Email") }, { value: "webpush", label: pulseT("Web push") },
                   ]}
                   onChange={(v) => setForm({ ...form, channel: v })} />
               </Field>
               {form.channel === "webpush" ? (
                 <p className="small muted" style={{ margin: 0, flex: 1, minWidth: 180 }}>
-                  No target address. After creating the rule, subscribe each
-                  device from the rules list above.
-                </p>
+                   {pulseT("No target address. After creating the rule, subscribe each device from the rules list above.")}
+</p>
               ) : (
                 <Field label={form.channel === "email" ? "Email address"
                   : form.channel === "telegram" ? "Chat id" : "Target URL"} grow>
@@ -1391,13 +1387,12 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                   onChange={(e) => setForm({ ...form, secret: e.target.value })} />
               </Field>
             )}
-            <Field label="Message template">
+            <Field label={pulseT("Message template")}>
               <textarea className="input" rows={2} value={form.template}
                 onChange={(e) => setForm({ ...form, template: e.target.value })} />
             </Field>
             <p className="small muted" style={{ margin: 0 }}>
-              Variables: {"{{rule}} {{website}} {{event}} {{path}} {{distinctId}} {{count}} {{steps}} {{time}}"}.
-              Preview: {form.template
+               {pulseT("Variables:")} {pulseT("{{rule}} {{website}} {{event}} {{path}} {{distinctId}} {{count}} {{steps}} {{time}}")} {pulseT(". Preview:")} {form.template
                 .replace(/\{\{rule\}\}/g, form.name || "Signup watch")
                 .replace(/\{\{website\}\}/g, "this website")
                 .replace(/\{\{event\}\}/g, form.kind === "event" ? form.trigger || "signup" : "purchase")
@@ -1411,13 +1406,13 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
             </p>
             {form.channel === "webhook" && (
               <>
-                <Field label="Webhook headers (JSON, optional)">
-                  <input className="input" value={form.headers} placeholder='{"x-team":"ops"}'
+                <Field label={pulseT("Webhook headers (JSON, optional)")}>
+                  <input className="input" value={form.headers} placeholder={pulseT("{\"x-team\":\"ops\"}")}
                     onChange={(e) => setForm({ ...form, headers: e.target.value })} />
                 </Field>
-                <Field label="Payload transform (JSON object, optional)">
+                <Field label={pulseT("Payload transform (JSON object, optional)")}>
                   <textarea className="input" rows={2} value={form.transform} spellCheck={false}
-                    placeholder='{"text":"{{event}} happened"}'
+                    placeholder={pulseT("{\"text\":\"{{event}} happened\"}")}
                     style={{ fontFamily: "ui-monospace, monospace", fontSize: 13 }}
                     onChange={(e) => setForm({ ...form, transform: e.target.value })} />
                 </Field>
@@ -1425,36 +1420,36 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
             )}
             <div><Button variant="primary" onClick={async () => {
               const trigger = form.trigger.trim();
-              if (!trigger) { setNotice("Name the event or funnel steps first."); return; }
+              if (!trigger) { setNotice(pulseT("Name the event or funnel steps first.")); return; }
               const funnelSteps = trigger.split(/,|->/)
                 .map((step) => step.trim()).filter(Boolean);
               if (form.kind === "funnel" && funnelSteps.length < 2) {
-                setNotice("A funnel rule needs at least two steps, comma separated.");
+                setNotice(pulseT("A funnel rule needs at least two steps, comma separated."));
                 return;
               }
               if (form.channel !== "webpush" && !form.target.trim()) {
-                setNotice("Add where this should be delivered.");
+                setNotice(pulseT("Add where this should be delivered."));
                 return;
               }
               if (form.channel === "telegram" && !form.secret.trim()) {
-                setNotice("Telegram needs the bot token.");
+                setNotice(pulseT("Telegram needs the bot token."));
                 return;
               }
               let customHeaders: Row = {};
               if (form.headers.trim()) {
                 try { customHeaders = JSON.parse(form.headers) as Row; }
-                catch { setNotice("Headers need to be valid JSON."); return; }
+                catch { setNotice(pulseT("Headers need to be valid JSON.")); return; }
               }
               let transform: Row | undefined;
               if (form.transform.trim()) {
                 try {
                   const parsed = JSON.parse(form.transform) as unknown;
                   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-                    setNotice("The payload transform needs to be a JSON object.");
+                    setNotice(pulseT("The payload transform needs to be a JSON object."));
                     return;
                   }
                   transform = parsed as Row;
-                } catch { setNotice("The payload transform needs to be valid JSON."); return; }
+                } catch { setNotice(pulseT("The payload transform needs to be valid JSON.")); return; }
               }
               let created: Row;
               try {
@@ -1476,7 +1471,7 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                 }),
                 });
               } catch (err) {
-                setNotice(`Rule not created: ${errorText(err)}`);
+                setNotice(pulseT("Rule not created: {0}", [errorText(err)]));
                 return;
               }
               setForm({ ...form, trigger: "", target: "", secret: "" });
@@ -1485,22 +1480,22 @@ function NotificationsPanel({ websiteId }: { websiteId: string }) {
                 && pushKey?.publicKey && text(created.id, "")) {
                 await subscribeDevice(text(created.id, ""));
               } else if (form.channel === "webpush") {
-                setNotice("Rule created. Now use Subscribe this device on it in the rules list.");
+                setNotice(pulseT("Rule created. Now use Subscribe this device on it in the rules list."));
               } else {
-                setNotice("Rule created.");
+                setNotice(pulseT("Rule created."));
               }
-            }}>Create rule</Button></div>
+            }}> {pulseT("Create rule")} </Button></div>
           </div>
         </section>
-        <section className="card" aria-label="Notification history">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Notification history</h2>
-          <DataTable rows={history.rows} error={history.error} onRetry={history.reload} emptyTitle="Nothing sent yet"
+        <section className="card" aria-label={pulseT("Notification history")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Notification history")} </h2>
+          <DataTable rows={history.rows} error={history.error} onRetry={history.reload} emptyTitle={pulseT("Nothing sent yet")}
             emptyHint="Every delivery from these rules is logged here."
             columns={[
-              { key: "message", label: "Message", format: (v, r) => text(v ?? r.event) },
-              { key: "status", label: "Status" },
-              { key: "delivered", label: "Delivered" },
-              { key: "createdAt", label: "When", format: (v) => v ? formatDateTime(String(v)) : "-" },
+              { key: "message", label: pulseT("Message"), format: (v, r) => text(v ?? r.event) },
+              { key: "status", label: pulseT("Status") },
+              { key: "delivered", label: pulseT("Delivered") },
+              { key: "createdAt", label: pulseT("When"), format: (v) => v ? formatDateTime(String(v)) : "-" },
             ]} />
         </section>
       </div>
@@ -1566,30 +1561,30 @@ function ChannelsPanel({ websiteId, days }: { websiteId: string; days: string })
       <LoadError error={refError || server.error}
         onRetry={() => { setReloadKey((n) => n + 1); server.reload(); }} />
       <StatCells cells={[
-        { label: "Channels seen", value: `${channelRows.length} of ${CHANNEL_NAMES.length}` },
-        { label: "AI referral visits", value: formatNumber(aiTotal) },
-        { label: "AI share", value: grand ? `${Math.round((aiTotal / grand) * 1000) / 10}%` : "0%" },
-        { label: "Referrers classified", value: formatNumber(referrers.length) },
+        { label: pulseT("Channels seen"), value: `${channelRows.length} of ${CHANNEL_NAMES.length}` },
+        { label: pulseT("AI referral visits"), value: formatNumber(aiTotal) },
+        { label: pulseT("AI share"), value: grand ? `${Math.round((aiTotal / grand) * 1000) / 10}%` : "0%" },
+        { label: pulseT("Referrers classified"), value: formatNumber(referrers.length) },
       ]} />
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Channels">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Channels</h2>
-          <DataTable rows={channelRows} emptyTitle="No channel data in this range"
+        <section className="card" aria-label={pulseT("Channels")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Channels")} </h2>
+          <DataTable rows={channelRows} emptyTitle={pulseT("No channel data in this range")}
             emptyHint="Referrers are grouped into channels, including AI assistants and paid AI. Ad click ids recover the source when the referrer is missing."
             columns={[
-              { key: "channel", label: "Channel" },
-              { key: "visits", label: "Visits", format: (v) => formatNumber(num(v)) },
-              { key: "share", label: "Share", format: (_v, r) => grand ? `${Math.round((num(r.visits) / grand) * 1000) / 10}%` : "-" },
+              { key: "channel", label: pulseT("Channel") },
+              { key: "visits", label: pulseT("Visits"), format: (v) => formatNumber(num(v)) },
+              { key: "share", label: pulseT("Share"), format: (_v, r) => grand ? `${Math.round((num(r.visits) / grand) * 1000) / 10}%` : "-" },
             ]} />
         </section>
-        <section className="card" aria-label="AI referrals">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>AI referrals</h2>
+        <section className="card" aria-label={pulseT("AI referrals")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("AI referrals")} </h2>
           <DataTable rows={aiRows.map((r) => ({ id: r.x, source: r.x, visits: r.y }))}
-            emptyTitle="No AI referrals in this range"
+            emptyTitle={pulseT("No AI referrals in this range")}
             emptyHint="Visits arriving from AI assistants and answer engines are listed here, next to search, so both can be read together."
             columns={[
-              { key: "source", label: "Source" },
-              { key: "visits", label: "Visits", format: (v) => formatNumber(num(v)) },
+              { key: "source", label: pulseT("Source") },
+              { key: "visits", label: pulseT("Visits"), format: (v) => formatNumber(num(v)) },
             ]} />
         </section>
       </div>
@@ -1602,22 +1597,22 @@ function NetworkPanel({ websiteId, days }: { websiteId: string; days: string }) 
   const [dimension, setDimension] = useState("isp");
   const rows = network.rows.filter((r) => !r.dimension || text(r.dimension, "") === dimension);
   return (
-    <section className="card" style={card} aria-label="Network breakdowns">
+    <section className="card" style={card} aria-label={pulseT("Network breakdowns")}>
       <div style={{ ...rowFlex, justifyContent: "space-between", marginBottom: 12 }}>
-        <h2 style={{ fontSize: 16, margin: 0 }}>Network</h2>
-        <CustomSelect label="Network dimension" value={dimension}
+        <h2 style={{ fontSize: 16, margin: 0 }}> {pulseT("Network")} </h2>
+        <CustomSelect label={pulseT("Network dimension")} value={dimension}
           options={[
-            { value: "isp", label: "ISP" }, { value: "organisation", label: "Organisation" },
-            { value: "usageType", label: "Usage type" },
-            { value: "connectionType", label: "Connection type" },
+            { value: "isp", label: pulseT("ISP") }, { value: "organisation", label: pulseT("Organisation") },
+            { value: "usageType", label: pulseT("Usage type") },
+            { value: "connectionType", label: pulseT("Connection type") },
           ]}
           onChange={setDimension} />
       </div>
-      <DataTable rows={rows} error={network.error} onRetry={network.reload} emptyTitle="No network data yet"
+      <DataTable rows={rows} error={network.error} onRetry={network.reload} emptyTitle={pulseT("No network data yet")}
         emptyHint="ISP, organisation, usage and connection breakdowns need a network-aware geolocation database on the server. Once one is configured, rows appear here."
         columns={[
-          { key: "name", label: "Name", format: (v, r) => text(v ?? r.value ?? r.x) },
-          { key: "visits", label: "Visits", format: (v, r) => formatNumber(num(v ?? r.count ?? r.y)) },
+          { key: "name", label: pulseT("Name"), format: (v, r) => text(v ?? r.value ?? r.x) },
+          { key: "visits", label: pulseT("Visits"), format: (v, r) => formatNumber(num(v ?? r.count ?? r.y)) },
         ]} />
     </section>
   );
@@ -1636,40 +1631,40 @@ function AiPanel({ websiteId, days }: { websiteId: string; days: string }) {
     <>
       <Notice text={notice} />
       <StatCells cells={[
-        { label: "Generations", value: formatNumber(generations.rows.length) },
-        { label: "Tokens", value: formatNumber(total("tokens") || total("totalTokens")) },
-        { label: "Cost", value: `$${(total("cost")).toFixed(2)}` },
-        { label: "Errors", value: formatNumber(errors) },
+        { label: pulseT("Generations"), value: formatNumber(generations.rows.length) },
+        { label: pulseT("Tokens"), value: formatNumber(total("tokens") || total("totalTokens")) },
+        { label: pulseT("Cost"), value: `$${(total("cost")).toFixed(2)}` },
+        { label: pulseT("Errors"), value: formatNumber(errors) },
       ]} />
-      <section className="card" style={card} aria-label="AI generations">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>LLM generations</h2>
-        <DataTable rows={generations.rows} error={generations.error} onRetry={generations.reload} emptyTitle="No generations recorded yet"
+      <section className="card" style={card} aria-label={pulseT("AI generations")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("LLM generations")} </h2>
+        <DataTable rows={generations.rows} error={generations.error} onRetry={generations.reload} emptyTitle={pulseT("No generations recorded yet")}
           emptyHint="Send generation events with model, tokens, cost and latency, tied to a visitor or session, and they are listed here."
           columns={[
-            { key: "model", label: "Model" },
-            { key: "tokens", label: "Tokens", format: (v, r) => formatNumber(num(v ?? r.totalTokens)) },
-            { key: "cost", label: "Cost", format: (v) => `$${num(v).toFixed(4)}` },
-            { key: "latencyMs", label: "Latency", format: (v) => v === undefined ? "-" : `${formatNumber(num(v))} ms` },
-            { key: "visitorId", label: "Visitor" },
-            { key: "error", label: "Error" },
+            { key: "model", label: pulseT("Model") },
+            { key: "tokens", label: pulseT("Tokens"), format: (v, r) => formatNumber(num(v ?? r.totalTokens)) },
+            { key: "cost", label: pulseT("Cost"), format: (v) => `$${num(v).toFixed(4)}` },
+            { key: "latencyMs", label: pulseT("Latency"), format: (v) => v === undefined ? "-" : `${formatNumber(num(v))} ms` },
+            { key: "visitorId", label: pulseT("Visitor") },
+            { key: "error", label: pulseT("Error") },
           ]} />
       </section>
-      <section className="card" style={card} aria-label="AI provider settings">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Provider connection</h2>
+      <section className="card" style={card} aria-label={pulseT("AI provider settings")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Provider connection")} </h2>
         <div style={rowFlex}>
-          <Field label="Provider">
-            <CustomSelect label="AI provider" value={form.provider}
+          <Field label={pulseT("Provider")}>
+            <CustomSelect label={pulseT("AI provider")} value={form.provider}
               options={[
-                { value: "openai", label: "OpenAI" }, { value: "anthropic", label: "Anthropic" },
-                { value: "custom", label: "Custom endpoint" },
+                { value: "openai", label: pulseT("OpenAI") }, { value: "anthropic", label: pulseT("Anthropic") },
+                { value: "custom", label: pulseT("Custom endpoint") },
               ]}
               onChange={(v) => setForm({ ...form, provider: v })} />
           </Field>
-          <Field label="Model" grow>
-            <input className="input" value={form.model} placeholder="gpt-4o-mini"
+          <Field label={pulseT("Model")} grow>
+            <input className="input" value={form.model} placeholder={pulseT("gpt-4o-mini")}
               onChange={(e) => setForm({ ...form, model: e.target.value })} />
           </Field>
-          <Field label="API key" grow>
+          <Field label={pulseT("API key")} grow>
             <input className="input" type="password" autoComplete="off" value={form.apiKey}
               onChange={(e) => setForm({ ...form, apiKey: e.target.value })} />
           </Field>
@@ -1677,11 +1672,11 @@ function AiPanel({ websiteId, days }: { websiteId: string; days: string }) {
             const ok = await postForm(websiteId, "ai/config", { ...form }, setNotice,
               "Provider settings saved on the server.");
             if (ok) setForm({ ...form, apiKey: "" });
-          }}>Save</Button>
+          }}> {pulseT("Save")} </Button>
         </div>
         <p className="small muted" style={{ marginBottom: 0 }}>
-          The key stays on your server and is never shown again.
-        </p>
+           {pulseT("The key stays on your server and is never shown again.")}
+</p>
       </section>
     </>
   );
@@ -1699,64 +1694,63 @@ function CaptchaPanel({ websiteId, days }: { websiteId: string; days: string }) 
       <Notice text={notice} />
       <LoadError error={stats.error} onRetry={stats.reload} />
       <StatCells cells={[
-        { label: "Challenges", value: formatNumber(num(totals.generated ?? totals.challenges)) },
-        { label: "Passed", value: formatNumber(num(totals.passed)) },
-        { label: "Failed", value: formatNumber(num(totals.failed)) },
-        { label: "Replayed tokens", value: formatNumber(num(totals.replayed)) },
+        { label: pulseT("Challenges"), value: formatNumber(num(totals.generated ?? totals.challenges)) },
+        { label: pulseT("Passed"), value: formatNumber(num(totals.passed)) },
+        { label: pulseT("Failed"), value: formatNumber(num(totals.failed)) },
+        { label: pulseT("Replayed tokens"), value: formatNumber(num(totals.replayed)) },
       ]} />
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="CAPTCHA settings">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Proof-of-work CAPTCHA</h2>
+        <section className="card" aria-label={pulseT("CAPTCHA settings")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Proof-of-work CAPTCHA")} </h2>
           <p className="small muted">
-            An invisible challenge that costs a bot compute instead of asking a person to solve a puzzle.
-          </p>
+             {pulseT("An invisible challenge that costs a bot compute instead of asking a person to solve a puzzle.")}
+</p>
           <div style={{ display: "grid", gap: 12 }}>
             <div style={rowFlex}>
-              <Field label="Difficulty">
-                <CustomSelect label="Difficulty" value={form.difficulty}
+              <Field label={pulseT("Difficulty")}>
+                <CustomSelect label={pulseT("Difficulty")} value={form.difficulty}
                   options={[
-                    { value: "low", label: "Low" }, { value: "medium", label: "Medium" },
-                    { value: "high", label: "High" },
+                    { value: "low", label: pulseT("Low") }, { value: "medium", label: pulseT("Medium") },
+                    { value: "high", label: pulseT("High") },
                   ]}
                   onChange={(v) => setForm({ ...form, difficulty: v })} />
               </Field>
-              <Field label="Appearance">
-                <CustomSelect label="Appearance" value={form.appearance}
+              <Field label={pulseT("Appearance")}>
+                <CustomSelect label={pulseT("Appearance")} value={form.appearance}
                   options={[
-                    { value: "auto", label: "Match page" }, { value: "light", label: "Light" },
-                    { value: "dark", label: "Dark" },
+                    { value: "auto", label: pulseT("Match page") }, { value: "light", label: pulseT("Light") },
+                    { value: "dark", label: pulseT("Dark") },
                   ]}
                   onChange={(v) => setForm({ ...form, appearance: v })} />
               </Field>
-              <Field label="Language">
+              <Field label={pulseT("Language")}>
                 <input className="input" value={form.language}
                   onChange={(e) => setForm({ ...form, language: e.target.value })} />
               </Field>
             </div>
-            <Field label="Token field name">
+            <Field label={pulseT("Token field name")}>
               <input className="input" value={form.fieldName}
                 onChange={(e) => setForm({ ...form, fieldName: e.target.value })} />
             </Field>
             <div><Button variant="primary" onClick={() =>
               postForm(websiteId, "captcha/config", { ...form }, setNotice, "CAPTCHA settings saved.")
-            }>Save settings</Button></div>
+            }> {pulseT("Save settings")} </Button></div>
           </div>
         </section>
-        <section className="card" aria-label="CAPTCHA embed">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Embed and validation</h2>
-          <Field label="Widget snippet">
+        <section className="card" aria-label={pulseT("CAPTCHA embed")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Embed and validation")} </h2>
+          <Field label={pulseT("Widget snippet")}>
             <textarea className="input" rows={3} readOnly value={embed}
               style={{ fontFamily: "ui-monospace, monospace", fontSize: 13 }} />
           </Field>
           <div style={{ ...rowFlex, marginTop: 12 }}>
             <Button variant="outline" onClick={async () => {
-              setNotice(await copyText(embed) ? "Snippet copied." : COPY_FAILED);
-            }}>Copy snippet</Button>
+              setNotice(await copyText(embed) ? pulseT("Snippet copied.") : COPY_FAILED);
+            }}> {pulseT("Copy snippet")} </Button>
           </div>
           <p className="small muted" style={{ marginBottom: 0 }}>
-            Your server validates the token against the gaps CAPTCHA validation endpoint with the site secret.
-            Challenge outcomes, solve time and failure reasons are counted above.
-          </p>
+             {pulseT("Your server validates the token against the gaps CAPTCHA validation endpoint with the site secret. Challenge outcomes, solve time and failure reasons are counted above.")}
+</p>
         </section>
       </div>
     </>
@@ -1777,7 +1771,7 @@ function useLiveCount(websiteId: string, enabled = true) {
         .catch((err) => {
           if (!stopped) {
             setCount(null);
-            setError(`Live count could not be loaded: ${errorText(err)}`);
+            setError(pulseT("Live count could not be loaded: {0}", [errorText(err)]));
           }
         });
     };
@@ -1820,54 +1814,53 @@ function LivePanel({ websiteId }: { websiteId: string }) {
     <>
       <Notice text={notice} />
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Live visitor widget">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Live visitor widget</h2>
+        <section className="card" aria-label={pulseT("Live visitor widget")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Live visitor widget")} </h2>
           <p style={{ fontSize: 40, fontWeight: 700, margin: "8px 0" }}>
             {count === null ? "-" : formatNumber(count)}
-            <span className="small muted" style={{ fontWeight: 400 }}> visitors right now</span>
+            <span className="small muted" style={{ fontWeight: 400 }}>  {pulseT("visitors right now")} </span>
           </p>
           {liveError && <p className="error-text" role="alert">{liveError}</p>}
           <div style={{ ...rowFlex, marginBottom: 12 }}>
-            <Field label="Widget theme">
-              <CustomSelect label="Widget theme" value={theme}
+            <Field label={pulseT("Widget theme")}>
+              <CustomSelect label={pulseT("Widget theme")} value={theme}
                 options={[
-                  { value: "auto", label: "Match page" }, { value: "light", label: "Light" },
-                  { value: "dark", label: "Dark" },
+                  { value: "auto", label: pulseT("Match page") }, { value: "light", label: pulseT("Light") },
+                  { value: "dark", label: pulseT("Dark") },
                 ]}
                 onChange={setTheme} />
             </Field>
             <Button variant="outline" onClick={async () => {
-              setNotice(await copyText(embed) ? "Embed code copied." : COPY_FAILED);
-            }}>Copy embed code</Button>
+              setNotice(await copyText(embed) ? pulseT("Embed code copied.") : COPY_FAILED);
+            }}> {pulseT("Copy embed code")} </Button>
           </div>
-          <Field label="Embed code">
+          <Field label={pulseT("Embed code")}>
             <textarea className="input" rows={3} readOnly value={embed}
               style={{ fontFamily: "ui-monospace, monospace", fontSize: 13 }} />
           </Field>
         </section>
-        <section className="card" aria-label="Wallboard">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Wallboard mode</h2>
+        <section className="card" aria-label={pulseT("Wallboard")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Wallboard mode")} </h2>
           <p className="small muted">
-            A full-screen board for a shared screen: live count first, then today so far.
-            It refreshes on its own and needs no interaction.
-          </p>
-          <Button variant="primary" onClick={() => setWallboard(true)}>Open wallboard</Button>
+             {pulseT("A full-screen board for a shared screen: live count first, then today so far. It refreshes on its own and needs no interaction.")}
+</p>
+          <Button variant="primary" onClick={() => setWallboard(true)}> {pulseT("Open wallboard")} </Button>
           <p className="small muted" style={{ marginBottom: 0 }}>
-            The same board opens from any dashboard link with ?wallboard=1 added.
-          </p>
+             {pulseT("The same board opens from any dashboard link with ?wallboard=1 added.")}
+</p>
         </section>
       </div>
       {wallboard && (
-        <div role="dialog" aria-label="Wallboard" style={{
+        <div role="dialog" aria-label={pulseT("Wallboard")} style={{
           position: "fixed", inset: 0, zIndex: 90, background: "var(--surface)",
           color: "var(--text)", display: "flex", flexDirection: "column",
           alignItems: "center", justifyContent: "center", gap: 12, padding: 24, textAlign: "center",
         }}>
-          <p className="muted" style={{ margin: 0 }}>Visitors right now</p>
+          <p className="muted" style={{ margin: 0 }}> {pulseT("Visitors right now")} </p>
           <p style={{ fontSize: "clamp(72px, 18vw, 180px)", fontWeight: 800, margin: 0, lineHeight: 1 }}>
             {count === null ? "-" : formatNumber(count)}
           </p>
-          <Button variant="outline" onClick={() => setWallboard(false)}>Close wallboard</Button>
+          <Button variant="outline" onClick={() => setWallboard(false)}> {pulseT("Close wallboard")} </Button>
         </div>
       )}
     </>
@@ -1894,120 +1887,120 @@ function OrgPanel({ websiteId }: { websiteId: string }) {
     <>
       <Notice text={notice} />
       <StatCells cells={[
-        { label: "API requests this month", value: formatNumber(monthTotal) },
-        { label: "Projected month end", value: formatNumber(projection) },
-        { label: "Organisation keys", value: formatNumber(keys.rows.length) },
-        { label: "Saved segments", value: formatNumber(segments.rows.length) },
+        { label: pulseT("API requests this month"), value: formatNumber(monthTotal) },
+        { label: pulseT("Projected month end"), value: formatNumber(projection) },
+        { label: pulseT("Organisation keys"), value: formatNumber(keys.rows.length) },
+        { label: pulseT("Saved segments"), value: formatNumber(segments.rows.length) },
       ]} />
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Organisation API keys">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Organisation API keys</h2>
-          <DataTable rows={keys.rows} error={keys.error} onRetry={keys.reload} emptyTitle="No organisation keys yet"
+        <section className="card" aria-label={pulseT("Organisation API keys")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Organisation API keys")} </h2>
+          <DataTable rows={keys.rows} error={keys.error} onRetry={keys.reload} emptyTitle={pulseT("No organisation keys yet")}
             emptyHint="Organisation keys carry scoped resource permissions, unlike personal keys which follow one user."
             columns={[
-              { key: "name", label: "Name" }, { key: "scope", label: "Scope" },
-              { key: "prefix", label: "Key", format: (v) => v ? `${text(v)}...` : "-" },
-              { key: "lastUsedAt", label: "Last used", format: (v) => v ? new Date(String(v)).toLocaleDateString() : "Never" },
+              { key: "name", label: pulseT("Name") }, { key: "scope", label: pulseT("Scope") },
+              { key: "prefix", label: pulseT("Key"), format: (v) => v ? `${text(v)}...` : "-" },
+              { key: "lastUsedAt", label: pulseT("Last used"), format: (v) => v ? new Date(String(v)).toLocaleDateString() : "Never" },
             ]} />
           <div style={{ ...rowFlex, marginTop: 12 }}>
-            <Field label="Key name" grow>
+            <Field label={pulseT("Key name")} grow>
               <input className="input" value={keyForm.name}
                 onChange={(e) => setKeyForm({ ...keyForm, name: e.target.value })} />
             </Field>
-            <Field label="Scope">
-              <CustomSelect label="Key scope" value={keyForm.scope}
+            <Field label={pulseT("Scope")}>
+              <CustomSelect label={pulseT("Key scope")} value={keyForm.scope}
                 options={[
-                  { value: "read", label: "Read only" }, { value: "write", label: "Read and write" },
-                  { value: "ingest", label: "Ingestion only" },
+                  { value: "read", label: pulseT("Read only") }, { value: "write", label: pulseT("Read and write") },
+                  { value: "ingest", label: pulseT("Ingestion only") },
                 ]}
                 onChange={(v) => setKeyForm({ ...keyForm, scope: v })} />
             </Field>
             <Button variant="primary" onClick={async () => {
-              if (!keyForm.name.trim()) { setNotice("Name the key first."); return; }
+              if (!keyForm.name.trim()) { setNotice(pulseT("Name the key first.")); return; }
               try {
                 const data = await gapsFetch<Row>(websiteId, "org/api-keys", {
                   method: "POST", body: JSON.stringify(keyForm),
                 });
                 setNewKey(text(data.key ?? data.secret, ""));
-                setNotice("Key created. Copy it now, it is not shown again.");
+                setNotice(pulseT("Key created. Copy it now, it is not shown again."));
                 keys.reload();
               } catch (err) {
-                setNotice(`The key was not created: ${errorText(err)}`);
+                setNotice(pulseT("The key was not created: {0}", [errorText(err)]));
               }
-            }}>Create key</Button>
+            }}> {pulseT("Create key")} </Button>
           </div>
           {newKey && (
-            <Field label="New key (shown once)">
+            <Field label={pulseT("New key (shown once)")}>
               <input className="input" readOnly value={newKey} onFocus={(e) => e.target.select()} />
             </Field>
           )}
         </section>
-        <section className="card" aria-label="API usage">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>API usage</h2>
-          <DataTable rows={usage.rows} error={usage.error} onRetry={usage.reload} emptyTitle="No API usage recorded yet"
+        <section className="card" aria-label={pulseT("API usage")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("API usage")} </h2>
+          <DataTable rows={usage.rows} error={usage.error} onRetry={usage.reload} emptyTitle={pulseT("No API usage recorded yet")}
             emptyHint="Requests per key and endpoint appear here, with a month-end projection from the daily average."
             columns={[
-              { key: "endpoint", label: "Endpoint", format: (v, r) => text(v ?? r.key ?? r.name) },
-              { key: "requests", label: "Requests", format: (v, r) => formatNumber(num(v ?? r.count)) },
-              { key: "errors", label: "Errors", format: (v) => formatNumber(num(v)) },
+              { key: "endpoint", label: pulseT("Endpoint"), format: (v, r) => text(v ?? r.key ?? r.name) },
+              { key: "requests", label: pulseT("Requests"), format: (v, r) => formatNumber(num(v ?? r.count)) },
+              { key: "errors", label: pulseT("Errors"), format: (v) => formatNumber(num(v)) },
             ]} />
           <p className="small muted" style={{ marginBottom: 0 }}>
-            Projection: {formatNumber(monthTotal)} requests in {dayOfMonth} days points to about{" "}
-            {formatNumber(projection)} by month end.
-          </p>
+             {pulseT("Projection:")} {formatNumber(monthTotal)}  {pulseT("requests in")} {dayOfMonth}  {pulseT("days points to about")} {" "}
+            {formatNumber(projection)}  {pulseT("by month end.")}
+</p>
         </section>
       </div>
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Transfer website">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Transfer this website</h2>
+        <section className="card" aria-label={pulseT("Transfer website")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Transfer this website")} </h2>
           <p className="small muted">
-            Moving a site keeps its data. The receiving organisation accepts through a link that expires in seven days.
-          </p>
+             {pulseT("Moving a site keeps its data. The receiving organisation accepts through a link that expires in seven days.")}
+</p>
           <div style={{ display: "grid", gap: 12 }}>
-            <Field label="Receiving organisation">
+            <Field label={pulseT("Receiving organisation")}>
               <input className="input" value={transfer.organisation}
                 onChange={(e) => setTransfer({ ...transfer, organisation: e.target.value })} />
             </Field>
-            <Field label="Their admin email">
-              <input className="input" value={transfer.email} placeholder="admin@example.com"
+            <Field label={pulseT("Their admin email")}>
+              <input className="input" value={transfer.email} placeholder={pulseT("admin@example.com")}
                 onChange={(e) => setTransfer({ ...transfer, email: e.target.value })} />
             </Field>
             <div><Button variant="outline" onClick={async () => {
-              if (!transfer.email.includes("@")) { setNotice("A valid admin email is needed."); return; }
+              if (!transfer.email.includes("@")) { setNotice(pulseT("A valid admin email is needed.")); return; }
               await postForm(websiteId, "transfer", { ...transfer }, setNotice,
                 "Transfer link created. It expires in seven days.");
-            }}>Create transfer link</Button></div>
+            }}> {pulseT("Create transfer link")} </Button></div>
           </div>
         </section>
-        <section className="card" aria-label="Organisation saved segments">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Saved segments</h2>
-          <DataTable rows={segments.rows} error={segments.error} onRetry={segments.reload} emptyTitle="No saved segments yet"
+        <section className="card" aria-label={pulseT("Organisation saved segments")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Saved segments")} </h2>
+          <DataTable rows={segments.rows} error={segments.error} onRetry={segments.reload} emptyTitle={pulseT("No saved segments yet")}
             emptyHint="Segments can be scoped to this website or shared across the organisation."
             columns={[
-              { key: "name", label: "Name" }, { key: "scope", label: "Scope" },
-              { key: "filters", label: "Filters", format: (v) => typeof v === "object" && v ? JSON.stringify(v) : text(v) },
+              { key: "name", label: pulseT("Name") }, { key: "scope", label: pulseT("Scope") },
+              { key: "filters", label: pulseT("Filters"), format: (v) => typeof v === "object" && v ? JSON.stringify(v) : text(v) },
             ]} />
           <div style={{ display: "grid", gap: 12, marginTop: 12 }}>
             <div style={rowFlex}>
-              <Field label="Segment name" grow>
+              <Field label={pulseT("Segment name")} grow>
                 <input className="input" value={segment.name}
                   onChange={(e) => setSegment({ ...segment, name: e.target.value })} />
               </Field>
-              <Field label="Scope">
-                <CustomSelect label="Segment scope" value={segment.scope}
+              <Field label={pulseT("Scope")}>
+                <CustomSelect label={pulseT("Segment scope")} value={segment.scope}
                   options={[
-                    { value: "organisation", label: "Organisation" },
-                    { value: "website", label: "This website" },
+                    { value: "organisation", label: pulseT("Organisation") },
+                    { value: "website", label: pulseT("This website") },
                   ]}
                   onChange={(v) => setSegment({ ...segment, scope: v })} />
               </Field>
             </div>
-            <Field label="Filters (key=value, comma separated)">
-              <input className="input" value={segment.filters} placeholder="country=DE, device=mobile"
+            <Field label={pulseT("Filters (key=value, comma separated)")}>
+              <input className="input" value={segment.filters} placeholder={pulseT("country=DE, device=mobile")}
                 onChange={(e) => setSegment({ ...segment, filters: e.target.value })} />
             </Field>
             <div><Button variant="primary" onClick={async () => {
-              if (!segment.name.trim()) { setNotice("Name the segment first."); return; }
+              if (!segment.name.trim()) { setNotice(pulseT("Name the segment first.")); return; }
               const filters: Row = {};
               segment.filters.split(",").forEach((pair) => {
                 const [k, ...rest] = pair.split("=");
@@ -2017,7 +2010,7 @@ function OrgPanel({ websiteId }: { websiteId: string }) {
                 { name: segment.name.trim(), scope: segment.scope, filters },
                 setNotice, "Segment saved.");
               if (ok) { setSegment({ name: "", scope: "organisation", filters: "" }); segments.reload(); }
-            }}>Save segment</Button></div>
+            }}> {pulseT("Save segment")} </Button></div>
           </div>
         </section>
       </div>
@@ -2036,10 +2029,10 @@ function QualityPanel({ websiteId, days }: { websiteId: string; days: string }) 
 
   useEffect(() => {
     gapsFetch<Row>(websiteId, "replay/config").then(setReplay)
-      .catch((err) => setNotice(`Replay settings could not be loaded: ${errorText(err)}`));
+      .catch((err) => setNotice(pulseT("Replay settings could not be loaded: {0}", [errorText(err)])));
     api<{ data: Row[] }>(`/api/websites/${websiteId}/errors?${rangeQuery(days)}&page=1&pageSize=15`)
       .then((d) => setIssues(d.data || []))
-      .catch((err) => setNotice(`Error impact could not be loaded: ${errorText(err)}`));
+      .catch((err) => setNotice(pulseT("Error impact could not be loaded: {0}", [errorText(err)])));
   }, [websiteId, days]);
 
   const saveReplay = async (next: Row) => {
@@ -2057,71 +2050,71 @@ function QualityPanel({ websiteId, days }: { websiteId: string; days: string }) 
     <>
       <Notice text={notice} />
       <div className="grid-2" style={card}>
-        <section className="card" aria-label="Rage clicks">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Rage clicks in replays</h2>
-          <DataTable rows={rage.rows} error={rage.error} onRetry={rage.reload} emptyTitle="No rage clicks in this range"
+        <section className="card" aria-label={pulseT("Rage clicks")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Rage clicks in replays")} </h2>
+          <DataTable rows={rage.rows} error={rage.error} onRetry={rage.reload} emptyTitle={pulseT("No rage clicks in this range")}
             emptyHint="Repeated fast clicks on one element are marked on the replay timeline and listed here by page and element."
             columns={[
-              { key: "path", label: "Page", format: (v, r) => text(v ?? r.page) },
-              { key: "element", label: "Element", format: (v, r) => text(v ?? r.selector) },
-              { key: "count", label: "Bursts", format: (v) => formatNumber(num(v)) },
-              { key: "sessions", label: "Sessions", format: (v) => formatNumber(num(v)) },
+              { key: "path", label: pulseT("Page"), format: (v, r) => text(v ?? r.page) },
+              { key: "element", label: pulseT("Element"), format: (v, r) => text(v ?? r.selector) },
+              { key: "count", label: pulseT("Bursts"), format: (v) => formatNumber(num(v)) },
+              { key: "sessions", label: pulseT("Sessions"), format: (v) => formatNumber(num(v)) },
             ]} />
         </section>
-        <section className="card" aria-label="Replay privacy controls">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Replay masking controls</h2>
+        <section className="card" aria-label={pulseT("Replay privacy controls")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Replay masking controls")} </h2>
           <div style={{ display: "grid", gap: 12 }}>
             <div style={rowFlex}>
-              <Toggle label="Mask all text" checked={Boolean(replay.maskAllText)}
+              <Toggle label={pulseT("Mask all text")} checked={Boolean(replay.maskAllText)}
                 onChange={(v) => saveReplay({ ...replay, maskAllText: v })} />
-              <Toggle label="Mask all inputs" checked={replay.maskInputs !== false}
+              <Toggle label={pulseT("Mask all inputs")} checked={replay.maskInputs !== false}
                 onChange={(v) => saveReplay({ ...replay, maskInputs: v })} />
-              <Toggle label="Block iframes" checked={replay.blockIframes !== false}
+              <Toggle label={pulseT("Block iframes")} checked={replay.blockIframes !== false}
                 onChange={(v) => saveReplay({ ...replay, blockIframes: v })} />
             </div>
-            <Field label="Mask selectors (one per line)">
+            <Field label={pulseT("Mask selectors (one per line)")}>
               <textarea className="input" rows={2} value={text(replay.maskSelectors, "")}
                 placeholder={".account-number\n#email"}
                 onChange={(e) => setReplay({ ...replay, maskSelectors: e.target.value })} />
             </Field>
-            <Field label="Block selectors (one per line)">
+            <Field label={pulseT("Block selectors (one per line)")}>
               <textarea className="input" rows={2} value={text(replay.blockSelectors, "")}
                 placeholder={".chat-widget"}
                 onChange={(e) => setReplay({ ...replay, blockSelectors: e.target.value })} />
             </Field>
             <div><Button variant="primary" onClick={() => saveReplay(replay)}>
-              Save replay settings</Button></div>
+               {pulseT("Save replay settings")} </Button></div>
           </div>
         </section>
       </div>
-      <section className="card" style={card} aria-label="Error impact">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Errors: affected visitors and regressions</h2>
-        <DataTable rows={issues} emptyTitle="No errors in this range"
+      <section className="card" style={card} aria-label={pulseT("Error impact")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Errors: affected visitors and regressions")} </h2>
+        <DataTable rows={issues} emptyTitle={pulseT("No errors in this range")}
           emptyHint="Grouped errors show how many visitors they affected. One that returns after being resolved is marked regressed."
           columns={[
-            { key: "title", label: "Error" },
-            { key: "status", label: "State", format: (v, r) =>
+            { key: "title", label: pulseT("Error") },
+            { key: "status", label: pulseT("State"), format: (v, r) =>
               r.regressed ? "Regressed" : text(v) },
-            { key: "occurrences", label: "Occurrences", format: (v) => formatNumber(num(v)) },
-            { key: "visitors", label: "Visitors affected", format: (v, r) =>
+            { key: "occurrences", label: pulseT("Occurrences"), format: (v) => formatNumber(num(v)) },
+            { key: "visitors", label: pulseT("Visitors affected"), format: (v, r) =>
               formatNumber(num(v ?? r.affectedVisitors ?? r.affectedUsers)) },
-            { key: "lastSeenAt", label: "Last seen", format: (v) =>
+            { key: "lastSeenAt", label: pulseT("Last seen"), format: (v) =>
               v ? formatDateTime(String(v)) : "-" },
           ]} />
       </section>
-      <section className="card" style={card} aria-label="Performance timing phases">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Load timing phases</h2>
+      <section className="card" style={card} aria-label={pulseT("Performance timing phases")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Load timing phases")} </h2>
         {phases.error ? (
           <LoadError error={phases.error} onRetry={phases.reload} />
         ) : phases.rows.length === 0 ? (
-          <Empty title="No phase timings yet"
-            hint="DNS, TLS, connection, response and render timings appear here once the tracker reports navigation timing." />
+          <Empty title={pulseT("No phase timings yet")}
+            hint={pulseT("DNS, TLS, connection, response and render timings appear here once the tracker reports navigation timing.")} />
         ) : (
           <div style={{ display: "grid", gap: 8 }}>
             {phaseNames.map((phase) => (
               <div key={phase} style={{ display: "flex", gap: 12, alignItems: "center" }}>
                 <span className="small" style={{ width: 110, textTransform: "capitalize" }}>
-                  {phase === "ttfb" ? "TTFB" : phase.replace(/([A-Z])/g, " $1")}
+                  {phase === "ttfb" ? pulseT("TTFB") : phase.replace(/([A-Z])/g, " $1")}
                 </span>
                 <div style={{ flex: 1, height: 12, background: "var(--sunken)", borderRadius: 6, overflow: "hidden" }}>
                   <div style={{
@@ -2163,7 +2156,7 @@ function PreferencesPanel({ websiteId }: { websiteId: string }) {
     gapsFetch<Row>(websiteId, "settings").then((d) => {
       if (d?.timezone) setTimezone(String(d.timezone));
     }).catch((err) => setNotice(
-      `Saved time preferences could not be loaded: ${errorText(err)}`));
+      pulseT("Saved time preferences could not be loaded: {0}", [errorText(err)])));
   }, [websiteId]);
 
   const save = async () => {
@@ -2187,8 +2180,8 @@ function PreferencesPanel({ websiteId }: { websiteId: string }) {
   return (
     <>
       <Notice text={notice} />
-      <section className="card" style={card} aria-label="Time preferences">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>{t("Timezone")} and {t("Time format").toLowerCase()}</h2>
+      <section className="card" style={card} aria-label={pulseT("Time preferences")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}>{t("Timezone")}  {pulseT("and")} {t("Time format").toLowerCase()}</h2>
         <div style={{ ...rowFlex, marginBottom: 12 }}>
           <Field label={t("Timezone")}>
             <CustomSelect label={t("Timezone")} value={timezone}
@@ -2200,19 +2193,16 @@ function PreferencesPanel({ websiteId }: { websiteId: string }) {
               options={[
                 { value: "language", label: t("Follow language") },
                 { value: "24h", label: `${t("24 hour")} (14:30)` },
-                { value: "12h", label: `${t("12 hour")} (2:30 PM)` },
+                { value: "12h", label: pulseT("{0} (2:30 PM)", [t("12 hour")]) },
               ]}
               onChange={(v) => setHourFormat(v as TimeFormat)} />
           </Field>
-          <Toggle label="Live count in browser tab" checked={tabCount} onChange={setTabCount} />
-          <Button variant="primary" onClick={save}>Save preferences</Button>
+          <Toggle label={pulseT("Live count in browser tab")} checked={tabCount} onChange={setTabCount} />
+          <Button variant="primary" onClick={save}> {pulseT("Save preferences")} </Button>
         </div>
         <p className="small muted" style={{ margin: 0 }}>
-          Right now in that setting: {sample}. This is the same time format
-          choice as in Settings, Preferences, and it changes clock times
-          across Pulse. With the tab count on, the browser tab title
-          shows how many visitors are on the site while you work elsewhere.
-        </p>
+           {pulseT("Right now in that setting:")} {sample} {pulseT(". This is the same time format choice as in Settings, Preferences, and it changes clock times across Pulse. With the tab count on, the browser tab title shows how many visitors are on the site while you work elsewhere.")}
+</p>
       </section>
     </>
   );
@@ -2262,17 +2252,17 @@ export function CommandPalette({ websiteId }: { websiteId: string | null }) {
     ...(websiteId ? PALETTE_TARGETS.map((t) => ({
       label: t.label, href: `/websites/${websiteId}${t.path}`,
     })) : []),
-    { label: "Websites", href: "/websites" },
-    { label: "Dashboard", href: "/dashboard" },
-    { label: "Boards", href: "/boards" },
-    { label: "Teams", href: "/teams" },
-    { label: "Settings", href: "/settings/preferences" },
+    { label: pulseT("Websites"), href: "/websites" },
+    { label: pulseT("Dashboard"), href: "/dashboard" },
+    { label: pulseT("Boards"), href: "/boards" },
+    { label: pulseT("Teams"), href: "/teams" },
+    { label: pulseT("Settings"), href: "/settings/preferences" },
   ].filter((t) => t.label.toLowerCase().includes(query.trim().toLowerCase()));
 
   if (!open) return null;
   const go = (href: string) => { setOpen(false); router.push(href); };
   return (
-    <div role="dialog" aria-modal="true" aria-label="Command palette" onClick={() => setOpen(false)} style={{
+    <div role="dialog" aria-modal="true" aria-label={pulseT("Command palette")} onClick={() => setOpen(false)} style={{
       position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,.35)",
       display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "10vh 16px 16px",
     }}>
@@ -2294,7 +2284,7 @@ export function CommandPalette({ websiteId }: { websiteId: string | null }) {
               if (e.key === "ArrowUp") { e.preventDefault(); setHighlight((h) => Math.max(0, h - 1)); }
               if (e.key === "Enter" && targets[highlight]) go(targets[highlight].href);
             }} />
-          <span className="small muted">Esc</span>
+          <span className="small muted"> {pulseT("Esc")} </span>
         </div>
         <div id="command-palette-list" role="listbox" aria-label={t("Jump to a screen")} style={{ maxHeight: 320, overflowY: "auto", padding: 6 }}>
           {targets.length === 0 ? (
@@ -2342,10 +2332,10 @@ export function GapViews({ websiteId }: { websiteId: string }) {
   const [days, setDays] = useState("30");
   return (
     <>
-      <PageHead title="More tools"
-        description="Bots, flags, groups, report building, imports, notifications and the rest of the site toolkit in one place."
+      <PageHead title={pulseT("More tools")}
+        description={pulseT("Bots, flags, groups, report building, imports, notifications and the rest of the site toolkit in one place.")}
         actions={<PeriodPicker value={days} onChange={setDays} />} />
-      <div role="tablist" aria-label="More tools sections"
+      <div role="tablist" aria-label={pulseT("More tools sections")}
         style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }} onKeyDown={tabListKeyDown}>
         {TABS.map(({ value, label, Icon }) => (
           <button key={value} role="tab" aria-selected={tab === value} type="button"
@@ -2369,7 +2359,7 @@ export function GapViews({ websiteId }: { websiteId: string }) {
       {tab === "org" && <OrgPanel websiteId={websiteId} />}
       {tab === "quality" && <QualityPanel websiteId={websiteId} days={days} />}
       {tab === "preferences" && <PreferencesPanel websiteId={websiteId} />}
-      <p className="small muted">Press Ctrl+K or Cmd+K anywhere for the command palette.</p>
+      <p className="small muted"> {pulseT("Press Ctrl+K or Cmd+K anywhere for the command palette.")} </p>
     </>
   );
 }

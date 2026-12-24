@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { formatDateTime } from "@/i18n";
 import { useState } from "react";
 
@@ -10,7 +11,7 @@ export default function TrafficChart({ data, height = 280, annotations = [], vie
   data: SeriesPoint[]; height?: number; annotations?: ChartAnnotation[]; viewsLabel?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
-  if (!data.length) return <div className="empty">No data for this range</div>;
+  if (!data.length) return <div className="empty"> {pulseT("No data for this range")} </div>;
   const width = 900;
   const padLeft = 44; const padBottom = 28; const padTop = 12;
   const innerW = width - padLeft - 12;
@@ -82,11 +83,11 @@ export default function TrafficChart({ data, height = 280, annotations = [], vie
       </svg>
       <p className="sr-only">{summary}</p>
       <div style={{ display: "flex", gap: 20, justifyContent: "center", alignItems: "center", minHeight: 24 }}>
-        <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "var(--chart-primary)", marginRight: 6 }} />Visitors</span>
+        <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "var(--chart-primary)", marginRight: 6 }} /> {pulseT("Visitors")} </span>
         <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "var(--chart-secondary)", marginRight: 6 }} />{viewsLabel}</span>
         {hovered && (
           <span className="small muted">
-            {formatDateTime(hovered.x, { month: "short", day: "numeric", hour: "numeric" })}: {hovered.visitors.toLocaleString()} visitors, {hovered.pageviews.toLocaleString()} {viewsLabel.toLowerCase()}
+            {formatDateTime(hovered.x, { month: "short", day: "numeric", hour: "numeric" })}: {hovered.visitors.toLocaleString()}  {pulseT("visitors,")} {hovered.pageviews.toLocaleString()} {viewsLabel.toLowerCase()}
           </span>
         )}
       </div>

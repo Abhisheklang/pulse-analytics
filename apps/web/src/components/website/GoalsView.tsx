@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { Pencil, Plus, Target, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
@@ -59,7 +60,7 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
       setStats(statRows);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load goals");
+      setError(err instanceof Error ? err.message : pulseT("Could not load goals"));
     }
   }, [websiteId, query, ready]);
 
@@ -82,7 +83,7 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
   const save = async () => {
     if (valueAmount.trim() !== ""
       && (!Number.isFinite(Number(valueAmount)) || Number(valueAmount) < 0)) {
-      setError("Value per conversion needs to be a number, 0 or more, or left empty. Nothing was saved.");
+      setError(pulseT("Value per conversion needs to be a number, 0 or more, or left empty. Nothing was saved."));
       return;
     }
     setBusy(true); setError("");
@@ -103,7 +104,7 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
       setAdding(false); setEditing(null);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the goal");
+      setError(err instanceof Error ? err.message : pulseT("Could not save the goal"));
     } finally {
       setBusy(false);
     }
@@ -115,7 +116,7 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
       await api(`/api/websites/${websiteId}/goals/${goal.id}`, { method: "DELETE" });
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the goal");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the goal"));
     } finally {
       setBusy(false);
     }
@@ -125,18 +126,18 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="Goals"
-        description="Conversion targets: a page viewed or an event triggered, with the share of visitors who complete it and what those conversions are worth."
+      <ReportHeader websiteId={websiteId} title={pulseT("Goals")}
+        description={pulseT("Conversion targets: a page viewed or an event triggered, with the share of visitors who complete it and what those conversions are worth.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters}
-        actions={<Button variant="primary" onClick={openAdd}><Plus size={16} /> Add goal</Button>} />
+        actions={<Button variant="primary" onClick={openAdd}><Plus size={16} />  {pulseT("Add goal")} </Button>} />
       <LoadError error={error} onRetry={load} />
 
       {!goals.length
         ? (
           <section className="card empty">
             <Target size={28} style={{ color: "var(--muted)" }} />
-            <p>No goals yet. Add one to track a signup, a purchase or any page that matters.</p>
-            <Button variant="primary" onClick={openAdd}><Plus size={16} /> Add goal</Button>
+            <p> {pulseT("No goals yet. Add one to track a signup, a purchase or any page that matters.")} </p>
+            <Button variant="primary" onClick={openAdd}><Plus size={16} />  {pulseT("Add goal")} </Button>
           </section>
         )
         : (
@@ -149,11 +150,11 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <h2 style={{ fontSize: 16, margin: "0 0 2px" }}>{goal.name}</h2>
                       <p className="muted small" style={{ margin: 0 }}>
-                        {goal.parameters.actionType === "page" ? "Viewed page" : "Triggered event"}{" "}
+                        {goal.parameters.actionType === "page" ? pulseT("Viewed page") : pulseT("Triggered event")}{" "}
                         <strong style={{ color: "var(--text)" }}>{goal.parameters.value}</strong>
                       </p>
                       {goal.description && (
-                        <p className="muted small" style={{ margin: "4px 0 0" }}>{goal.description}</p>
+                        <p className="muted small" style={{ margin: "4px 0 0" }}>{pulseT(goal.description)}</p>
                       )}
                     </div>
                     <button className="btn quiet sm" aria-label={`Edit goal ${goal.name}`}
@@ -165,23 +166,23 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
                     <>
                       <div style={{ display: "flex", gap: 24, flexWrap: "wrap", margin: "16px 0 12px" }}>
                         <div>
-                          <div className="eyebrow">Conversion rate</div>
+                          <div className="eyebrow"> {pulseT("Conversion rate")} </div>
                           <div className="stat-value">{stat.conversionRate}%</div>
                         </div>
                         <div>
-                          <div className="eyebrow">Conversions</div>
+                          <div className="eyebrow"> {pulseT("Conversions")} </div>
                           <div className="stat-value">{formatNumber(stat.conversions)}</div>
                         </div>
                         {stat.revenue.goalValue !== null && (
                           <div>
-                            <div className="eyebrow">Goal value</div>
+                            <div className="eyebrow"> {pulseT("Goal value")} </div>
                             <div className="stat-value">
                               {money(stat.revenue.currency, stat.revenue.goalValue)}
                             </div>
                           </div>
                         )}
                         <div>
-                          <div className="eyebrow">Visitors</div>
+                          <div className="eyebrow"> {pulseT("Visitors")} </div>
                           <div className="stat-value">
                             {formatNumber(stat.visitors)}
                             <span className="muted" style={{ fontSize: 14, fontWeight: 500 }}>
@@ -193,12 +194,12 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
                       {(stat.revenue.goalValue !== null || stat.revenue.tracked > 0) && (
                         <p className="muted small" style={{ margin: "0 0 12px" }}>
                           {stat.revenue.valuePerConversion !== null
-                            ? `${money(stat.revenue.currency, stat.revenue.valuePerConversion)} per conversion`
-                            : "No value set per conversion"}
+                            ? pulseT("{0} per conversion", [money(stat.revenue.currency, stat.revenue.valuePerConversion)])
+                            : pulseT("No value set per conversion")}
                           {stat.revenue.valuePerVisitor !== null
-                            ? ` · ${money(stat.revenue.currency, stat.revenue.valuePerVisitor)} per visitor`
+                            ? pulseT(" · {0} per visitor", [money(stat.revenue.currency, stat.revenue.valuePerVisitor)])
                             : ""}
-                          {` · tracked revenue from converting visitors ${money(stat.revenue.currency, stat.revenue.tracked)}`}
+                          {pulseT(" · tracked revenue from converting visitors {0}", [money(stat.revenue.currency, stat.revenue.tracked)])}
                         </p>
                       )}
                       <ProgressBar value={stat.conversionRate}
@@ -208,7 +209,7 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
                           data={stat.trend.map((t) => ({ x: t.x, value: t.conversions }))} />
                       </div>
                     </>
-                  ) : <div className="empty">Loading goal stats</div>}
+                  ) : <div className="empty"> {pulseT("Loading goal stats")} </div>}
                 </section>
               );
             })}
@@ -217,54 +218,53 @@ export function GoalsView({ websiteId }: { websiteId: string }) {
 
       {(adding || editing) && (
         <Dialog title={editing ? "Edit goal" : "Add goal"} onClose={() => { setAdding(false); setEditing(null); }}
-          description="Pick the action that counts as a conversion.">
+          description={pulseT("Pick the action that counts as a conversion.")}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="goal-name">Name</label>
+            <label htmlFor="goal-name"> {pulseT("Name")} </label>
             <input id="goal-name" className="input" value={name} maxLength={100}
-              placeholder="Completed purchase" onChange={(e) => setName(e.target.value)} />
+              placeholder={pulseT("Completed purchase")} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <span className="field-label">Action</span>
-            <CustomSelect label="Goal action type" value={actionType}
+            <span className="field-label"> {pulseT("Action")} </span>
+            <CustomSelect label={pulseT("Goal action type")} value={actionType}
               options={[
-                { value: "event", label: "Triggered event" },
-                { value: "page", label: "Viewed page" },
+                { value: "event", label: pulseT("Triggered event") },
+                { value: "page", label: pulseT("Viewed page") },
               ]}
               onChange={(v) => setActionType(v as "page" | "event")} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="goal-value">{actionType === "page" ? "Page path" : "Event name"}</label>
+            <label htmlFor="goal-value">{actionType === "page" ? pulseT("Page path") : pulseT("Event name")}</label>
             <input id="goal-value" className="input" value={value} maxLength={500}
               placeholder={actionType === "page" ? "/checkout" : "purchase"}
               onChange={(e) => setValue(e.target.value)} />
           </div>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             <div className="field">
-              <label htmlFor="goal-amount">Value per conversion (optional)</label>
+              <label htmlFor="goal-amount"> {pulseT("Value per conversion (optional)")} </label>
               <input id="goal-amount" className="input" inputMode="decimal" value={valueAmount}
                 aria-invalid={valueAmount.trim() !== ""
                   && (!Number.isFinite(Number(valueAmount)) || Number(valueAmount) < 0)}
                 placeholder="49" onChange={(e) => setValueAmount(e.target.value)} />
             </div>
             <div className="field">
-              <span className="field-label">Currency</span>
-              <CustomSelect label="Goal currency" value={currency}
-                options={CURRENCY_OPTIONS} onChange={setCurrency} />
+              <span className="field-label"> {pulseT("Currency")} </span>
+              <CustomSelect label={pulseT("Goal currency")} value={currency}
+                options={pulseOptions(CURRENCY_OPTIONS)} onChange={setCurrency} />
             </div>
           </div>
           <p className="muted small" style={{ margin: "0 0 12px" }}>
-            Goal value is conversions times this amount, shown next to the
-            tracked revenue from visitors who converted.
-          </p>
+             {pulseT("Goal value is conversions times this amount, shown next to the tracked revenue from visitors who converted.")}
+</p>
           <div className="field" style={{ marginBottom: 16 }}>
-            <label htmlFor="goal-description">Description (optional)</label>
+            <label htmlFor="goal-description"> {pulseT("Description (optional)")} </label>
             <input id="goal-description" className="input" value={description} maxLength={500}
               onChange={(e) => setDescription(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }}>Cancel</Button>
+            <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }}> {pulseT("Cancel")} </Button>
             <Button variant="primary" disabled={busy || !name.trim() || !value.trim()} onClick={save}>
-              {editing ? "Save changes" : "Add goal"}
+              {editing ? pulseT("Save changes") : pulseT("Add goal")}
             </Button>
           </div>
         </Dialog>

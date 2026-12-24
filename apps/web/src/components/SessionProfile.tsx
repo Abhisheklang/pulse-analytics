@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { formatDateTime } from "@/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -59,13 +60,12 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
         `/api/websites/${websiteId}/sessions/${sessionId}/replays`,
       ).then(setSessionReplays)
         .catch((err) => setError(
-          `Replays for this visitor could not be loaded: ${
-            err instanceof Error ? err.message : "the server did not answer"}`));
+          pulseT("Replays for this visitor could not be loaded: {0}", [err instanceof Error ? err.message : "the server did not answer"])));
       setActivity(activityData);
       setProperties(propertyData);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load this visitor");
+      setError(err instanceof Error ? err.message : pulseT("Could not load this visitor"));
     }
   }, [websiteId, sessionId, page]);
 
@@ -78,13 +78,13 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
       if (onDeleted) onDeleted();
       else window.location.href = `/websites/${websiteId}/sessions`;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete this visitor");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete this visitor"));
       setConfirmDelete(false);
     }
   };
 
   if (error) return <div className="card empty"><p className="error-text">{error}</p></div>;
-  if (!profile) return <div className="card empty">Loading visitor</div>;
+  if (!profile) return <div className="card empty"> {pulseT("Loading visitor")} </div>;
 
   const place = [profile.city, profile.region, profile.country].filter(Boolean).join(", ") || "Unknown location";
   const deviceLine = [profile.browser, profile.os, profile.device].filter(Boolean).join(", ") || "Unknown device";
@@ -94,35 +94,35 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-start", marginBottom: 16 }}>
         <div style={{ flex: 1, minWidth: 220 }}>
           <div style={{ fontSize: 18, fontWeight: 700 }}>
-            {profile.distinctId || "Anonymous visitor"}
+            {profile.distinctId || pulseT("Anonymous visitor")}
           </div>
           <div className="muted small">{place} · {deviceLine}</div>
         </div>
         <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)}>
-          <Trash2 size={16} /> Delete visitor data
-        </Button>
+          <Trash2 size={16} />  {pulseT("Delete visitor data")}
+</Button>
       </div>
 
       <StatCells cells={[
-        { label: "Visits", value: formatNumber(profile.visits) },
-        { label: "Pageviews", value: formatNumber(profile.views) },
-        { label: "Events", value: formatNumber(profile.events) },
+        { label: pulseT("Visits"), value: formatNumber(profile.visits) },
+        { label: pulseT("Pageviews"), value: formatNumber(profile.views) },
+        { label: pulseT("Events"), value: formatNumber(profile.events) },
       ]} />
 
       {sessionReplays.length > 0 && (
-        <section className="card" style={{ marginBottom: 16 }} aria-label="Recorded visits">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Recorded visits</h2>
+        <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Recorded visits")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Recorded visits")} </h2>
           <div style={{ display: "grid", gap: 8 }}>
             {sessionReplays.map((replay) => (
               <div key={replay.visitId} style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
                 <span style={{ flex: 1, minWidth: 200 }}>
                   {formatDateTime(replay.startedAt)} · {formatDuration(replay.durationSeconds)}
-                  <span className="muted small"> · {replay.pages.join(", ") || "Unknown page"}</span>
+                  <span className="muted small"> · {replay.pages.join(", ") || pulseT("Unknown page")}</span>
                 </span>
                 <Link prefetch={false} className="btn outline sm"
                   href={`/websites/${websiteId}/replays/${replay.visitId}`}>
-                  Watch replay
-                </Link>
+                   {pulseT("Watch replay")}
+</Link>
               </div>
             ))}
           </div>
@@ -130,28 +130,28 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
       )}
 
       <div className="grid-2" style={{ marginBottom: 16 }}>
-        <section className="card" aria-label="Visitor details">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Details</h2>
+        <section className="card" aria-label={pulseT("Visitor details")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Details")} </h2>
           <dl className="kv-grid">
-            <div><dt>Distinct ID</dt><dd>{profile.distinctId || "Not identified"}</dd></div>
-            <div><dt>Location</dt><dd>{place}</dd></div>
-            <div><dt>Browser</dt><dd>{profile.browser || "Unknown"}</dd></div>
-            <div><dt>System</dt><dd>{profile.os || "Unknown"}</dd></div>
-            <div><dt>Device</dt><dd>{profile.device || "Unknown"}{profile.screen ? `, ${profile.screen}` : ""}</dd></div>
-            <div><dt>Language</dt><dd>{profile.language || "Unknown"}</dd></div>
-            <div><dt>First seen</dt><dd>{profile.firstSeen ? formatDateTime(profile.firstSeen) : "Unknown"}</dd></div>
-            <div><dt>Last seen</dt><dd>{profile.lastSeen ? formatDateTime(profile.lastSeen) : "Unknown"}</dd></div>
-            <div><dt>Entry page</dt><dd>{profile.entryPage || "Unknown"}</dd></div>
-            <div><dt>Referrer</dt><dd>{profile.referrerDomain || "Direct"}</dd></div>
+            <div><dt> {pulseT("Distinct ID")} </dt><dd>{profile.distinctId || pulseT("Not identified")}</dd></div>
+            <div><dt> {pulseT("Location")} </dt><dd>{place}</dd></div>
+            <div><dt> {pulseT("Browser")} </dt><dd>{profile.browser || pulseT("Unknown")}</dd></div>
+            <div><dt> {pulseT("System")} </dt><dd>{profile.os || pulseT("Unknown")}</dd></div>
+            <div><dt> {pulseT("Device")} </dt><dd>{profile.device || pulseT("Unknown")}{profile.screen ? `, ${profile.screen}` : ""}</dd></div>
+            <div><dt> {pulseT("Language")} </dt><dd>{profile.language || pulseT("Unknown")}</dd></div>
+            <div><dt> {pulseT("First seen")} </dt><dd>{profile.firstSeen ? formatDateTime(profile.firstSeen) : pulseT("Unknown")}</dd></div>
+            <div><dt> {pulseT("Last seen")} </dt><dd>{profile.lastSeen ? formatDateTime(profile.lastSeen) : pulseT("Unknown")}</dd></div>
+            <div><dt> {pulseT("Entry page")} </dt><dd>{profile.entryPage || pulseT("Unknown")}</dd></div>
+            <div><dt> {pulseT("Referrer")} </dt><dd>{profile.referrerDomain || pulseT("Direct")}</dd></div>
             {(profile.utmSource || profile.utmCampaign) && (
-              <div><dt>Campaign</dt><dd>{[profile.utmSource, profile.utmMedium, profile.utmCampaign].filter(Boolean).join(" / ")}</dd></div>
+              <div><dt> {pulseT("Campaign")} </dt><dd>{[profile.utmSource, profile.utmMedium, profile.utmCampaign].filter(Boolean).join(" / ")}</dd></div>
             )}
           </dl>
         </section>
-        <section className="card" aria-label="Session properties">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Session properties</h2>
+        <section className="card" aria-label={pulseT("Session properties")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Session properties")} </h2>
           {!properties.length
-            ? <div className="empty">No identify properties for this visitor</div>
+            ? <div className="empty"> {pulseT("No identify properties for this visitor")} </div>
             : (
               <dl className="kv-grid">
                 {properties.map((prop) => (
@@ -162,10 +162,10 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
         </section>
       </div>
 
-      <section className="card" aria-label="Activity timeline">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Activity</h2>
+      <section className="card" aria-label={pulseT("Activity timeline")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Activity")} </h2>
         {!activity.data.length
-          ? <div className="empty">No activity recorded</div>
+          ? <div className="empty"> {pulseT("No activity recorded")} </div>
           : (
             <ol className="timeline">
               {activity.data.map((row) => (
@@ -178,15 +178,15 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
                       {row.properties.length > 0 && (
                         <button className="btn quiet sm" aria-expanded={expanded === row.id}
                           onClick={() => setExpanded(expanded === row.id ? null : row.id)}>
-                          {expanded === row.id ? "Hide properties" : "Show properties"}
+                          {expanded === row.id ? pulseT("Hide properties") : pulseT("Show properties")}
                         </button>
                       )}
                     </div>
                     <div className="muted small">
                       {row.eventType === 2
-                        ? `On ${row.urlPath || "unknown page"}`
-                        : row.pageTitle || "Pageview"}
-                      {row.referrerDomain ? ` · from ${row.referrerDomain}` : ""}
+                        ? pulseT("On {0}", [row.urlPath || "unknown page"])
+                        : row.pageTitle || pulseT("Pageview")}
+                      {row.referrerDomain ? pulseT(" · from {0}", [row.referrerDomain]) : ""}
                     </div>
                     {expanded === row.id && (
                       <dl className="kv-grid" style={{ marginTop: 8 }}>
@@ -204,11 +204,11 @@ export default function SessionProfile({ websiteId, sessionId, onDeleted }: {
       </section>
 
       {confirmDelete && (
-        <Dialog title="Delete this visitor?" onClose={() => setConfirmDelete(false)}
-          description="Their sessions, pageviews, events and properties for this website are erased. This cannot be undone.">
+        <Dialog title={pulseT("Delete this visitor?")} onClose={() => setConfirmDelete(false)}
+          description={pulseT("Their sessions, pageviews, events and properties for this website are erased. This cannot be undone.")}>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setConfirmDelete(false)}>Keep data</Button>
-            <Button variant="danger" onClick={remove}>Delete visitor</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(false)}> {pulseT("Keep data")} </Button>
+            <Button variant="danger" onClick={remove}> {pulseT("Delete visitor")} </Button>
           </div>
         </Dialog>
       )}

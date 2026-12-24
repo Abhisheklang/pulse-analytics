@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../../../../../../i18n";
 import { use } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@pulse/ui";
@@ -12,8 +13,8 @@ export default function SessionModalPage({ params }: {
   const { websiteId, sessionId } = use(params);
   const router = useRouter();
   return (
-    <Dialog title="Visitor profile" width={860} onClose={() => router.back()}
-      description="Everything recorded for this visitor on this website.">
+    <Dialog title={pulseT("Visitor profile")} width={860} onClose={() => router.back()}
+      description={pulseT("Everything recorded for this visitor on this website.")}>
       <SessionProfile websiteId={websiteId} sessionId={sessionId} />
     </Dialog>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
 import { formatDateTime } from "@/i18n";
 import { useRouter } from "next/navigation";
 import {useCallback, useEffect, useState} from "react";
@@ -61,7 +62,7 @@ export function SessionsView({ websiteId }: { websiteId: string }) {
       setWeekly(weeklyData);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load sessions");
+      setError(err instanceof Error ? err.message : pulseT("Could not load sessions"));
     }
   }, [websiteId, query, ready, page, orderBy, sortDesc, search]);
 
@@ -71,8 +72,8 @@ export function SessionsView({ websiteId }: { websiteId: string }) {
     <>
       <div className="page-header">
         <div>
-          <h1>Sessions</h1>
-          <p>Visitors seen in this range. Open one to see their full activity.</p>
+          <h1> {pulseT("Sessions")} </h1>
+          <p> {pulseT("Visitors seen in this range. Open one to see their full activity.")} </p>
         </div>
         <DateRangePicker value={range} onChange={setRange} />
       </div>
@@ -82,16 +83,16 @@ export function SessionsView({ websiteId }: { websiteId: string }) {
 
       {stats && (
         <StatCells cells={[
-          { label: "Visitors", value: formatNumber(stats.visitors), hint: `${formatNumber(stats.identified)} identified` },
-          { label: "Visits", value: formatNumber(stats.visits) },
-          { label: "Pageviews", value: formatNumber(stats.views) },
-          { label: "Bounce rate", value: `${stats.bounceRate}%` },
-          { label: "Visit duration", value: formatDuration(stats.totaltime) },
+          { label: pulseT("Visitors"), value: formatNumber(stats.visitors), hint: pulseT("{0} identified", [formatNumber(stats.identified)]) },
+          { label: pulseT("Visits"), value: formatNumber(stats.visits) },
+          { label: pulseT("Pageviews"), value: formatNumber(stats.views) },
+          { label: pulseT("Bounce rate"), value: `${stats.bounceRate}%` },
+          { label: pulseT("Visit duration"), value: formatDuration(stats.totaltime) },
         ]} />
       )}
 
-      <section className="card" style={{ marginBottom: 16 }} aria-label="Weekly traffic pattern">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>When visitors come</h2>
+      <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Weekly traffic pattern")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("When visitors come")} </h2>
         <WeeklyHeat grid={weekly} />
       </section>
 
@@ -99,37 +100,37 @@ export function SessionsView({ websiteId }: { websiteId: string }) {
         <div className="grow" style={{ position: "relative" }}>
           <Search size={16} style={{ position: "absolute", left: 12, top: 11, color: "var(--muted)" }} />
           <input className="input" style={{ paddingLeft: 36 }} value={search}
-            placeholder="Search by distinct ID, country, city or browser" aria-label="Search visitors"
+            placeholder={pulseT("Search by distinct ID, country, city or browser")} aria-label={pulseT("Search visitors")}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </div>
-        <CustomSelect label="Sort visitors by" value={orderBy} options={SORT_OPTIONS}
+        <CustomSelect label={pulseT("Sort visitors by")} value={orderBy} options={pulseOptions(SORT_OPTIONS)}
           onChange={(v) => { setOrderBy(v); setPage(1); }} />
         <button className="btn outline sm" onClick={() => setSortDesc(!sortDesc)}
           aria-label={sortDesc ? "Sort ascending" : "Sort descending"}>
           {sortDesc ? <ArrowDown size={16} /> : <ArrowUp size={16} />}
-          {sortDesc ? "Highest first" : "Lowest first"}
+          {sortDesc ? pulseT("Highest first") : pulseT("Lowest first")}
         </button>
       </div>
 
-      <section className="card" style={{ marginBottom: 16 }} aria-label="Visitors">
+      <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Visitors")}>
         {!rows.data.length
-          ? <div className="empty">No visitors in this range</div>
+          ? <div className="empty"> {pulseT("No visitors in this range")} </div>
           : (
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Visitor</th><th>Location</th><th>Browser and device</th>
-                    <th className="num">Visits</th><th className="num">Views</th><th className="num">Events</th>
-                    <th>Last seen</th>
+                    <th> {pulseT("Visitor")} </th><th> {pulseT("Location")} </th><th> {pulseT("Browser and device")} </th>
+                    <th className="num"> {pulseT("Visits")} </th><th className="num"> {pulseT("Views")} </th><th className="num"> {pulseT("Events")} </th>
+                    <th> {pulseT("Last seen")} </th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.data.map((row) => (
                     <tr key={row.id} style={{ cursor: "pointer" }} onClick={() => router.push(sessionHref(websiteId, row.id))}>
-                      <td><strong>{row.distinctId || "Anonymous"}</strong></td>
-                      <td className="muted">{[row.city, row.country].filter(Boolean).join(", ") || "Unknown"}</td>
-                      <td className="muted">{[row.browser, row.os, row.device].filter(Boolean).join(", ") || "Unknown"}</td>
+                      <td><strong>{row.distinctId || pulseT("Anonymous")}</strong></td>
+                      <td className="muted">{[row.city, row.country].filter(Boolean).join(", ") || pulseT("Unknown")}</td>
+                      <td className="muted">{[row.browser, row.os, row.device].filter(Boolean).join(", ") || pulseT("Unknown")}</td>
                       <td className="num">{formatNumber(row.visits)}</td>
                       <td className="num">{formatNumber(row.views)}</td>
                       <td className="num">{formatNumber(row.events)}</td>
@@ -143,11 +144,11 @@ export function SessionsView({ websiteId }: { websiteId: string }) {
         <Pagination page={page} pageSize={pageSize} count={rows.count} onPage={setPage} />
       </section>
 
-      <section className="card" aria-label="Session properties">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Session properties</h2>
+      <section className="card" aria-label={pulseT("Session properties")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Session properties")} </h2>
         <p className="muted small" style={{ marginTop: 0 }}>
-          Properties your site sends when it identifies a visitor.
-        </p>
+           {pulseT("Properties your site sends when it identifies a visitor.")}
+</p>
         <PropertyExplorer websiteId={websiteId} scope="session" query={query} />
       </section>
 

@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@pulse/ui";
@@ -13,9 +14,7 @@ export default function LogoutPage() {
       await api("/api/auth/logout", { method: "POST" });
       router.push("/login");
     } catch (err) {
-      setError(`Sign out did not finish: ${
-        err instanceof Error ? err.message : "the server did not answer"
-      }. You may still be signed in on this device. Try again before leaving it.`);
+      setError(pulseT("Sign out did not finish: {0}. You may still be signed in on this device. Try again before leaving it.", [err instanceof Error ? err.message : "the server did not answer"]));
     }
   }, [router]);
   useEffect(() => { signOut(); }, [signOut]);
@@ -24,9 +23,9 @@ export default function LogoutPage() {
       {error ? (
         <>
           <p className="error-text" role="alert">{error}</p>
-          <Button variant="primary" onClick={signOut}>Try signing out again</Button>
+          <Button variant="primary" onClick={signOut}> {pulseT("Try signing out again")} </Button>
         </>
-      ) : "Signing out"}
+      ) : pulseT("Signing out")}
     </main>
   );
 }

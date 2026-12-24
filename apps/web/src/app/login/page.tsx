@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Logo } from "@pulse/ui";
@@ -78,13 +79,13 @@ export default function LoginPage() {
             {providers.saml && (
               <a className="btn" href="/api/auth/saml/login"
                 style={{ width: "100%", justifyContent: "center", height: 40 }}>
-                {providers.saml.label}
+                {pulseT(providers.saml.label)}
               </a>
             )}
             {providers.oidc && (
               <a className="btn" href="/api/auth/oidc"
                 style={{ width: "100%", justifyContent: "center", height: 40 }}>
-                {providers.oidc.label}
+                {pulseT(providers.oidc.label)}
               </a>
             )}
           </div>

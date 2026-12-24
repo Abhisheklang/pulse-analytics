@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Ban, RefreshCw, Trash2 } from "lucide-react";
@@ -34,7 +35,7 @@ export function EmailLogAdmin() {
       setSuppressions(data.suppressions);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load the email log");
+      setError(err instanceof Error ? err.message : pulseT("Could not load the email log"));
     }
   }, [status]);
 
@@ -51,7 +52,7 @@ export function EmailLogAdmin() {
       setNote("Address added to the suppression list. Pulse will not email it.");
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not suppress that address");
+      setError(err instanceof Error ? err.message : pulseT("Could not suppress that address"));
     }
   };
 
@@ -63,7 +64,7 @@ export function EmailLogAdmin() {
       setNote(`${row.email} removed from the suppression list.`);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not remove that address");
+      setError(err instanceof Error ? err.message : pulseT("Could not remove that address"));
     }
   };
 
@@ -73,24 +74,24 @@ export function EmailLogAdmin() {
       {note && <p className="muted" role="status">{note}</p>}
 
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
-        <CustomSelect label="Email log status" value={status} onChange={setStatus} options={[
-          { value: "all", label: "All mail" },
-          { value: "sent", label: "Sent" },
-          { value: "failed", label: "Failed" },
-          { value: "suppressed", label: "Suppressed" },
+        <CustomSelect label={pulseT("Email log status")} value={status} onChange={setStatus} options={[
+          { value: "all", label: pulseT("All mail") },
+          { value: "sent", label: pulseT("Sent") },
+          { value: "failed", label: pulseT("Failed") },
+          { value: "suppressed", label: pulseT("Suppressed") },
         ]} />
         <Button variant="outline" size="sm" onClick={load}>
-          <RefreshCw size={14} /> Refresh
-        </Button>
+          <RefreshCw size={14} />  {pulseT("Refresh")}
+</Button>
       </div>
 
       {!logs.length
-        ? <p className="muted">No mail recorded yet. Invitations, reports, alerts and test mail appear here once sent.</p>
+        ? <p className="muted"> {pulseT("No mail recorded yet. Invitations, reports, alerts and test mail appear here once sent.")} </p>
         : (
           <div className="table-wrap">
             <table className="data-table">
               <thead>
-                <tr><th>To</th><th>Subject</th><th>Kind</th><th>Status</th><th>When</th></tr>
+                <tr><th> {pulseT("To")} </th><th> {pulseT("Subject")} </th><th> {pulseT("Kind")} </th><th> {pulseT("Status")} </th><th> {pulseT("When")} </th></tr>
               </thead>
               <tbody>
                 {logs.map((row) => (
@@ -112,11 +113,10 @@ export function EmailLogAdmin() {
           </div>
         )}
 
-      <h3 style={{ fontSize: 15, margin: "24px 0 8px" }}>Suppression list</h3>
+      <h3 style={{ fontSize: 15, margin: "24px 0 8px" }}> {pulseT("Suppression list")} </h3>
       <p className="muted small">
-        Pulse checks this list before sending logged mail and skips these
-        addresses. Use it for addresses that bounce or ask not to be emailed.
-      </p>
+         {pulseT("Pulse checks this list before sending logged mail and skips these addresses. Use it for addresses that bounce or ask not to be emailed.")}
+</p>
       {suppressions.map((row) => (
         <div key={row.id} style={{
           display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap",
@@ -129,28 +129,28 @@ export function EmailLogAdmin() {
           </span>
           <Button variant="quiet" size="sm" onClick={() => unsuppress(row)}
             aria-label={`Remove ${row.email} from the suppression list`}>
-            <Trash2 size={14} /> Remove
-          </Button>
+            <Trash2 size={14} />  {pulseT("Remove")}
+</Button>
         </div>
       ))}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
         <div className="field" style={{ flex: 1, minWidth: 200 }}>
-          <label htmlFor="suppress-email">Email address</label>
+          <label htmlFor="suppress-email"> {pulseT("Email address")} </label>
           <input id="suppress-email" className="input" type="email" value={email}
-            placeholder="name@example.com" autoComplete="email"
+            placeholder={pulseT("name@example.com")} autoComplete="email"
             onChange={(event) => setEmail(event.target.value)} />
         </div>
         <div className="field" style={{ flex: 1, minWidth: 200 }}>
-          <label htmlFor="suppress-reason">Reason</label>
+          <label htmlFor="suppress-reason"> {pulseT("Reason")} </label>
           <input id="suppress-reason" className="input" value={reason}
-            placeholder="Bounced, or asked not to be emailed"
+            placeholder={pulseT("Bounced, or asked not to be emailed")}
             onChange={(event) => setReason(event.target.value)} />
         </div>
       </div>
       <Button variant="primary" onClick={suppress} disabled={!email.trim()}
         style={{ marginTop: 12 }}>
-        <Ban size={15} /> Suppress address
-      </Button>
+        <Ban size={15} />  {pulseT("Suppress address")}
+</Button>
     </div>
   );
 }

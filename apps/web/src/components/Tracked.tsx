@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { copyText, COPY_FAILED, tabListKeyDown } from "./pulse-shared";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -16,14 +17,14 @@ type Charts = Record<string, { visitors: number; views: number; series: number[]
 
 const copyFor = (kind: TrackedKind) => kind === "link"
   ? {
-      plural: "links", title: "Links", singular: "link", views: "Clicks",
+      plural: "links", title: pulseT("Links"), singular: "link", views: "Clicks",
       intro: "Tracked short links. Every click is counted, then the visitor lands on the destination.",
-      add: "Add link", empty: "No links yet.",
+      add: "Add link", empty: pulseT("No links yet."),
     }
   : {
-      plural: "pixels", title: "Pixels", singular: "pixel", views: "Loads",
+      plural: "pixels", title: pulseT("Pixels"), singular: "pixel", views: "Loads",
       intro: "Tracking pixels for email and other surfaces. Every load is counted.",
-      add: "Add pixel", empty: "No pixels yet.",
+      add: "Add pixel", empty: pulseT("No pixels yet."),
     };
 
 export function trackedUrl(kind: TrackedKind, slug: string) {
@@ -58,7 +59,7 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
       ]);
       setRows(list); setCharts(chartData); setTeams(teamList); setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Could not load ${text.plural}`);
+      setError(err instanceof Error ? err.message : pulseT("Could not load {0}", [text.plural]));
     } finally {
       setLoading(false);
     }
@@ -92,7 +93,7 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
       setName(""); setUrl(""); setSlug("");
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Could not create the ${text.singular}`);
+      setError(err instanceof Error ? err.message : pulseT("Could not create the {0}", [text.singular]));
     }
   };
 
@@ -102,7 +103,7 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
       await api(`/api/${text.plural}/${row.id}`, { method: "DELETE" });
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Could not delete the ${text.singular}`);
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the {0}", [text.singular]));
     }
   };
 
@@ -114,7 +115,7 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
     <>
       <div className="page-header">
         <div>
-          <h1>{text.title}</h1>
+          <h1>{pulseT(text.title)}</h1>
           <p>{text.intro}</p>
         </div>
         <Button variant="primary" onClick={() => { setCreated(null); setAddOpen(true); }}>
@@ -129,24 +130,24 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
             value={search} onChange={(e) => setSearch(e.target.value)} aria-label={`Search ${text.plural}`} />
         </div>
         <CustomSelect label={`Sort ${text.plural}`} value={sort} onChange={setSort} options={[
-          { value: "name", label: "Sort by name" },
-          { value: "visitors", label: "Sort by visitors" },
-          { value: "created", label: "Sort by newest" },
+          { value: "name", label: pulseT("Sort by name") },
+          { value: "visitors", label: pulseT("Sort by visitors") },
+          { value: "created", label: pulseT("Sort by newest") },
         ]} />
-        <Button variant={view === "cards" ? "outline" : "quiet"} size="sm" onClick={() => setView("cards")} aria-label="Card view">
+        <Button variant={view === "cards" ? "outline" : "quiet"} size="sm" onClick={() => setView("cards")} aria-label={pulseT("Card view")}>
           <LayoutGrid size={16} />
         </Button>
-        <Button variant={view === "table" ? "outline" : "quiet"} size="sm" onClick={() => setView("table")} aria-label="Table view">
+        <Button variant={view === "table" ? "outline" : "quiet"} size="sm" onClick={() => setView("table")} aria-label={pulseT("Table view")}>
           <List size={16} />
         </Button>
       </div>
 
       {error && <p className="error-text" role="alert">{error}</p>}
       {loading ? (
-        <div className="card empty">Loading {text.plural}</div>
+        <div className="card empty"> {pulseT("Loading")} {text.plural}</div>
       ) : !visible.length ? (
         <div className="card empty">
-          {search ? <p>No {text.plural} match your search.</p> : (<>
+          {search ? <p> {pulseT("No")} {text.plural}  {pulseT("match your search.")} </p> : (<>
             <p>{text.empty}</p>
             <Button variant="primary" onClick={() => setAddOpen(true)}><Plus size={16} /> {text.add}</Button>
           </>)}
@@ -176,8 +177,8 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
                 <span>
                   <span className="stat-value">{formatNumber(charts[row.id]?.visitors || 0)}</span>
                   <span className="muted small" style={{ display: "block" }}>
-                    visitors · {formatNumber(charts[row.id]?.views || 0)} {text.views.toLowerCase()}, last 30 days
-                  </span>
+                     {pulseT("visitors ·")} {formatNumber(charts[row.id]?.views || 0)} {text.views.toLowerCase()} {pulseT(", last 30 days")}
+</span>
                 </span>
                 <Sparkline values={charts[row.id]?.series || []} />
               </div>
@@ -189,9 +190,9 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
           <table className="data-table">
             <thead>
               <tr>
-                <th>Name</th><th>{kind === "link" ? "Short link" : "Pixel URL"}</th>
-                {kind === "link" && <th>Destination</th>}
-                <th>Owner</th><th className="num">Visitors</th><th className="num">{text.views}</th><th>Created</th><th />
+                <th> {pulseT("Name")} </th><th>{kind === "link" ? pulseT("Short link") : pulseT("Pixel URL")}</th>
+                {kind === "link" && <th> {pulseT("Destination")} </th>}
+                <th> {pulseT("Owner")} </th><th className="num"> {pulseT("Visitors")} </th><th className="num">{text.views}</th><th> {pulseT("Created")} </th><th />
               </tr>
             </thead>
             <tbody>
@@ -220,16 +221,16 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
         <Dialog title={text.add} onClose={() => setAddOpen(false)}>
           {created ? (
             <div>
-              <p>Your {text.singular} is ready. {kind === "link"
-                ? "Share this short link anywhere."
-                : "Place this image URL where you want loads counted."}</p>
+              <p> {pulseT("Your")} {text.singular}  {pulseT("is ready.")} {kind === "link"
+                ? pulseT("Share this short link anywhere.")
+                : pulseT("Place this image URL where you want loads counted.")}</p>
               <div className="field" style={{ marginBottom: 12 }}>
-                <label htmlFor="created-url">{kind === "link" ? "Short link" : "Pixel URL"}</label>
+                <label htmlFor="created-url">{kind === "link" ? pulseT("Short link") : pulseT("Pixel URL")}</label>
                 <input id="created-url" className="input" readOnly value={trackedUrl(kind, created.slug)} />
               </div>
               {kind === "pixel" && (
                 <div className="field" style={{ marginBottom: 12 }}>
-                  <label htmlFor="created-snippet">Image tag</label>
+                  <label htmlFor="created-snippet"> {pulseT("Image tag")} </label>
                   <input id="created-snippet" className="input" readOnly
                     value={`<img src="${trackedUrl(kind, created.slug)}" alt="" width="1" height="1" />`} />
                 </div>
@@ -239,40 +240,40 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
                   if (await copyText(trackedUrl(kind, created.slug))) { setCopied(true); setError(""); }
                   else { setCopied(false); setError(COPY_FAILED); }
                 }}>
-                  {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copied" : "Copy"}
+                  {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? pulseT("Copied") : pulseT("Copy")}
                 </Button>
-                <Button variant="outline" onClick={() => setAddOpen(false)}>Done</Button>
+                <Button variant="outline" onClick={() => setAddOpen(false)}> {pulseT("Done")} </Button>
               </div>
             </div>
           ) : (
             <div>
               <div className="field" style={{ marginBottom: 12 }}>
-                <label htmlFor="tracked-name">Name</label>
+                <label htmlFor="tracked-name"> {pulseT("Name")} </label>
                 <input id="tracked-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               {kind === "link" && (
                 <div className="field" style={{ marginBottom: 12 }}>
-                  <label htmlFor="tracked-url">Destination URL</label>
+                  <label htmlFor="tracked-url"> {pulseT("Destination URL")} </label>
                   <input id="tracked-url" className="input" value={url} placeholder="https://example.com/page"
                     onChange={(e) => setUrl(e.target.value)} />
                 </div>
               )}
               <div className="field" style={{ marginBottom: 12 }}>
-                <label htmlFor="tracked-slug">Slug (optional)</label>
-                <input id="tracked-slug" className="input" value={slug} placeholder="Leave blank to generate one"
+                <label htmlFor="tracked-slug"> {pulseT("Slug (optional)")} </label>
+                <input id="tracked-slug" className="input" value={slug} placeholder={pulseT("Leave blank to generate one")}
                   onChange={(e) => setSlug(e.target.value)} />
               </div>
               {teams.length > 0 && (
                 <div className="field" style={{ marginBottom: 16 }}>
-                  <span className="field-label">Owner</span>
-                  <CustomSelect label="Owner" value={teamId} onChange={setTeamId} options={[
-                    { value: "personal", label: "Personal" },
+                  <span className="field-label"> {pulseT("Owner")} </span>
+                  <CustomSelect label={pulseT("Owner")} value={teamId} onChange={setTeamId} options={[
+                    { value: "personal", label: pulseT("Personal") },
                     ...teams.map((team) => ({ value: team.id, label: team.name })),
                   ]} />
                 </div>
               )}
               <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-                <Button variant="outline" onClick={() => setAddOpen(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setAddOpen(false)}> {pulseT("Cancel")} </Button>
                 <Button variant="primary" onClick={create}>{text.add}</Button>
               </div>
             </div>
@@ -333,7 +334,7 @@ export function TrackedDetail({ kind, id, shareToken, entity }: {
       setData(analytics);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Could not load this ${text.singular}`);
+      setError(err instanceof Error ? err.message : pulseT("Could not load this {0}", [text.singular]));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, kind, range, shareToken]);
@@ -347,8 +348,8 @@ export function TrackedDetail({ kind, id, shareToken, entity }: {
         <div className="eyebrow">{label}</div>
         <div className="stat-value">{formatNumber(stat?.value || 0)}</div>
         {pct === null
-          ? <span className="muted small">No previous data</span>
-          : <span className={`change ${pct >= 0 ? "up" : "down"}`}>{pct >= 0 ? "▲" : "▼"} {Math.abs(pct)}% vs previous</span>}
+          ? <span className="muted small"> {pulseT("No previous data")} </span>
+          : <span className={`change ${pct >= 0 ? "up" : "down"}`}>{pct >= 0 ? "▲" : "▼"} {Math.abs(pct)} {pulseT("% vs previous")} </span>}
       </div>
     );
   };
@@ -360,7 +361,7 @@ export function TrackedDetail({ kind, id, shareToken, entity }: {
           <h1>{row ? row.name : text.title.slice(0, -1)}</h1>
           <p>
             {row?.slug ? `/${kind === "link" ? "q" : "p"}/${row.slug}` : ""}
-            {row?.url ? ` · goes to ${row.url}` : ""}
+            {row?.url ? pulseT(" · goes to {0}", [row.url]) : ""}
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -370,12 +371,12 @@ export function TrackedDetail({ kind, id, shareToken, entity }: {
               {!shareBasePath() && <ShareButton endpoint={`/api/${text.plural}/${id}`} entityName={row.name} />}
               {kind === "link" && row.url && (
                 <a className="btn outline" href={row.url} target="_blank" rel="noreferrer">
-                  <ExternalLink size={16} /> Destination
-                </a>
+                  <ExternalLink size={16} />  {pulseT("Destination")}
+</a>
               )}
               <Link prefetch={false} className="btn outline" href={`/${text.plural}/${id}/edit`}>
-                <Pencil size={16} /> Edit
-              </Link>
+                <Pencil size={16} />  {pulseT("Edit")}
+</Link>
             </>
           )}
         </div>
@@ -384,19 +385,19 @@ export function TrackedDetail({ kind, id, shareToken, entity }: {
       {error && (
         <div className="card empty">
           <p className="error-text">{error}</p>
-          <Button variant="outline" onClick={load}>Try again</Button>
+          <Button variant="outline" onClick={load}> {pulseT("Try again")} </Button>
         </div>
       )}
 
       {data && (
         <>
-          <section className="metrics-bar" style={{ "--stat-cols": 3 } as React.CSSProperties} aria-label="Headline stats">
+          <section className="metrics-bar" style={{ "--stat-cols": 3 } as React.CSSProperties} aria-label={pulseT("Headline stats")}>
             {statCell("Visitors", data.stats.visitors)}
             {statCell("Visits", data.stats.visits)}
             {statCell(text.views, data.stats.views)}
           </section>
           <section className="card" style={{ marginBottom: 16 }}>
-            <h2 style={{ fontSize: 16, marginTop: 0 }}>{text.views} and visitors</h2>
+            <h2 style={{ fontSize: 16, marginTop: 0 }}>{text.views}  {pulseT("and visitors")} </h2>
             <TrafficChart data={data.series} viewsLabel={text.views} />
           </section>
           <div className="grid-3">
@@ -408,7 +409,7 @@ export function TrackedDetail({ kind, id, shareToken, entity }: {
                       aria-selected={tabs[panel.title] === tab.type}
                       className={`tab ${tabs[panel.title] === tab.type ? "active" : ""}`}
                       onClick={() => setTabs({ ...tabs, [panel.title]: tab.type })}>
-                      {tab.label}
+                      {pulseT(tab.label)}
                     </button>
                   ))}
                 </div>
@@ -438,7 +439,7 @@ export function TrackedEditPage({ kind, id }: { kind: TrackedKind; id: string })
   useEffect(() => {
     api<Row>(`/api/${text.plural}/${id}`).then((detail) => {
       setRow(detail); setName(detail.name); setUrl(detail.url || ""); setSlug(detail.slug);
-    }).catch((err) => setError(err instanceof Error ? err.message : "Could not load"));
+    }).catch((err) => setError(err instanceof Error ? err.message : pulseT("Could not load")));
   }, [id, text.plural]);
 
   const save = async () => {
@@ -450,7 +451,7 @@ export function TrackedEditPage({ kind, id }: { kind: TrackedKind; id: string })
       });
       setRow(updated); setSlug(updated.slug); setSaved(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save");
+      setError(err instanceof Error ? err.message : pulseT("Could not save"));
     }
   };
 
@@ -459,59 +460,59 @@ export function TrackedEditPage({ kind, id }: { kind: TrackedKind; id: string })
       await api(`/api/${text.plural}/${id}`, { method: "DELETE" });
       router.push(`/${text.plural}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete"));
     }
   };
 
-  if (!row && !error) return <div className="card empty" style={{ marginTop: 24 }}>Loading</div>;
+  if (!row && !error) return <div className="card empty" style={{ marginTop: 24 }}> {pulseT("Loading")} </div>;
 
   return (
     <>
       <div className="page-header">
         <div>
-          <h1>Edit {text.singular}</h1>
+          <h1> {pulseT("Edit")} {text.singular}</h1>
           <p>{row?.name}</p>
         </div>
-        <Link prefetch={false} className="btn outline" href={`/${text.plural}/${id}`}>View analytics</Link>
+        <Link prefetch={false} className="btn outline" href={`/${text.plural}/${id}`}> {pulseT("View analytics")} </Link>
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
-      {saved && <p className="small" style={{ color: "var(--success-text)" }}>Saved.</p>}
+      {saved && <p className="small" style={{ color: "var(--success-text)" }}> {pulseT("Saved.")} </p>}
       <div className="grid-2">
         <section className="card">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Details</h2>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Details")} </h2>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="edit-name">Name</label>
+            <label htmlFor="edit-name"> {pulseT("Name")} </label>
             <input id="edit-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           {kind === "link" && (
             <div className="field" style={{ marginBottom: 12 }}>
-              <label htmlFor="edit-url">Destination URL</label>
+              <label htmlFor="edit-url"> {pulseT("Destination URL")} </label>
               <input id="edit-url" className="input" value={url} onChange={(e) => setUrl(e.target.value)} />
             </div>
           )}
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="edit-slug">Slug</label>
+            <label htmlFor="edit-slug"> {pulseT("Slug")} </label>
             <input id="edit-slug" className="input" value={slug} onChange={(e) => setSlug(e.target.value)} />
             <p className="muted small">
-              {kind === "link" ? "Short link" : "Pixel URL"}: {trackedUrl(kind, slug || row?.slug || "")}
+              {kind === "link" ? pulseT("Short link") : pulseT("Pixel URL")}: {trackedUrl(kind, slug || row?.slug || "")}
             </p>
           </div>
           {kind === "pixel" && (
             <div className="field" style={{ marginBottom: 12 }}>
-              <label htmlFor="pixel-snippet">Image tag</label>
+              <label htmlFor="pixel-snippet"> {pulseT("Image tag")} </label>
               <input id="pixel-snippet" className="input" readOnly
                 value={`<img src="${trackedUrl(kind, row?.slug || "")}" alt="" width="1" height="1" />`} />
             </div>
           )}
-          <Button variant="primary" onClick={save}>Save changes</Button>
+          <Button variant="primary" onClick={save}> {pulseT("Save changes")} </Button>
           <div style={{ borderTop: "1px solid var(--border)", marginTop: 20, paddingTop: 16 }}>
             <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-              <Trash2 size={16} /> Delete {text.singular}
+              <Trash2 size={16} />  {pulseT("Delete")} {text.singular}
             </Button>
           </div>
         </section>
         <section className="card">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Share links</h2>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Share links")} </h2>
           <ShareManager endpoint={`/api/${text.plural}/${id}`} entityName={row?.name || text.singular} />
         </section>
       </div>
@@ -522,8 +523,8 @@ export function TrackedEditPage({ kind, id }: { kind: TrackedKind; id: string })
             : "The pixel URL will stop counting loads. Past loads stay in the database."}
           onClose={() => setConfirmDelete(false)}>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setConfirmDelete(false)}>Cancel</Button>
-            <Button variant="danger" onClick={remove}>Delete</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(false)}> {pulseT("Cancel")} </Button>
+            <Button variant="danger" onClick={remove}> {pulseT("Delete")} </Button>
           </div>
         </Dialog>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -152,7 +153,7 @@ export default function SharePage({ slug, path, embed = false }: {
         if ((err as { code?: string })?.code === "share-password-required" && !embed) {
           setNeedsPassword(true);
         } else {
-          setError(err instanceof Error ? err.message : "Share link not found");
+          setError(err instanceof Error ? err.message : pulseT("Share link not found"));
         }
       }
     })();
@@ -208,7 +209,7 @@ export default function SharePage({ slug, path, embed = false }: {
         <div className="login-card">
           <Logo size={40} />
           <h1 style={{ fontSize: 22 }}>{t("This share link needs a password")}</h1>
-          <p className="muted">Enter the password from whoever sent you this link.</p>
+          <p className="muted"> {pulseT("Enter the password from whoever sent you this link.")} </p>
           {passwordError && <p className="error-text" role="alert">{passwordError}</p>}
           <div className="field" style={{ marginBottom: 14 }}>
             <label htmlFor="share-password">{t("Password")}</label>
@@ -230,11 +231,11 @@ export default function SharePage({ slug, path, embed = false }: {
       <div className="login-wrap">
         <div className="login-card" style={{ textAlign: "center" }}>
           <Logo size={40} />
-          <h1 style={{ fontSize: 22 }}>This share link is not available</h1>
+          <h1 style={{ fontSize: 22 }}> {pulseT("This share link is not available")} </h1>
           <p className="muted">
             {error.toLowerCase().includes("expired")
-              ? "This link has expired. Ask whoever sent it for a new one."
-              : "It may have been deleted, or the address may be wrong."}
+              ? pulseT("This link has expired. Ask whoever sent it for a new one.")
+              : pulseT("It may have been deleted, or the address may be wrong.")}
           </p>
           <Link prefetch={false} className="btn primary" href="/login">{t("Sign in to Pulse")}</Link>
         </div>
@@ -257,7 +258,7 @@ export default function SharePage({ slug, path, embed = false }: {
           <div className="page-header">
             <div>
               <h1>{t("Visitor profile")}</h1>
-              <p>Everything recorded for this visitor on this website.</p>
+              <p> {pulseT("Everything recorded for this visitor on this website.")} </p>
             </div>
             <Link prefetch={false} className="btn outline" href={`/share/${slug}/sessions`}>
               {t("All sessions")}
@@ -340,11 +341,11 @@ export default function SharePage({ slug, path, embed = false }: {
             </div>
           )) : (
             <>
-              <div className="nav-heading">Shared</div>
+              <div className="nav-heading"> {pulseT("Shared")} </div>
               <span className="nav-row active"><Globe size={16} /> {entity.name}</span>
               <p className="muted small" style={{ padding: "0 12px" }}>
-                This is a read-only shared view.
-              </p>
+                 {pulseT("This is a read-only shared view.")}
+</p>
             </>
           )}
         </aside>
@@ -361,7 +362,7 @@ export default function SharePage({ slug, path, embed = false }: {
               <div className="page-header">
                 <div>
                   <h1>{entity.name}</h1>
-                  <p>{entity.description || "Shared board"}</p>
+                  <p>{entity.description || pulseT("Shared board")}</p>
                 </div>
                 {allowFiltering && <DateRangePicker value={range} onChange={setRange} />}
               </div>
@@ -369,8 +370,8 @@ export default function SharePage({ slug, path, embed = false }: {
             </>
           )}
           <footer className="muted small" style={{ padding: "24px 0", borderTop: "1px solid var(--border)", marginTop: 24 }}>
-            Shared with Pulse, privacy-first analytics. No cookies are set for visitors.
-          </footer>
+             {pulseT("Shared with Pulse, privacy-first analytics. No cookies are set for visitors.")}
+</footer>
         </main>
       </div>
 
@@ -386,10 +387,10 @@ export default function SharePage({ slug, path, embed = false }: {
               }}
               options={[
                 { value: "local", label: t("Your timezone") },
-                { value: "UTC", label: "UTC" },
-                { value: "Asia/Kolkata", label: "Asia/Kolkata" },
-                { value: "Europe/London", label: "Europe/London" },
-                { value: "America/New_York", label: "America/New_York" },
+                { value: "UTC", label: pulseT("UTC") },
+                { value: "Asia/Kolkata", label: pulseT("Asia/Kolkata") },
+                { value: "Europe/London", label: pulseT("Europe/London") },
+                { value: "America/New_York", label: pulseT("America/New_York") },
               ]} />
           </div>
           <div className="field" style={{ marginBottom: 16 }}>
@@ -411,7 +412,7 @@ export default function SharePage({ slug, path, embed = false }: {
               ]} />
           </div>
           <p className="muted small">
-            {t("Navigation, settings and common actions use this language. Some screens are still in English.")}
+            {t("The interface uses this language. Server messages and some generated labels are still in English.")}
           </p>
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <Button variant="primary" onClick={() => setPrefsOpen(false)}>{t("Done")}</Button>

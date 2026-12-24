@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import { useEffect, useMemo, useState } from "react";
 
 type Op = { method: string; path: string; operationId: string; params: string[]; hasBody: boolean };
@@ -16,20 +17,20 @@ export default function ApiDocsPage() {
         }
       }
       setOps(list.sort((a, b) => a.path.localeCompare(b.path)));
-    }).catch(() => setError("Could not load the API spec."));
+    }).catch(() => setError(pulseT("Could not load the API spec.")));
   }, []);
   const shown = useMemo(() => ops.filter((o) => `${o.method} ${o.path} ${o.operationId}`.toLowerCase().includes(query.toLowerCase())), [ops, query]);
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: 24, overflowWrap: "anywhere" }}>
-      <h1>Pulse API</h1>
-      <p>Every REST operation Pulse exposes. The machine readable spec lives at <a href="/api/openapi">/api/openapi</a> and works with Swagger UI or any OpenAPI tool. Use a scoped API key in the x-api-key header.</p>
-      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search operations" aria-label="Search operations" style={{ width: "100%", boxSizing: "border-box", padding: 10, margin: "12px 0" }} />
+      <h1> {pulseT("Pulse API")} </h1>
+      <p> {pulseT("Every REST operation Pulse exposes. The machine readable spec lives at")} <a href="/api/openapi">/api/openapi</a>  {pulseT("and works with Swagger UI or any OpenAPI tool. Use a scoped API key in the x-api-key header.")} </p>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={pulseT("Search operations")} aria-label={pulseT("Search operations")} style={{ width: "100%", boxSizing: "border-box", padding: 10, margin: "12px 0" }} />
       {error ? <p>{error}</p> : null}
-      <p>{shown.length} operations</p>
+      <p>{shown.length}  {pulseT("operations")} </p>
       {shown.map((o) => (
         <div key={o.operationId} style={{ borderTop: "1px solid #ddd", padding: "10px 0" }}>
           <strong>{o.method.toUpperCase()}</strong> <code style={{ overflowWrap: "anywhere" }}>{o.path}</code>
-          <div style={{ overflowWrap: "anywhere" }}>{o.operationId}{o.hasBody ? ", JSON body" : ""}{o.params.length ? `, params: ${o.params.join(", ")}` : ""}</div>
+          <div style={{ overflowWrap: "anywhere" }}>{o.operationId}{o.hasBody ? pulseT(", JSON body") : ""}{o.params.length ? pulseT(", params: {0}", [o.params.join(", ")]) : ""}</div>
         </div>
       ))}
     </main>

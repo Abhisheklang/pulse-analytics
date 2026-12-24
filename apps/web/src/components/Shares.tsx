@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
 import { copyText } from "./pulse-shared";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Link2, Plus, Share2, Trash2 } from "lucide-react";
@@ -58,7 +59,7 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
       setShares(await api<ShareLink[]>(`${endpoint}/shares`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load share links");
+      setError(err instanceof Error ? err.message : pulseT("Could not load share links"));
     } finally {
       setLoading(false);
     }
@@ -80,7 +81,7 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
       setName("");
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create the share link");
+      setError(err instanceof Error ? err.message : pulseT("Could not create the share link"));
     }
   };
 
@@ -98,7 +99,7 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
       setEditing(null);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the share link");
+      setError(err instanceof Error ? err.message : pulseT("Could not save the share link"));
     }
   };
 
@@ -108,7 +109,7 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
       await api(`/api/share/id/${share.id}`, { method: "DELETE" });
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the share link");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the share link"));
     }
   };
 
@@ -119,15 +120,15 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
       setTimeout(() => setCopied(""), 2000);
     } else {
       setCopied("");
-      setError(`Copy did not work in this browser. Copy this link by hand: ${url}`);
+      setError(pulseT("Copy did not work in this browser. Copy this link by hand: {0}", [url]));
     }
   };
 
   return (
     <div>
       {error && <p className="error-text" role="alert">{error}</p>}
-      {loading ? <p className="muted">Loading share links</p>
-        : !shares.length ? <p className="muted">No share links yet. Anyone with a share link can view this page without signing in.</p>
+      {loading ? <p className="muted"> {pulseT("Loading share links")} </p>
+        : !shares.length ? <p className="muted"> {pulseT("No share links yet. Anyone with a share link can view this page without signing in.")} </p>
         : shares.map((share) => (
           <div key={share.id}>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
@@ -135,21 +136,21 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
             <span style={{ flex: 1, minWidth: 180 }}>
               <strong style={{ display: "block" }}>{share.name}</strong>
               <span className="muted small">/share/{share.slug}
-                {share.parameters?.allowFiltering ? " · filtering allowed" : " · fixed view"}
-                {share.parameters?.theme && share.parameters.theme !== "system" ? ` · ${share.parameters.theme} theme` : ""}
+                {share.parameters?.allowFiltering ? pulseT(" · filtering allowed") : pulseT(" · fixed view")}
+                {share.parameters?.theme && share.parameters.theme !== "system" ? pulseT(" · {0} theme", [share.parameters.theme]) : ""}
                 {" · "}{expiryText(share)}
-                {share.hasPassword ? " · password required" : ""}
-                {share.embeddable ? " · embeddable" : ""}
+                {share.hasPassword ? pulseT(" · password required") : ""}
+                {share.embeddable ? pulseT(" · embeddable") : ""}
               </span>
             </span>
             <Button variant="outline" size="sm" onClick={() => copy(share)}>
               {copied === share.id ? <Check size={14} /> : <Copy size={14} />}
-              {copied === share.id ? "Copied" : "Copy link"}
+              {copied === share.id ? pulseT("Copied") : pulseT("Copy link")}
             </Button>
             <Button variant="quiet" size="sm" onClick={() => {
               setEditExpiry("keep");
               setEditing({ ...share, parameters: { ...share.parameters } });
-            }}>Edit</Button>
+            }}> {pulseT("Edit")} </Button>
             <Button variant="quiet" size="sm" onClick={() => remove(share)} aria-label={`Delete ${share.name}`}>
               <Trash2 size={14} />
             </Button>
@@ -158,28 +159,28 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
           </div>
         ))}
 
-      <h3 style={{ fontSize: 15, margin: "20px 0 8px" }}>New share link</h3>
+      <h3 style={{ fontSize: 15, margin: "20px 0 8px" }}> {pulseT("New share link")} </h3>
       <div className="field" style={{ marginBottom: 10 }}>
-        <label htmlFor="share-name">Name</label>
+        <label htmlFor="share-name"> {pulseT("Name")} </label>
         <input id="share-name" className="input" value={name} placeholder={`${entityName} share`}
           onChange={(e) => setName(e.target.value)} />
       </div>
       <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
-        <Toggle checked={allowFiltering} onChange={setAllowFiltering} label="Allow date and filter changes" />
-        <CustomSelect label="Share theme" value={theme} onChange={setTheme} options={[
-          { value: "system", label: "Theme: follow viewer" },
-          { value: "light", label: "Theme: light" },
-          { value: "dark", label: "Theme: dark" },
+        <Toggle checked={allowFiltering} onChange={setAllowFiltering} label={pulseT("Allow date and filter changes")} />
+        <CustomSelect label={pulseT("Share theme")} value={theme} onChange={setTheme} options={[
+          { value: "system", label: pulseT("Theme: follow viewer") },
+          { value: "light", label: pulseT("Theme: light") },
+          { value: "dark", label: pulseT("Theme: dark") },
         ]} />
-        <CustomSelect label="Share expiry" value={expiry} onChange={setExpiry}
-          options={EXPIRY_OPTIONS} />
+        <CustomSelect label={pulseT("Share expiry")} value={expiry} onChange={setExpiry}
+          options={pulseOptions(EXPIRY_OPTIONS)} />
       </div>
-      <Button variant="primary" onClick={create}><Plus size={16} /> Create share link</Button>
+      <Button variant="primary" onClick={create}><Plus size={16} />  {pulseT("Create share link")} </Button>
 
       {editing && (
-        <Dialog title="Edit share link" onClose={() => setEditing(null)}>
+        <Dialog title={pulseT("Edit share link")} onClose={() => setEditing(null)}>
           <div className="field" style={{ marginBottom: 10 }}>
-            <label htmlFor="share-edit-name">Name</label>
+            <label htmlFor="share-edit-name"> {pulseT("Name")} </label>
             <input id="share-edit-name" className="input" value={editing.name}
               onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
           </div>
@@ -187,25 +188,25 @@ export function ShareManager({ endpoint, entityName }: { endpoint: string; entit
             <Toggle
               checked={Boolean(editing.parameters?.allowFiltering)}
               onChange={(v) => setEditing({ ...editing, parameters: { ...editing.parameters, allowFiltering: v } })}
-              label="Allow date and filter changes"
+              label={pulseT("Allow date and filter changes")}
             />
-            <CustomSelect label="Share theme"
+            <CustomSelect label={pulseT("Share theme")}
               value={editing.parameters?.theme || "system"}
               onChange={(v) => setEditing({ ...editing, parameters: { ...editing.parameters, theme: v } })}
               options={[
-                { value: "system", label: "Theme: follow viewer" },
-                { value: "light", label: "Theme: light" },
-                { value: "dark", label: "Theme: dark" },
+                { value: "system", label: pulseT("Theme: follow viewer") },
+                { value: "light", label: pulseT("Theme: light") },
+                { value: "dark", label: pulseT("Theme: dark") },
               ]} />
-            <CustomSelect label="Share expiry" value={editExpiry} onChange={setEditExpiry}
+            <CustomSelect label={pulseT("Share expiry")} value={editExpiry} onChange={setEditExpiry}
               options={[
                 { value: "keep", label: editing.expiresAt ? `Keep expiry (${expiryText(editing)})` : "Keep: never expires" },
                 ...EXPIRY_OPTIONS,
               ]} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
-            <Button variant="primary" onClick={saveEdit}>Save</Button>
+            <Button variant="outline" onClick={() => setEditing(null)}> {pulseT("Cancel")} </Button>
+            <Button variant="primary" onClick={saveEdit}> {pulseT("Save")} </Button>
           </div>
         </Dialog>
       )}
@@ -217,9 +218,9 @@ export function ShareButton({ endpoint, entityName }: { endpoint: string; entity
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}><Share2 size={16} /> Share</Button>
+      <Button variant="outline" onClick={() => setOpen(true)}><Share2 size={16} />  {pulseT("Share")} </Button>
       {open && (
-        <Dialog title={`Share ${entityName}`} description="Share links are read-only. Deleting a link, or its expiry passing, stops access straight away, including for anyone already viewing it."
+        <Dialog title={`Share ${entityName}`} description={pulseT("Share links are read-only. Deleting a link, or its expiry passing, stops access straight away, including for anyone already viewing it.")}
           onClose={() => setOpen(false)} width={560}>
           <ShareManager endpoint={endpoint} entityName={entityName} />
         </Dialog>

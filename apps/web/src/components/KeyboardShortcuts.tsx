@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFocusTrap } from "@pulse/ui";
@@ -44,10 +45,10 @@ export default function KeyboardShortcuts() {
   }, [router]);
   if (!help) return null;
   return (
-    <div role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.45)", zIndex: 100, display: "grid", placeItems: "center" }} onClick={() => setHelp(false)}>
+    <div role="dialog" aria-modal="true" aria-label={pulseT("Keyboard shortcuts")} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.45)", zIndex: 100, display: "grid", placeItems: "center" }} onClick={() => setHelp(false)}>
       <div ref={boxRef} tabIndex={-1} style={{ background: "var(--surface)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: 12, padding: 24, maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
-        <h2>Keyboard shortcuts</h2>
-        <p>g then d: Dashboard. g then w: Websites. g then b: Boards. g then l: Links. g then t: Teams. g then s: Settings.</p>
+        <h2> {pulseT("Keyboard shortcuts")} </h2>
+        <p> {pulseT("g then d: Dashboard. g then w: Websites. g then b: Boards. g then l: Links. g then t: Teams. g then s: Settings.")} </p>
         <p>/ focuses search. ? opens this help. Escape closes it.</p>
         <button type="button" className="btn outline sm" onClick={() => setHelp(false)}>{t("Close")}</button>
       </div>

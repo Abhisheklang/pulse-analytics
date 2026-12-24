@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
 import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
@@ -59,7 +60,7 @@ export function GoogleImportPanel({ websiteId }: { websiteId: string }) {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load the Google connection");
+      setError(err instanceof Error ? err.message : pulseT("Could not load the Google connection"));
     }
   }, [websiteId]);
 
@@ -95,7 +96,7 @@ export function GoogleImportPanel({ websiteId }: { websiteId: string }) {
       );
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "The GA4 import failed");
+      setError(err instanceof Error ? err.message : pulseT("The GA4 import failed"));
     } finally { setBusy(""); }
   };
 
@@ -106,10 +107,10 @@ export function GoogleImportPanel({ websiteId }: { websiteId: string }) {
         "/api/google/forget",
         { method: "POST", body: JSON.stringify({ websiteId }) },
       );
-      setNotice(`Removed ${formatNumber(result.eventsDeleted)} imported pageviews and ${formatNumber(result.sessionsDeleted)} imported sessions. Collected data and CSV imports are untouched.`);
+      setNotice(pulseT("Removed {0} imported pageviews and {1} imported sessions. Collected data and CSV imports are untouched.", [formatNumber(result.eventsDeleted), formatNumber(result.sessionsDeleted)]));
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not remove the import");
+      setError(err instanceof Error ? err.message : pulseT("Could not remove the import"));
     } finally { setBusy(""); }
   };
 
@@ -119,94 +120,85 @@ export function GoogleImportPanel({ websiteId }: { websiteId: string }) {
       await api("/api/google/disconnect", {
         method: "POST", body: JSON.stringify({ websiteId }),
       });
-      setNotice("Google is disconnected from this website. Imported data stays until you remove it.");
+      setNotice(pulseT("Google is disconnected from this website. Imported data stays until you remove it."));
       setProperties([]);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not disconnect Google");
+      setError(err instanceof Error ? err.message : pulseT("Could not disconnect Google"));
     } finally { setBusy(""); }
   };
 
   return (
-    <section className="card" aria-label="Google Analytics import" style={{ marginBottom: 16 }}>
-      <h2 style={{ fontSize: 16, marginTop: 0 }}>Google Analytics 4 import</h2>
+    <section className="card" aria-label={pulseT("Google Analytics import")} style={{ marginBottom: 16 }}>
+      <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Google Analytics 4 import")} </h2>
       {error && <p className="error-text" role="alert">{error}</p>}
       {notice && <p className="small" role="status">{notice}</p>}
-      {!status && !error && <p className="muted small">Checking the Google connection</p>}
+      {!status && !error && <p className="muted small"> {pulseT("Checking the Google connection")} </p>}
       {status && !status.configured && (
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Google is not configured on this install yet. An admin creates an
-          OAuth client in Google Cloud Console, sets GOOGLE_CLIENT_ID and
-          GOOGLE_CLIENT_SECRET, registers the callback address from
-          docs/google-and-sso.md, and restarts Pulse. Then this panel
-          connects a Google account and imports GA4 history.
-        </p>
+           {pulseT("Google is not configured on this install yet. An admin creates an OAuth client in Google Cloud Console, sets GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, registers the callback address from docs/google-and-sso.md, and restarts Pulse. Then this panel connects a Google account and imports GA4 history.")}
+</p>
       )}
       {status?.configured && !status.connected && (
         <>
           <p className="muted small">
-            Connect the Google account that can read this site in GA4 and
-            Search Console. Pulse asks for read-only access and stores the
-            tokens encrypted on this server.
-          </p>
+             {pulseT("Connect the Google account that can read this site in GA4 and Search Console. Pulse asks for read-only access and stores the tokens encrypted on this server.")}
+</p>
           <a className="btn primary" href={`/api/google/connect?websiteId=${websiteId}`}>
-            Connect Google
-          </a>
+             {pulseT("Connect Google")}
+</a>
         </>
       )}
       {status?.connected && (
         <>
           <p className="muted small">
-            Connected{status.email ? ` as ${status.email}` : ""}
+             {pulseT("Connected")} {status.email ? pulseT(" as {0}", [status.email]) : ""}
             {status.connectedAt
-              ? ` on ${new Date(status.connectedAt).toLocaleDateString()}` : ""}.
-            {" "}{formatNumber(status.importedEvents)} imported pageviews are in Pulse.
-          </p>
+              ? pulseT(" on {0}", [new Date(status.connectedAt).toLocaleDateString()]) : ""}.
+            {" "}{formatNumber(status.importedEvents)}  {pulseT("imported pageviews are in Pulse.")}
+</p>
           {propertiesError && <p className="error-text" role="alert">{propertiesError}</p>}
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "end" }}>
             <div className="field">
-              <span className="field-label">GA4 property</span>
-              <CustomSelect label="GA4 property" value={propertyId}
+              <span className="field-label"> {pulseT("GA4 property")} </span>
+              <CustomSelect label={pulseT("GA4 property")} value={propertyId}
                 options={properties.length
                   ? properties.map((p) => ({
                     value: p.propertyId,
                     label: p.accountName
                       ? `${p.displayName} (${p.accountName})` : p.displayName,
                   }))
-                  : [{ value: "", label: "No properties on this account" }]}
+                  : [{ value: "", label: pulseT("No properties on this account") }]}
                 onChange={setPropertyId} minWidth={260} />
             </div>
             <div className="field">
-              <span className="field-label">Date range</span>
-              <CustomSelect label="Date range" value={range} options={RANGES}
+              <span className="field-label"> {pulseT("Date range")} </span>
+              <CustomSelect label={pulseT("Date range")} value={range} options={pulseOptions(RANGES)}
                 onChange={setRange} minWidth={170} />
             </div>
             <button type="button" className="btn primary"
               disabled={!propertyId || busy !== ""} onClick={runImport}>
-              {busy === "import" ? "Importing" : "Import from GA4"}
+              {busy === "import" ? pulseT("Importing") : pulseT("Import from GA4")}
             </button>
           </div>
           <p className="muted small">
-            GA4 returns daily totals by page and source, so imported
-            pageviews carry the right day, page and source, with times
-            spread through the day. Running the same range again adds
-            nothing twice.
-          </p>
+             {pulseT("GA4 returns daily totals by page and source, so imported pageviews carry the right day, page and source, with times spread through the day. Running the same range again adds nothing twice.")}
+</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button type="button" className="btn quiet sm"
               disabled={busy !== "" || !status.importedEvents} onClick={forget}>
-              {busy === "forget" ? "Removing" : "Remove GA4 import"}
+              {busy === "forget" ? pulseT("Removing") : pulseT("Remove GA4 import")}
             </button>
             <button type="button" className="btn quiet sm"
               disabled={busy !== ""} onClick={disconnect}>
-              {busy === "disconnect" ? "Disconnecting" : "Disconnect Google"}
+              {busy === "disconnect" ? pulseT("Disconnecting") : pulseT("Disconnect Google")}
             </button>
           </div>
           {status.history.length > 0 && (
             <div className="table-wrap" style={{ marginTop: 14 }}>
               <table className="data-table" style={{ minWidth: 0 }}>
                 <thead>
-                  <tr><th>Import run</th><th className="num">Pageviews added</th><th className="num">Skipped</th></tr>
+                  <tr><th> {pulseT("Import run")} </th><th className="num"> {pulseT("Pageviews added")} </th><th className="num"> {pulseT("Skipped")} </th></tr>
                 </thead>
                 <tbody>
                   {status.history.map((row) => (

@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { copyText, COPY_FAILED } from "./pulse-shared";
 import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
@@ -50,26 +51,25 @@ export function VerifyInstallPanel({ websiteId, domain }: {
       });
       setResult(data);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "The check could not run");
+      setError(caught instanceof Error ? caught.message : pulseT("The check could not run"));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section className="card" aria-label="Check installation">
-      <h2><SearchCheck size={18} /> Check installation</h2>
+    <section className="card" aria-label={pulseT("Check installation")}>
+      <h2><SearchCheck size={18} />  {pulseT("Check installation")} </h2>
       <p>
-        Pulse fetches the page, looks for the tracker tag, and checks
-        whether events have been arriving.
-      </p>
+         {pulseT("Pulse fetches the page, looks for the tracker tag, and checks whether events have been arriving.")}
+</p>
       <div className="field" style={{ marginBottom: 12 }}>
-        <label htmlFor="verify-url">Page address</label>
+        <label htmlFor="verify-url"> {pulseT("Page address")} </label>
         <input id="verify-url" className="input" value={url}
           onChange={(e) => setUrl(e.target.value)} />
       </div>
       <Button variant="primary" disabled={busy} onClick={check}>
-        {busy ? "Checking..." : "Check this page"}
+        {busy ? pulseT("Checking...") : pulseT("Check this page")}
       </Button>
       {error && <p role="alert">{error}</p>}
       {result && (
@@ -80,16 +80,16 @@ export function VerifyInstallPanel({ websiteId, domain }: {
             {VERDICT_TEXT[result.verdict] || result.verdict}
           </p>
           <ul>
-            <li>Checked {result.checkedUrl}
-              {result.httpStatus ? ` (HTTP ${result.httpStatus})` : ""}</li>
-            <li>Tracker tag: {result.websiteIdMatches
-              ? "found with this website id"
-              : result.scriptFound ? "found, but not with this website id" : "not found"}</li>
-            <li>Events in the last day: {result.eventsLastDay.toLocaleString()}</li>
-            <li>Last event: {result.lastEventAt
+            <li> {pulseT("Checked")} {result.checkedUrl}
+              {result.httpStatus ? pulseT(" (HTTP {0})", [result.httpStatus]) : ""}</li>
+            <li> {pulseT("Tracker tag:")} {result.websiteIdMatches
+              ? pulseT("found with this website id")
+              : result.scriptFound ? pulseT("found, but not with this website id") : pulseT("not found")}</li>
+            <li> {pulseT("Events in the last day:")} {result.eventsLastDay.toLocaleString()}</li>
+            <li> {pulseT("Last event:")} {result.lastEventAt
               ? `${formatDateTime(result.lastEventAt)}${result.lastEventHostname ? ` from ${result.lastEventHostname}` : ""}`
-              : "none yet"}</li>
-            {result.fetchError && <li>Fetch problem: {result.fetchError}</li>}
+              : pulseT("none yet")}</li>
+            {result.fetchError && <li> {pulseT("Fetch problem:")} {result.fetchError}</li>}
           </ul>
         </div>
       )}
@@ -114,7 +114,7 @@ export function GtmInstallPanel({ websiteId }: { websiteId: string }) {
       setSnippet(data);
       setError("");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "The GTM tag could not be loaded");
+      setError(caught instanceof Error ? caught.message : pulseT("The GTM tag could not be loaded"));
     }
   }, [websiteId, hashRouting]);
 
@@ -127,14 +127,13 @@ export function GtmInstallPanel({ websiteId }: { websiteId: string }) {
   }
 
   return (
-    <section className="card" aria-label="Install with Google Tag Manager">
-      <h2>Install with Google Tag Manager</h2>
+    <section className="card" aria-label={pulseT("Install with Google Tag Manager")}>
+      <h2> {pulseT("Install with Google Tag Manager")} </h2>
       <p>
-        If your site already runs Google Tag Manager, add Pulse as a custom
-        HTML tag instead of editing the page.
-      </p>
+         {pulseT("If your site already runs Google Tag Manager, add Pulse as a custom HTML tag instead of editing the page.")}
+</p>
       <Toggle checked={hashRouting} onChange={setHashRouting}
-        label="My site routes with the hash, like #/settings" />
+        label={pulseT("My site routes with the hash, like #/settings")} />
       {error && <p role="alert">{error}</p>}
       {snippet && (
         <>
@@ -143,7 +142,7 @@ export function GtmInstallPanel({ websiteId }: { websiteId: string }) {
           </ol>
           <pre style={{ overflowX: "auto" }}>{snippet.tag}</pre>
           <Button variant="outline" onClick={copy}>
-            <Copy size={16} /> {copied ? "Copied" : "Copy tag"}
+            <Copy size={16} /> {copied ? pulseT("Copied") : pulseT("Copy tag")}
           </Button>
           {snippet.notes.map((note) => <p key={note}>{note}</p>)}
         </>

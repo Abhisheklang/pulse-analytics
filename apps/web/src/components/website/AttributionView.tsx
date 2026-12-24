@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { CustomSelect, MetricList } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -40,7 +41,7 @@ export function AttributionView({ websiteId }: { websiteId: string }) {
       setData(await api<Attribution>(`/api/websites/${websiteId}/attribution?${query}${extra}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load attribution");
+      setError(err instanceof Error ? err.message : pulseT("Could not load attribution"));
     }
   }, [websiteId, query, ready, model, applied, currency]);
 
@@ -48,60 +49,60 @@ export function AttributionView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="Attribution"
-        description="Which channels and campaigns get credit for conversions, by first or last touch."
+      <ReportHeader websiteId={websiteId} title={pulseT("Attribution")}
+        description={pulseT("Which channels and campaigns get credit for conversions, by first or last touch.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters}
         actions={(
-          <CustomSelect label="Attribution model" value={model}
+          <CustomSelect label={pulseT("Attribution model")} value={model}
             options={[
-              { value: "last", label: "Last click" },
-              { value: "first", label: "First click" },
+              { value: "last", label: pulseT("Last click") },
+              { value: "first", label: pulseT("First click") },
             ]}
             onChange={setModel} />
         )} />
       <LoadError error={error} onRetry={load} />
 
-      <section className="card" style={{ marginBottom: 16 }} aria-label="Conversion settings">
+      <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Conversion settings")}>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="field">
-            <span className="field-label">Conversion</span>
-            <CustomSelect label="Conversion type" value={conversionType}
+            <span className="field-label"> {pulseT("Conversion")} </span>
+            <CustomSelect label={pulseT("Conversion type")} value={conversionType}
               options={[
-                { value: "event", label: "Triggered event" },
-                { value: "page", label: "Viewed page" },
+                { value: "event", label: pulseT("Triggered event") },
+                { value: "page", label: pulseT("Viewed page") },
               ]}
               onChange={setConversionType} />
           </div>
           <div className="field" style={{ flex: 1, minWidth: 180 }}>
             <label htmlFor="attribution-conversion">
-              {conversionType === "page" ? "Page path" : "Event name"}
+              {conversionType === "page" ? pulseT("Page path") : pulseT("Event name")}
             </label>
             <input id="attribution-conversion" className="input" value={conversion}
               onChange={(e) => setConversion(e.target.value)} />
           </div>
           <div className="field">
-            <span className="field-label">Revenue currency</span>
-            <CustomSelect label="Revenue currency" value={currency}
+            <span className="field-label"> {pulseT("Revenue currency")} </span>
+            <CustomSelect label={pulseT("Revenue currency")} value={currency}
               options={["USD", "EUR", "GBP"].map((c) => ({ value: c, label: c }))}
               onChange={setCurrency} />
           </div>
           <button className="btn primary" disabled={!conversion.trim()}
             onClick={() => setApplied({ type: conversionType, value: conversion.trim() })}>
-            Apply
-          </button>
+             {pulseT("Apply")}
+</button>
         </div>
       </section>
 
       {data && (
         <StatCells cells={[
-          { label: "Conversions", value: formatNumber(data.totalConversions) },
-          { label: "Converting visitors", value: formatNumber(data.convertingVisitors) },
+          { label: pulseT("Conversions"), value: formatNumber(data.totalConversions) },
+          { label: pulseT("Converting visitors"), value: formatNumber(data.convertingVisitors) },
           {
-            label: "Credited revenue",
+            label: pulseT("Credited revenue"),
             value: formatMoney(
               data.channel.reduce((a, c) => a + c.revenue, 0), currency,
             ),
-            hint: `${model === "first" ? "First" : "Last"} click model`,
+            hint: pulseT("{0} click model", [model === "first" ? "First" : "Last"]),
           },
         ]} />
       )}
@@ -109,8 +110,8 @@ export function AttributionView({ websiteId }: { websiteId: string }) {
       {data && !data.totalConversions
         ? (
           <section className="card empty">
-            No conversions for {applied.value} in this range. Try a wider range or another conversion.
-          </section>
+             {pulseT("No conversions for")} {applied.value}  {pulseT("in this range. Try a wider range or another conversion.")}
+</section>
         )
         : data && (
           <div className="grid-2">
@@ -118,12 +119,12 @@ export function AttributionView({ websiteId }: { websiteId: string }) {
               const rows = data[panel.key] as Credit[];
               return (
                 <section key={panel.key} className="card" aria-label={panel.title}>
-                  <h2 style={{ fontSize: 16, marginTop: 0 }}>{panel.title}</h2>
+                  <h2 style={{ fontSize: 16, marginTop: 0 }}>{pulseT(panel.title)}</h2>
                   <MetricList rows={rows.map((r) => ({ label: r.x, value: r.conversions }))}
-                    emptyText="No credited conversions" />
+                    emptyText={pulseT("No credited conversions")} />
                   {rows.some((r) => r.revenue > 0) && (
                     <p className="muted small" style={{ marginBottom: 0 }}>
-                      Top by revenue: {[...rows].sort((a, b) => b.revenue - a.revenue)[0].x}{" "}
+                       {pulseT("Top by revenue:")} {[...rows].sort((a, b) => b.revenue - a.revenue)[0].x}{" "}
                       ({formatMoney([...rows].sort((a, b) => b.revenue - a.revenue)[0].revenue, currency)})
                     </p>
                   )}

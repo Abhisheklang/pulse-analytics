@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -36,60 +37,60 @@ export function RollupView() {
       setData(await api(`/api/pulse/rollup?days=${days}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load the roll-up");
+      setError(err instanceof Error ? err.message : pulseT("Could not load the roll-up"));
     }
   }, [days]);
   useEffect(() => { load(); }, [load]);
   return (
     <>
-      <PageHead title="Roll-up"
-        description="Every website you can access, added together. Visitors are counted per site, so one person on two sites counts twice."
+      <PageHead title={pulseT("Roll-up")}
+        description={pulseT("Every website you can access, added together. Visitors are counted per site, so one person on two sites counts twice.")}
         actions={<PeriodPicker value={days} onChange={setDays} />} />
       <LoadError error={error} onRetry={load} />
-      {!data && !error && <div className="card empty">Adding up your sites</div>}
+      {!data && !error && <div className="card empty"> {pulseT("Adding up your sites")} </div>}
       {data && (
         <>
           <StatCells cells={[
-            { label: "Visitors", value: formatNumber(data.totals.visitors), hint: `${changeText(data.totals.visitors, data.totals.previous.visitors)} on the period before` },
-            { label: "Pageviews", value: formatNumber(data.totals.pageviews), hint: `${changeText(data.totals.pageviews, data.totals.previous.pageviews)} on the period before` },
-            { label: "Visits", value: formatNumber(data.totals.visits), hint: `${changeText(data.totals.visits, data.totals.previous.visits)} on the period before` },
-            { label: "Bounce rate", value: `${data.totals.bounceRate}%` },
-            { label: "Websites", value: formatNumber(data.sites.length) },
+            { label: pulseT("Visitors"), value: formatNumber(data.totals.visitors), hint: pulseT("{0} on the period before", [changeText(data.totals.visitors, data.totals.previous.visitors)]) },
+            { label: pulseT("Pageviews"), value: formatNumber(data.totals.pageviews), hint: pulseT("{0} on the period before", [changeText(data.totals.pageviews, data.totals.previous.pageviews)]) },
+            { label: pulseT("Visits"), value: formatNumber(data.totals.visits), hint: pulseT("{0} on the period before", [changeText(data.totals.visits, data.totals.previous.visits)]) },
+            { label: pulseT("Bounce rate"), value: `${data.totals.bounceRate}%` },
+            { label: pulseT("Websites"), value: formatNumber(data.sites.length) },
           ]} />
-          <section className="card" aria-label="Combined trend" style={{ marginBottom: 16 }}>
-            <h2 style={{ fontSize: 16, marginTop: 0 }}>Pageviews by day, all sites</h2>
-            <BarSeries label="Combined daily pageviews"
+          <section className="card" aria-label={pulseT("Combined trend")} style={{ marginBottom: 16 }}>
+            <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Pageviews by day, all sites")} </h2>
+            <BarSeries label={pulseT("Combined daily pageviews")}
               data={data.trend.map((point) => ({ x: point.x, value: point.pageviews }))} />
           </section>
           {data.sites.length ? (
             <div className="grid-3" style={{ marginBottom: 16 }}>
               {data.sites.map((site) => (
                 <Link key={site.id} href={`/websites/${site.id}`} className="card site-card">
-                  <div className="eyebrow">{site.domain || "Website"}</div>
+                  <div className="eyebrow">{site.domain || pulseT("Website")}</div>
                   <h2 style={{ fontSize: 16, margin: "4px 0 10px" }}>{site.name}</h2>
                   <div className="stat-value">{formatNumber(site.visitors)}</div>
                   <p className="muted small" style={{ margin: "4px 0 0" }}>
-                    visitors · {changeText(site.visitors, site.previous.visitors)} ·{" "}
-                    {formatNumber(site.pageviews)} pageviews · {site.bounceRate}% bounce
-                  </p>
+                     {pulseT("visitors ·")} {changeText(site.visitors, site.previous.visitors)} ·{" "}
+                    {formatNumber(site.pageviews)}  {pulseT("pageviews ·")} {site.bounceRate} {pulseT("% bounce")}
+</p>
                 </Link>
               ))}
             </div>
           ) : (
             <div className="card empty">
-              No websites yet. <Link href="/websites" style={{ textDecoration: "underline" }}>Add your first website</Link> and it appears here.
-            </div>
+               {pulseT("No websites yet.")} <Link href="/websites" style={{ textDecoration: "underline" }}> {pulseT("Add your first website")} </Link>  {pulseT("and it appears here.")}
+</div>
           )}
           {data.sites.length > 0 && (
-            <section className="card" aria-label="Per-site table">
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Per site</h2>
+            <section className="card" aria-label={pulseT("Per-site table")}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Per site")} </h2>
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>Website</th><th className="num">Visitors</th><th className="num">Change</th>
-                      <th className="num">Pageviews</th><th className="num">Visits</th>
-                      <th className="num">Bounce rate</th>
+                      <th> {pulseT("Website")} </th><th className="num"> {pulseT("Visitors")} </th><th className="num"> {pulseT("Change")} </th>
+                      <th className="num"> {pulseT("Pageviews")} </th><th className="num"> {pulseT("Visits")} </th>
+                      <th className="num"> {pulseT("Bounce rate")} </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -142,7 +143,7 @@ function WidgetBody({ widget }: { widget: WidgetData }) {
   const value = widget.value as Record<string, unknown> | unknown[] | null;
   if (Array.isArray(value)) {
     if (widget.type === "trend") {
-      return <BarSeries label="Traffic trend"
+      return <BarSeries label={pulseT("Traffic trend")}
         data={(value as { x: string; pageviews: number }[])
           .map((point) => ({ x: point.x, value: point.pageviews }))} />;
     }
@@ -160,15 +161,15 @@ function WidgetBody({ widget }: { widget: WidgetData }) {
         <div className="stat-value">{shown}</div>
         <p className="muted small" style={{ margin: "4px 0 0" }}>
           {widget.type === "revenue" && record.transactions !== undefined
-            ? `${formatNumber(record.transactions)} transactions`
+            ? pulseT("{0} transactions", [formatNumber(record.transactions)])
             : record.prev !== undefined
-              ? `was ${widget.type === "bounce" ? `${record.prev}%` : formatNumber(record.prev)}`
-              : "in the last 5 minutes"}
+              ? pulseT("was {0}", [widget.type === "bounce" ? `${record.prev}%` : formatNumber(record.prev)])
+              : pulseT("in the last 5 minutes")}
         </p>
       </div>
     );
   }
-  return <div className="empty">No data</div>;
+  return <div className="empty"> {pulseT("No data")} </div>;
 }
 
 export function CustomDashboardsView() {
@@ -195,7 +196,7 @@ export function CustomDashboardsView() {
         `/api/pulse/dashboards/${dashboardId}/data?days=30`);
       setWidgets(data.widgets);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load widget data");
+      setError(err instanceof Error ? err.message : pulseT("Could not load widget data"));
     }
   }, []);
 
@@ -213,7 +214,7 @@ export function CustomDashboardsView() {
       await loadWidgets(nextId);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load dashboards");
+      setError(err instanceof Error ? err.message : pulseT("Could not load dashboards"));
     }
   }, [loadWidgets]);
   useEffect(() => { load(); }, [load]);
@@ -225,10 +226,10 @@ export function CustomDashboardsView() {
         body: JSON.stringify({ name: newName, layout: { columns: 2, widgets: [] } }),
       });
       setCreating(false); setNewName("");
-      setNotice(`${row.name} created. Add widgets to fill it.`);
+      setNotice(pulseT("{0} created. Add widgets to fill it.", [row.name]));
       load(row.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create the dashboard");
+      setError(err instanceof Error ? err.message : pulseT("Could not create the dashboard"));
     }
   };
 
@@ -241,14 +242,14 @@ export function CustomDashboardsView() {
       setNotice(message);
       load(selected.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the layout");
+      setError(err instanceof Error ? err.message : pulseT("Could not save the layout"));
     }
   };
 
   const addWidget = async () => {
     if (!selected) return;
     const websiteId = widgetForm.websiteId || websites[0]?.id || "";
-    if (!websiteId) { setError("Add a website first, then widgets can point at it."); return; }
+    if (!websiteId) { setError(pulseT("Add a website first, then widgets can point at it.")); return; }
     const widget: DashboardWidget = {
       id: `widget-${Date.now()}`,
       type: widgetForm.type, websiteId,
@@ -265,22 +266,22 @@ export function CustomDashboardsView() {
     if (!confirmDelete) return;
     try {
       await api(`/api/pulse/dashboards/${confirmDelete.id}`, { method: "DELETE" });
-      setNotice(`${confirmDelete.name} deleted.`);
+      setNotice(pulseT("{0} deleted.", [confirmDelete.name]));
       setConfirmDelete(null);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the dashboard");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the dashboard"));
     }
   };
 
   return (
     <>
-      <PageHead title="Custom dashboards"
-        description="Named sets of widgets over your sites, in one, two or three columns. Values are computed live for the last 30 days."
+      <PageHead title={pulseT("Custom dashboards")}
+        description={pulseT("Named sets of widgets over your sites, in one, two or three columns. Values are computed live for the last 30 days.")}
         actions={(
           <Button variant="primary" onClick={() => setCreating(true)}>
-            <Plus size={15} /> New dashboard
-          </Button>
+            <Plus size={15} />  {pulseT("New dashboard")}
+</Button>
         )} />
       <LoadError error={error} onRetry={() => load(selected?.id)} />
       <Notice text={notice} />
@@ -288,8 +289,8 @@ export function CustomDashboardsView() {
         <>
           <div className="toolbar">
             <div className="field">
-              <span className="field-label">Dashboard</span>
-              <CustomSelect label="Dashboard" value={selected?.id || ""}
+              <span className="field-label"> {pulseT("Dashboard")} </span>
+              <CustomSelect label={pulseT("Dashboard")} value={selected?.id || ""}
                 options={dashboards.map((dashboard) => ({
                   value: dashboard.id, label: dashboard.name,
                 }))}
@@ -297,12 +298,12 @@ export function CustomDashboardsView() {
             </div>
             {selected && (
               <div className="field">
-                <span className="field-label">Columns</span>
-                <CustomSelect label="Columns" value={String(selected.layout.columns)}
+                <span className="field-label"> {pulseT("Columns")} </span>
+                <CustomSelect label={pulseT("Columns")} value={String(selected.layout.columns)}
                   options={[
-                    { value: "1", label: "1 column" },
-                    { value: "2", label: "2 columns" },
-                    { value: "3", label: "3 columns" },
+                    { value: "1", label: pulseT("1 column") },
+                    { value: "2", label: pulseT("2 columns") },
+                    { value: "3", label: pulseT("3 columns") },
                   ]}
                   onChange={(columns) => saveLayout(
                     { ...selected.layout, columns: Number(columns) }, "Layout saved.")}
@@ -311,8 +312,8 @@ export function CustomDashboardsView() {
             )}
             <span style={{ flex: 1 }} />
             <Button variant="outline" onClick={() => setAdding(true)}>
-              <Plus size={15} /> Add widget
-            </Button>
+              <Plus size={15} />  {pulseT("Add widget")}
+</Button>
             {selected && (
               <Button variant="quiet" aria-label={`Rename ${selected.name}`}
                 onClick={() => { setRenameValue(selected.name); setRenaming(true); }}>
@@ -336,12 +337,12 @@ export function CustomDashboardsView() {
                   aria-label={widget.title || widget.type}>
                   <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="eyebrow">{widget.websiteName || "Website"}</div>
+                      <div className="eyebrow">{widget.websiteName || pulseT("Website")}</div>
                       <h2 style={{ fontSize: 16, margin: "4px 0 12px" }}>
                         {widget.title || WIDGET_OPTIONS.find((o) => o.value === widget.type)?.label || widget.type}
                       </h2>
                     </div>
-                    <Button variant="quiet" size="sm" aria-label="Remove widget"
+                    <Button variant="quiet" size="sm" aria-label={pulseT("Remove widget")}
                       onClick={() => selected && saveLayout({
                         ...selected.layout,
                         widgets: selected.layout.widgets.filter((w) => w.id !== widget.id),
@@ -356,95 +357,95 @@ export function CustomDashboardsView() {
           ) : (
             <div className="card empty">
               <LayoutGrid size={22} style={{ display: "block", margin: "0 auto 8px" }} />
-              This dashboard has no widgets yet. Add one above.
-            </div>
+               {pulseT("This dashboard has no widgets yet. Add one above.")}
+</div>
           )}
           <style>{`@media (max-width: 820px){.custom-dashboard-grid{grid-template-columns:1fr!important}}`}</style>
         </>
       ) : (
         <div className="card empty">
           <LayoutGrid size={22} style={{ display: "block", margin: "0 auto 8px" }} />
-          No custom dashboards yet. Create one and add widgets from any of your sites.
-        </div>
+           {pulseT("No custom dashboards yet. Create one and add widgets from any of your sites.")}
+</div>
       )}
 
       {creating && (
-        <Dialog title="New dashboard" onClose={() => setCreating(false)}>
+        <Dialog title={pulseT("New dashboard")} onClose={() => setCreating(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="dashboard-name">Name</label>
+            <label htmlFor="dashboard-name"> {pulseT("Name")} </label>
             <input id="dashboard-name" className="input" value={newName}
-              placeholder="Store at a glance"
+              placeholder={pulseT("Store at a glance")}
               onChange={(e) => setNewName(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setCreating(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setCreating(false)}> {pulseT("Cancel")} </Button>
             <Button variant="primary" disabled={!newName.trim()} onClick={create}>
-              Create dashboard
-            </Button>
+               {pulseT("Create dashboard")}
+</Button>
           </div>
         </Dialog>
       )}
       {adding && (
-        <Dialog title="Add widget" onClose={() => setAdding(false)}>
+        <Dialog title={pulseT("Add widget")} onClose={() => setAdding(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <span className="field-label">Widget</span>
-            <CustomSelect label="Widget type" value={widgetForm.type} options={WIDGET_OPTIONS}
+            <span className="field-label"> {pulseT("Widget")} </span>
+            <CustomSelect label={pulseT("Widget type")} value={widgetForm.type} options={pulseOptions(WIDGET_OPTIONS)}
               onChange={(type) => setWidgetForm({ ...widgetForm, type })} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <span className="field-label">Website</span>
-            <CustomSelect label="Website" value={widgetForm.websiteId || websites[0]?.id || ""}
+            <span className="field-label"> {pulseT("Website")} </span>
+            <CustomSelect label={pulseT("Website")} value={widgetForm.websiteId || websites[0]?.id || ""}
               options={websites.map((site) => ({ value: site.id, label: site.name }))}
               onChange={(websiteId) => setWidgetForm({ ...widgetForm, websiteId })} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="widget-title">Title (optional)</label>
+            <label htmlFor="widget-title"> {pulseT("Title (optional)")} </label>
             <input id="widget-title" className="input" value={widgetForm.title}
               onChange={(e) => setWidgetForm({ ...widgetForm, title: e.target.value })} />
           </div>
           {!websites.length && (
-            <p className="muted small">Add a website first, then widgets can point at it.</p>
+            <p className="muted small"> {pulseT("Add a website first, then widgets can point at it.")} </p>
           )}
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setAdding(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setAdding(false)}> {pulseT("Cancel")} </Button>
             <Button variant="primary" disabled={!websites.length} onClick={addWidget}
               title={!websites.length ? "Add a website first, then widgets can point at it" : undefined}>
-              Add widget
-            </Button>
+               {pulseT("Add widget")}
+</Button>
           </div>
         </Dialog>
       )}
       {renaming && selected && (
-        <Dialog title="Rename dashboard" onClose={() => setRenaming(false)}>
+        <Dialog title={pulseT("Rename dashboard")} onClose={() => setRenaming(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="dashboard-rename">Name</label>
+            <label htmlFor="dashboard-rename"> {pulseT("Name")} </label>
             <input id="dashboard-rename" className="input" value={renameValue}
               onChange={(e) => setRenameValue(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setRenaming(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRenaming(false)}> {pulseT("Cancel")} </Button>
             <Button variant="primary" disabled={!renameValue.trim()} onClick={async () => {
               try {
                 await api(`/api/pulse/dashboards/${selected.id}`, {
                   method: "PUT", body: JSON.stringify({ name: renameValue }),
                 });
                 setRenaming(false);
-                setNotice("Dashboard renamed.");
+                setNotice(pulseT("Dashboard renamed."));
                 load(selected.id);
               } catch (err) {
-                setError(err instanceof Error ? err.message : "Could not rename the dashboard");
+                setError(err instanceof Error ? err.message : pulseT("Could not rename the dashboard"));
               }
-            }}>Save name</Button>
+            }}> {pulseT("Save name")} </Button>
           </div>
         </Dialog>
       )}
       {confirmDelete && (
         <Dialog title={`Delete ${confirmDelete.name}?`}
-          description="The dashboard and its widget layout are removed. Website data is untouched."
+          description={pulseT("The dashboard and its widget layout are removed. Website data is untouched.")}
           onClose={() => setConfirmDelete(null)}>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setConfirmDelete(null)}>Keep it</Button>
-            <Button variant="danger" onClick={remove}>Delete dashboard</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(null)}> {pulseT("Keep it")} </Button>
+            <Button variant="danger" onClick={remove}> {pulseT("Delete dashboard")} </Button>
           </div>
         </Dialog>
       )}
@@ -466,7 +467,7 @@ export function GettingStartedView() {
       setData(await api("/api/pulse/onboarding"));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load the checklist");
+      setError(err instanceof Error ? err.message : pulseT("Could not load the checklist"));
     }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -477,22 +478,22 @@ export function GettingStartedView() {
       }));
       setNotice(message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update the checklist");
+      setError(err instanceof Error ? err.message : pulseT("Could not update the checklist"));
     }
   };
   return (
     <>
-      <PageHead title="Getting started"
-        description="The short path from a fresh install to real numbers. Steps tick themselves off as Pulse detects them." />
+      <PageHead title={pulseT("Getting started")}
+        description={pulseT("The short path from a fresh install to real numbers. Steps tick themselves off as Pulse detects them.")} />
       <LoadError error={error} onRetry={load} />
       <Notice text={notice} />
-      {!data && !error && <div className="card empty">Checking your setup</div>}
+      {!data && !error && <div className="card empty"> {pulseT("Checking your setup")} </div>}
       {data && (
-        <section className="card" aria-label="Setup checklist">
+        <section className="card" aria-label={pulseT("Setup checklist")}>
           {data.complete && (
             <p style={{ marginTop: 0 }}>
-              <strong>Setup complete.</strong>{" "}
-              <span className="muted">Traffic is arriving and the basics are in place.</span>
+              <strong> {pulseT("Setup complete.")} </strong>{" "}
+              <span className="muted"> {pulseT("Traffic is arriving and the basics are in place.")} </span>
             </p>
           )}
           <ul className="timeline">
@@ -502,17 +503,17 @@ export function GettingStartedView() {
                   ? <CheckCircle2 size={20} style={{ color: "var(--success-text)", flex: "none" }} />
                   : <Circle size={20} style={{ color: "var(--muted)", flex: "none" }} />}
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <strong>{step.label}</strong>
-                  <div className="muted small">{step.hint}</div>
+                  <strong>{pulseT(step.label)}</strong>
+                  <div className="muted small">{pulseT(step.hint)}</div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
                     {step.href && !step.done && (
-                      <Link href={step.href} className="btn outline sm">Open</Link>
+                      <Link href={step.href} className="btn outline sm"> {pulseT("Open")} </Link>
                     )}
                     {step.manual && !step.done && (
                       <Button variant="outline" size="sm"
                         onClick={() => update({ snippetConfirmed: true }, "Snippet marked as installed.")}>
-                        Mark done
-                      </Button>
+                         {pulseT("Mark done")}
+</Button>
                     )}
                   </div>
                 </span>
@@ -520,17 +521,17 @@ export function GettingStartedView() {
             ))}
           </ul>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
-            <Button variant="outline" onClick={load}><RefreshCw size={15} /> Check again</Button>
+            <Button variant="outline" onClick={load}><RefreshCw size={15} />  {pulseT("Check again")} </Button>
             {data.dismissed ? (
               <Button variant="quiet"
                 onClick={() => update({ dismissed: false }, "Checklist shown again.")}>
-                Show the getting started banner again
-              </Button>
+                 {pulseT("Show the getting started banner again")}
+</Button>
             ) : (
               <Button variant="quiet"
                 onClick={() => update({ dismissed: true }, "Banner hidden. This page stays here when you need it.")}>
-                Hide the getting started banner
-              </Button>
+                 {pulseT("Hide the getting started banner")}
+</Button>
             )}
           </div>
         </section>
@@ -597,7 +598,7 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
       });
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load operations");
+      setError(err instanceof Error ? err.message : pulseT("Could not load operations"));
     }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -609,7 +610,7 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
       }));
       setNotice(message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save scheduler settings");
+      setError(err instanceof Error ? err.message : pulseT("Could not save scheduler settings"));
     }
   };
 
@@ -622,7 +623,7 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
       setNotice(`${JOB_LABELS[job] || job}: ${result.result.detail}.`);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not run the job");
+      setError(err instanceof Error ? err.message : pulseT("Could not run the job"));
     } finally { setBusy(""); }
   };
 
@@ -642,10 +643,10 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
         }),
       });
       setMail(result);
-      setNotice("Mail settings saved. Send a test to check them.");
+      setNotice(pulseT("Mail settings saved. Send a test to check them."));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save mail settings");
+      setError(err instanceof Error ? err.message : pulseT("Could not save mail settings"));
     } finally { setBusy(""); }
   };
 
@@ -655,10 +656,10 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
       await api("/api/pulse/settings/test-email", {
         method: "POST", body: JSON.stringify({ to: testTo }),
       });
-      setNotice(`Test email sent to ${testTo}.`);
+      setNotice(pulseT("Test email sent to {0}.", [testTo]));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Test email failed");
+      setError(err instanceof Error ? err.message : pulseT("Test email failed"));
     } finally { setBusy(""); }
   };
 
@@ -667,7 +668,7 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
     try {
       setAuditRows(await api(`/api/pulse/audit?limit=60${value ? `&action=${encodeURIComponent(value)}` : ""}`));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not filter the audit log");
+      setError(err instanceof Error ? err.message : pulseT("Could not filter the audit log"));
     }
   };
 
@@ -675,7 +676,7 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
     return (
       <>
         <PageHead title={section === "scheduler" ? "Scheduler" : section === "settings" ? "Settings" : section === "audit" ? "Audit log" : "Operations"}
-          description="This area is for admins." />
+          description={pulseT("This area is for admins.")} />
         <LoadError error={error} onRetry={load} />
       </>
     );
@@ -694,15 +695,13 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
       <LoadError error={error} onRetry={load} />
       <Notice text={notice} />
       {(section === "all" || section === "scheduler") && (
-      <section className="card" aria-label="Scheduler" style={{ marginBottom: 16 }}>
+      <section className="card" aria-label={pulseT("Scheduler")} style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
           <div style={{ flex: 1, minWidth: 240 }}>
-            <h2 style={{ fontSize: 16, margin: "0 0 4px" }}>Scheduler</h2>
+            <h2 style={{ fontSize: 16, margin: "0 0 4px" }}> {pulseT("Scheduler")} </h2>
             <p className="muted small" style={{ margin: 0 }}>
-              Runs inside this server. A database lease stops two instances
-              running the same job at once. Cron endpoints can trigger the
-              same jobs from outside.
-            </p>
+               {pulseT("Runs inside this server. A database lease stops two instances running the same job at once. Cron endpoints can trigger the same jobs from outside.")}
+</p>
           </div>
           {scheduler && (
             <Toggle checked={scheduler.config.enabled}
@@ -716,15 +715,15 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Job</th><th>Every</th><th>Last run</th><th>Next due</th>
-                  <th>Last result</th><th />
+                  <th> {pulseT("Job")} </th><th> {pulseT("Every")} </th><th> {pulseT("Last run")} </th><th> {pulseT("Next due")} </th>
+                  <th> {pulseT("Last result")} </th><th />
                 </tr>
               </thead>
               <tbody>
                 {scheduler.jobs.map((job) => (
                   <tr key={job.job}>
                     <td><strong>{JOB_LABELS[job.job] || job.job}</strong>
-                      {job.running && <div className="muted small">Running now</div>}</td>
+                      {job.running && <div className="muted small"> {pulseT("Running now")} </div>}</td>
                     <td>
                       <CustomSelect label={`Interval for ${job.job}`}
                         value={String(job.intervalMinutes)} minWidth={130}
@@ -740,22 +739,22 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
                     </td>
                     <td>{fmtDate(job.lastRunAt)}</td>
                     <td>{fmtDate(job.nextDueAt)}</td>
-                    <td>{job.lastResult || "Not run yet"}</td>
+                    <td>{job.lastResult || pulseT("Not run yet")}</td>
                     <td>
                       <Button variant="outline" size="sm" disabled={busy === job.job}
                         onClick={() => runJob(job.job)}>
-                        <RefreshCw size={14} /> Run now
-                      </Button>
+                        <RefreshCw size={14} />  {pulseT("Run now")}
+</Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        ) : <div className="empty">Loading scheduler</div>}
+        ) : <div className="empty"> {pulseT("Loading scheduler")} </div>}
         {scheduler && scheduler.logs.length > 0 && (
           <>
-            <h3 style={{ fontSize: 14, margin: "18px 0 8px" }}>Recent runs</h3>
+            <h3 style={{ fontSize: 14, margin: "18px 0 8px" }}> {pulseT("Recent runs")} </h3>
             <ul className="timeline">
               {scheduler.logs.slice(0, 8).map((log) => (
                 <li key={log.id}>
@@ -774,50 +773,50 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
 
       <div className={section === "all" ? "grid-2" : ""} style={{ marginBottom: 16 }}>
         {(section === "all" || section === "settings") && (
-        <section className="card" aria-label="Mail settings">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Outgoing mail</h2>
+        <section className="card" aria-label={pulseT("Mail settings")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Outgoing mail")} </h2>
           <p className="muted small">
-            Used for email alerts, digests and test messages.
-            {mail?.configured ? " Currently configured." : " Not configured yet, so email delivery will fail honestly in the logs."}
+             {pulseT("Used for email alerts, digests and test messages.")}
+{mail?.configured ? pulseT(" Currently configured.") : pulseT(" Not configured yet, so email delivery will fail honestly in the logs.")}
           </p>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             <div className="field">
-              <label htmlFor="smtp-host">Mail server</label>
+              <label htmlFor="smtp-host"> {pulseT("Mail server")} </label>
               <input id="smtp-host" className="input" value={mailForm.smtpHost}
-                placeholder="smtp.example.com"
+                placeholder={pulseT("smtp.example.com")}
                 onChange={(e) => setMailForm({ ...mailForm, smtpHost: e.target.value })} />
             </div>
             <div className="field">
-              <label htmlFor="smtp-port">Port</label>
+              <label htmlFor="smtp-port"> {pulseT("Port")} </label>
               <input id="smtp-port" className="input" inputMode="numeric" value={mailForm.smtpPort}
                 onChange={(e) => setMailForm({ ...mailForm, smtpPort: e.target.value })} />
             </div>
           </div>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             <div className="field">
-              <label htmlFor="smtp-user">Username</label>
+              <label htmlFor="smtp-user"> {pulseT("Username")} </label>
               <input id="smtp-user" className="input" value={mailForm.smtpUser} autoComplete="off"
                 onChange={(e) => setMailForm({ ...mailForm, smtpUser: e.target.value })} />
             </div>
             <div className="field">
-              <label htmlFor="smtp-password">Password</label>
+              <label htmlFor="smtp-password"> {pulseT("Password")} </label>
               <input id="smtp-password" className="input" type="password" autoComplete="off"
                 value={mailForm.smtpPassword}
-                placeholder={mail?.hasPassword ? "Saved, leave as is to keep it" : ""}
+                placeholder={mail?.hasPassword ? pulseT("Saved, leave as is to keep it") : ""}
                 onChange={(e) => setMailForm({ ...mailForm, smtpPassword: e.target.value })} />
             </div>
           </div>
           <div className="grid-2" style={{ marginBottom: 12 }}>
             <div className="field">
-              <label htmlFor="from-name">From name</label>
+              <label htmlFor="from-name"> {pulseT("From name")} </label>
               <input id="from-name" className="input" value={mailForm.fromName}
-                placeholder="Pulse"
+                placeholder={pulseT("Pulse")}
                 onChange={(e) => setMailForm({ ...mailForm, fromName: e.target.value })} />
             </div>
             <div className="field">
-              <label htmlFor="from-email">From address</label>
+              <label htmlFor="from-email"> {pulseT("From address")} </label>
               <input id="from-email" className="input" value={mailForm.fromEmail}
-                placeholder="pulse@example.com"
+                placeholder={pulseT("pulse@example.com")}
                 onChange={(e) => setMailForm({ ...mailForm, fromEmail: e.target.value })} />
             </div>
           </div>
@@ -826,38 +825,38 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
             onChange={(smtpSecure) => setMailForm({ ...mailForm, smtpSecure })} />
           <div style={{ marginTop: 14 }}>
             <Button variant="primary" disabled={busy === "mail"} onClick={saveMail}>
-              Save mail settings
-            </Button>
+               {pulseT("Save mail settings")}
+</Button>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end", marginTop: 18 }}>
             <div className="field" style={{ flex: 1, minWidth: 180 }}>
-              <label htmlFor="test-email-to">Send a test to</label>
+              <label htmlFor="test-email-to"> {pulseT("Send a test to")} </label>
               <input id="test-email-to" className="input" value={testTo}
-                placeholder="you@example.com"
+                placeholder={pulseT("you@example.com")}
                 onChange={(e) => setTestTo(e.target.value)} />
             </div>
             <Button variant="outline" disabled={busy === "test" || !testTo.trim()} onClick={sendTest}>
-              <Send size={15} /> Send test
-            </Button>
+              <Send size={15} />  {pulseT("Send test")}
+</Button>
           </div>
         </section>
         )}
         {(section === "all" || section === "audit") && (
-        <section className="card" aria-label="Audit log">
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>Audit log</h2>
+        <section className="card" aria-label={pulseT("Audit log")}>
+          <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Audit log")} </h2>
           <div className="field" style={{ marginBottom: 12 }}>
-            <span className="field-label">Filter by action</span>
-            <CustomSelect label="Filter by action" value={auditFilter || "all"} minWidth={230}
+            <span className="field-label"> {pulseT("Filter by action")} </span>
+            <CustomSelect label={pulseT("Filter by action")} value={auditFilter || "all"} minWidth={230}
               options={[
-                { value: "all", label: "All actions" },
-                { value: "user.", label: "User changes" },
-                { value: "two-factor.", label: "Two-factor" },
-                { value: "api-key.", label: "API keys" },
-                { value: "data.export", label: "Data exports" },
-                { value: "privacy.", label: "Privacy and retention" },
-                { value: "alert", label: "Alerts" },
-                { value: "scheduler", label: "Scheduler" },
-                { value: "settings.", label: "Settings" },
+                { value: "all", label: pulseT("All actions") },
+                { value: "user.", label: pulseT("User changes") },
+                { value: "two-factor.", label: pulseT("Two-factor") },
+                { value: "api-key.", label: pulseT("API keys") },
+                { value: "data.export", label: pulseT("Data exports") },
+                { value: "privacy.", label: pulseT("Privacy and retention") },
+                { value: "alert", label: pulseT("Alerts") },
+                { value: "scheduler", label: pulseT("Scheduler") },
+                { value: "settings.", label: pulseT("Settings") },
               ]}
               onChange={(value) => filterAudit(value === "all" ? "" : value)} />
           </div>
@@ -877,7 +876,7 @@ export function OperationsView({ section = "all" }: { section?: "all" | "schedul
                 </li>
               ))}
             </ul>
-          ) : <div className="empty">No audit entries match.</div>}
+          ) : <div className="empty"> {pulseT("No audit entries match.")} </div>}
         </section>
         )}
       </div>

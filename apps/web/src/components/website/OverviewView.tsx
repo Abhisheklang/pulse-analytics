@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import { tabListKeyDown } from "@/components/pulse-shared";
 import { formatDateTime } from "@/i18n";
 import Link from "next/link";
@@ -49,13 +50,13 @@ type ExpandedMetric = {
 };
 
 function Change({ stat, invert = false }: { stat: Stat; invert?: boolean }) {
-  if (!stat.prev) return <span className="change muted">No previous data</span>;
+  if (!stat.prev) return <span className="change muted"> {pulseT("No previous data")} </span>;
   const pct = Math.round(((stat.value - stat.prev) / stat.prev) * 100);
   const good = invert ? pct <= 0 : pct >= 0;
   return (
     <span className={`change ${good ? "up" : "down"}`}>
-      {pct >= 0 ? "▲" : "▼"} {Math.abs(pct)}% vs previous
-    </span>
+      {pct >= 0 ? "▲" : "▼"} {Math.abs(pct)} {pulseT("% vs previous")}
+</span>
   );
 }
 
@@ -121,7 +122,7 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
       setMetrics(Object.fromEntries(types.map((type, i) => [type, metricData[i]])));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load this website");
+      setError(err instanceof Error ? err.message : pulseT("Could not load this website"));
     } finally {
       setLoading(false);
     }
@@ -137,19 +138,19 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
       <div className="page-header">
         <div>
           <h1 style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-            {website ? website.name : "Website"}
+            {website ? website.name : pulseT("Website")}
             <span className="small" style={{ color: "var(--success-text)", fontWeight: 600 }}>
               <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#16a34a", marginRight: 6 }} />
-              {active} online
-            </span>
+              {active}  {pulseT("online")}
+</span>
           </h1>
-          <p>{website?.domain || "Overview"}</p>
+          <p>{website?.domain || pulseT("Overview")}</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <AnnotationsButton websiteId={websiteId} onChanged={load} />
           {website && !shareBasePath() && <ShareButton endpoint={`/api/websites/${websiteId}`} entityName={website.name} />}
           <DateRangePicker value={range} onChange={setRange} />
-          <Link prefetch={false} className="btn outline" href={shareBasePath() ? `${shareBasePath()}/realtime` : `/websites/${websiteId}/realtime`}><Radio size={16} /> Realtime</Link>
+          <Link prefetch={false} className="btn outline" href={shareBasePath() ? `${shareBasePath()}/realtime` : `/websites/${websiteId}/realtime`}><Radio size={16} />  {pulseT("Realtime")} </Link>
         </div>
       </div>
 
@@ -162,7 +163,7 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
           borderLeft: `3px solid ${anomaly.status === "spike" || anomaly.status === "drop" ? "var(--warn-text)" : "var(--border)"}`,
           background: "var(--sunken)", borderRadius: 8,
         }}>
-          {anomaly.note}
+          {pulseT(anomaly.note)}
         </p>
       )}
 
@@ -174,58 +175,58 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
           display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center",
         }}>
           <span>
-            <strong>{uptime.state === "down" ? "Site is down" : "Site is up"}</strong>
+            <strong>{uptime.state === "down" ? pulseT("Site is down") : pulseT("Site is up")}</strong>
             {uptime.currentDownSince
-              ? ` since ${formatDateTime(uptime.currentDownSince)}` : ""}
-            {` · ${downtimeText(uptime.downtime24hMinutes)} in the last 24 hours`}
-            {` · ${downtimeText(uptime.downtime30dMinutes)} in the last 30 days`}
-            {uptime.uptime30d !== null ? ` · ${uptime.uptime30d}% uptime over 30 days` : ""}
+              ? pulseT(" since {0}", [formatDateTime(uptime.currentDownSince)]) : ""}
+            {pulseT(" · {0} in the last 24 hours", [downtimeText(uptime.downtime24hMinutes)])}
+            {pulseT(" · {0} in the last 30 days", [downtimeText(uptime.downtime30dMinutes)])}
+            {uptime.uptime30d !== null ? pulseT(" · {0}% uptime over 30 days", [uptime.uptime30d]) : ""}
           </span>
           <Link prefetch={false} className="btn outline sm"
-            href={`/websites/${websiteId}/uptime`}>Uptime</Link>
+            href={`/websites/${websiteId}/uptime`}> {pulseT("Uptime")} </Link>
         </p>
       )}
 
       {error && (
         <div className="card empty">
           <p className="error-text">{error}</p>
-          <Button variant="outline" onClick={load}>Try again</Button>
+          <Button variant="outline" onClick={load}> {pulseT("Try again")} </Button>
         </div>
       )}
 
       {stats && (
-        <section className="metrics-bar" aria-label="Headline stats">
+        <section className="metrics-bar" aria-label={pulseT("Headline stats")}>
           <div className="metric-cell">
-            <div className="eyebrow">Visitors</div>
+            <div className="eyebrow"> {pulseT("Visitors")} </div>
             <div className="stat-value">{formatNumber(stats.visitors.value)}</div>
             <Change stat={stats.visitors} />
           </div>
           <div className="metric-cell">
-            <div className="eyebrow">Pageviews</div>
+            <div className="eyebrow"> {pulseT("Pageviews")} </div>
             <div className="stat-value">{formatNumber(stats.pageviews.value)}</div>
             <Change stat={stats.pageviews} />
           </div>
           <div className="metric-cell">
-            <div className="eyebrow">Visits</div>
+            <div className="eyebrow"> {pulseT("Visits")} </div>
             <div className="stat-value">{formatNumber(stats.visits.value)}</div>
             <Change stat={stats.visits} />
           </div>
           <div className="metric-cell">
-            <div className="eyebrow">Bounce rate</div>
+            <div className="eyebrow"> {pulseT("Bounce rate")} </div>
             <div className="stat-value">{bounceRate}%</div>
             <Change stat={{ value: bounceRate, prev: prevBounce }} invert />
           </div>
           <div className="metric-cell">
-            <div className="eyebrow">Visit duration</div>
+            <div className="eyebrow"> {pulseT("Visit duration")} </div>
             <div className="stat-value">{formatDuration(stats.totaltime.value)}</div>
             <Change stat={stats.totaltime} />
           </div>
         </section>
       )}
 
-      <section className="card" style={{ marginBottom: 16, padding: 24 }} aria-label="Traffic chart">
+      <section className="card" style={{ marginBottom: 16, padding: 24 }} aria-label={pulseT("Traffic chart")}>
         {loading && !series.length
-          ? <div className="empty">Loading chart</div>
+          ? <div className="empty"> {pulseT("Loading chart")} </div>
           : <TrafficChart data={series} annotations={annotations} />}
       </section>
 
@@ -237,7 +238,7 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
                 <button key={tab.type} role="tab" aria-selected={activeTabs[panel.key] === tab.type}
                   className={`tab ${activeTabs[panel.key] === tab.type ? "active" : ""}`}
                   onClick={() => setActiveTabs({ ...activeTabs, [panel.key]: tab.type })}>
-                  {tab.label}
+                  {pulseT(tab.label)}
                 </button>
               ))}
             </div>
@@ -260,40 +261,40 @@ export function OverviewView({ websiteId }: { websiteId: string }) {
                     );
                     setExpanded({ title: label, rows });
                   } catch {
-                    setError("Could not load the full breakdown");
+                    setError(pulseT("Could not load the full breakdown"));
                   }
                 }}>
-                View full breakdown
-              </button>
+                 {pulseT("View full breakdown")}
+</button>
             </div>
           </section>
         ))}
       </div>
 
-      <section className="card" style={{ marginTop: 16 }} aria-label="Weekly traffic pattern">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>When visitors come</h2>
+      <section className="card" style={{ marginTop: 16 }} aria-label={pulseT("Weekly traffic pattern")}>
+        <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("When visitors come")} </h2>
         <WeeklyHeat grid={weekly} />
       </section>
 
       {expanded && (
         <Dialog title={expanded.title} width={760} onClose={() => setExpanded(null)}
-          description="Ranked for the selected range and filters.">
+          description={pulseT("Ranked for the selected range and filters.")}>
           {!expanded.rows.length
-            ? <div className="empty">No data for this range</div>
+            ? <div className="empty"> {pulseT("No data for this range")} </div>
             : (
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>Name</th><th className="num">Pageviews</th><th className="num">Visitors</th>
-                      <th className="num">Visits</th><th className="num">Bounce rate</th>
-                      <th className="num">Visit duration</th><th className="num">Views per visit</th>
+                      <th> {pulseT("Name")} </th><th className="num"> {pulseT("Pageviews")} </th><th className="num"> {pulseT("Visitors")} </th>
+                      <th className="num"> {pulseT("Visits")} </th><th className="num"> {pulseT("Bounce rate")} </th>
+                      <th className="num"> {pulseT("Visit duration")} </th><th className="num"> {pulseT("Views per visit")} </th>
                     </tr>
                   </thead>
                   <tbody>
                     {expanded.rows.map((row) => (
                       <tr key={row.x}>
-                        <td>{row.x === "(none)" ? "Direct / none" : row.x}</td>
+                        <td>{row.x === "(none)" ? pulseT("Direct / none") : row.x}</td>
                         <td className="num">{formatNumber(row.y)}</td>
                         <td className="num">{formatNumber(row.visitors)}</td>
                         <td className="num">{formatNumber(row.visits)}</td>

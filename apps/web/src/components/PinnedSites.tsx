@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Pin, PinOff } from "lucide-react";
 import { api, type Website } from "@/lib/api";
@@ -65,7 +66,7 @@ export function PinnedSitesBar({ websites }: { websites: Website[] }) {
   );
   if (!pinnedSites.length) return null;
   return (
-    <nav aria-label="Pinned sites" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+    <nav aria-label={pulseT("Pinned sites")} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
       {pinnedSites.map((site) => (
         <a key={site.id} className="btn outline sm" href={`/websites/${site.id}`}>
           <Pin size={14} /> {site.name}

@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
 import { formatDateTime } from "@/i18n";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -143,7 +144,7 @@ export function FilterBar({ websiteId, filters, onChange }: {
     <div className="filter-bar" style={{ marginBottom: 16 }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-          <Filter size={16} /> Filters{active ? ` (${active})` : ""}
+          <Filter size={16} />  {pulseT("Filters")} {active ? ` (${active})` : ""}
         </Button>
         {filters.filters.map((f, i) => (
           <span key={`f-${i}`} className="chip">
@@ -156,7 +157,7 @@ export function FilterBar({ websiteId, filters, onChange }: {
         ))}
         {filters.propertyFilters.map((f, i) => (
           <span key={`p-${i}`} className="chip">
-            {f.scope === "event" ? "Event" : "Session"} property {f.key} {operatorLabel(f.operator)}{f.value ? ` ${f.value}` : ""}
+            {f.scope === "event" ? pulseT("Event") : pulseT("Session")}  {pulseT("property")} {f.key} {operatorLabel(f.operator)}{f.value ? ` ${f.value}` : ""}
             <button aria-label={`Remove ${f.key} filter`}
               onClick={() => onChange({ ...filters, propertyFilters: filters.propertyFilters.filter((_, j) => j !== i) })}>
               <X size={14} />
@@ -165,7 +166,7 @@ export function FilterBar({ websiteId, filters, onChange }: {
         ))}
         {filters.audiences.map((a) => (
           <span key={a.id} className="chip">
-            {a.type === "cohort" ? "Cohort" : "Segment"}: {a.name}
+            {a.type === "cohort" ? pulseT("Cohort") : pulseT("Segment")}: {a.name}
             <button aria-label={`Remove ${a.name}`}
               onClick={() => onChange({ ...filters, audiences: filters.audiences.filter((x) => x.id !== a.id) })}>
               <X size={14} />
@@ -173,29 +174,29 @@ export function FilterBar({ websiteId, filters, onChange }: {
           </span>
         ))}
         {active > 0 && (
-          <button className="btn quiet sm" onClick={() => onChange(emptyFilters)}>Clear all</button>
+          <button className="btn quiet sm" onClick={() => onChange(emptyFilters)}> {pulseT("Clear all")} </button>
         )}
       </div>
 
       {open && (
-        <Dialog title="Filters" description="Narrow this view by page, visitor, event property, session property, segment or cohort."
+        <Dialog title={pulseT("Filters")} description={pulseT("Narrow this view by page, visitor, event property, session property, segment or cohort.")}
           onClose={() => setOpen(false)} width={720}>
           <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 16 }}>
-            <span className="small muted">Match</span>
-            <CustomSelect label="Match mode" value={draft.match}
-              options={[{ value: "all", label: "All filters" }, { value: "any", label: "Any filter" }]}
+            <span className="small muted"> {pulseT("Match")} </span>
+            <CustomSelect label={pulseT("Match mode")} value={draft.match}
+              options={[{ value: "all", label: pulseT("All filters") }, { value: "any", label: pulseT("Any filter") }]}
               onChange={(v) => setDraft({ ...draft, match: v as "all" | "any" })} />
           </div>
 
-          <h3 className="filter-heading">Field filters</h3>
+          <h3 className="filter-heading"> {pulseT("Field filters")} </h3>
           {draft.filters.map((f, i) => (
             <div key={i} className="filter-row">
-              <CustomSelect label="Field" value={f.field} options={FIELD_OPTIONS}
+              <CustomSelect label={pulseT("Field")} value={f.field} options={pulseOptions(FIELD_OPTIONS)}
                 onChange={(v) => updateField(i, { field: v })} />
-              <CustomSelect label="Operator" value={f.operator} options={OPERATOR_OPTIONS}
+              <CustomSelect label={pulseT("Operator")} value={f.operator} options={pulseOptions(OPERATOR_OPTIONS)}
                 onChange={(v) => updateField(i, { operator: v })} />
               <div style={{ position: "relative", flex: 1, minWidth: 140 }}>
-                <input className="input" value={f.value} placeholder="Value" aria-label="Filter value"
+                <input className="input" value={f.value} placeholder={pulseT("Value")} aria-label={pulseT("Filter value")}
                   disabled={f.operator === "set" || f.operator === "not-set"}
                   onChange={(e) => { updateField(i, { value: e.target.value }); suggest(i, f.field, e.target.value); }} />
                 {(suggestions[i] || []).length > 0 && (
@@ -209,7 +210,7 @@ export function FilterBar({ websiteId, filters, onChange }: {
                   </div>
                 )}
               </div>
-              <button className="btn quiet sm" aria-label="Remove filter"
+              <button className="btn quiet sm" aria-label={pulseT("Remove filter")}
                 onClick={() => setDraft({ ...draft, filters: draft.filters.filter((_, j) => j !== i) })}>
                 <Trash2 size={16} />
               </button>
@@ -217,24 +218,24 @@ export function FilterBar({ websiteId, filters, onChange }: {
           ))}
           <Button variant="outline" size="sm"
             onClick={() => setDraft({ ...draft, filters: [...draft.filters, { field: "path", operator: "eq", value: "" }] })}>
-            <Plus size={16} /> Add field filter
-          </Button>
+            <Plus size={16} />  {pulseT("Add field filter")}
+</Button>
 
-          <h3 className="filter-heading">Property filters</h3>
+          <h3 className="filter-heading"> {pulseT("Property filters")} </h3>
           {draft.propertyFilters.map((f, i) => (
             <div key={i} className="filter-row">
-              <CustomSelect label="Property scope" value={f.scope}
-                options={[{ value: "event", label: "Event property" }, { value: "session", label: "Session property" }]}
+              <CustomSelect label={pulseT("Property scope")} value={f.scope}
+                options={[{ value: "event", label: pulseT("Event property") }, { value: "session", label: pulseT("Session property") }]}
                 onChange={(v) => updateProperty(i, { scope: v as "event" | "session" })} />
-              <input className="input" style={{ flex: 1, minWidth: 110 }} value={f.key} placeholder="Property name"
-                aria-label="Property name" onChange={(e) => updateProperty(i, { key: e.target.value })} />
-              <CustomSelect label="Operator" value={f.operator} options={PROPERTY_OPERATOR_OPTIONS}
+              <input className="input" style={{ flex: 1, minWidth: 110 }} value={f.key} placeholder={pulseT("Property name")}
+                aria-label={pulseT("Property name")} onChange={(e) => updateProperty(i, { key: e.target.value })} />
+              <CustomSelect label={pulseT("Operator")} value={f.operator} options={pulseOptions(PROPERTY_OPERATOR_OPTIONS)}
                 onChange={(v) => updateProperty(i, { operator: v })} />
-              <input className="input" style={{ flex: 1, minWidth: 110 }} value={f.value} placeholder="Value"
-                aria-label="Property value"
+              <input className="input" style={{ flex: 1, minWidth: 110 }} value={f.value} placeholder={pulseT("Value")}
+                aria-label={pulseT("Property value")}
                 disabled={["set", "not-set", "true", "false"].includes(f.operator)}
                 onChange={(e) => updateProperty(i, { value: e.target.value })} />
-              <button className="btn quiet sm" aria-label="Remove property filter"
+              <button className="btn quiet sm" aria-label={pulseT("Remove property filter")}
                 onClick={() => setDraft({ ...draft, propertyFilters: draft.propertyFilters.filter((_, j) => j !== i) })}>
                 <Trash2 size={16} />
               </button>
@@ -245,14 +246,14 @@ export function FilterBar({ websiteId, filters, onChange }: {
               ...draft,
               propertyFilters: [...draft.propertyFilters, { scope: "event", key: "", operator: "eq", value: "" }],
             })}>
-            <Plus size={16} /> Add property filter
-          </Button>
+            <Plus size={16} />  {pulseT("Add property filter")}
+</Button>
 
-          <h3 className="filter-heading">Segments and cohorts</h3>
+          <h3 className="filter-heading"> {pulseT("Segments and cohorts")} </h3>
           {audienceError && <p className="error-text" role="alert">{audienceError}</p>}
           {suggestError && <p className="error-text" role="alert">{suggestError}</p>}
           {!audiences.length
-            ? <p className="muted small">No saved segments or cohorts yet. Create them from the Audience menu.</p>
+            ? <p className="muted small"> {pulseT("No saved segments or cohorts yet. Create them from the Audience menu.")} </p>
             : (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {audiences.map((row) => {
@@ -261,7 +262,7 @@ export function FilterBar({ websiteId, filters, onChange }: {
                     <button key={row.id} type="button" aria-pressed={selected}
                       className={`btn sm ${selected ? "primary" : "outline"}`}
                       onClick={() => toggleAudience(row)}>
-                      {row.type === "cohort" ? "Cohort" : "Segment"}: {row.name}
+                      {row.type === "cohort" ? pulseT("Cohort") : pulseT("Segment")}: {row.name}
                     </button>
                   );
                 })}
@@ -269,7 +270,7 @@ export function FilterBar({ websiteId, filters, onChange }: {
             )}
 
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 20 }}>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}> {pulseT("Cancel")} </Button>
             <Button variant="primary" onClick={() => {
               onChange({
                 ...draft,
@@ -277,7 +278,7 @@ export function FilterBar({ websiteId, filters, onChange }: {
                 propertyFilters: draft.propertyFilters.filter((f) => f.key.trim()),
               });
               setOpen(false);
-            }}>Apply filters</Button>
+            }}> {pulseT("Apply filters")} </Button>
           </div>
         </Dialog>
       )}
@@ -290,17 +291,17 @@ export function Pagination({ page, pageSize, count, onPage }: {
 }) {
   const pages = Math.max(1, Math.ceil(count / pageSize));
   if (count <= pageSize) {
-    return <p className="muted small" style={{ margin: "12px 0 0" }}>{count.toLocaleString()} results</p>;
+    return <p className="muted small" style={{ margin: "12px 0 0" }}>{count.toLocaleString()}  {pulseT("results")} </p>;
   }
   return (
     <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12, flexWrap: "wrap" }}>
-      <span className="muted small">{count.toLocaleString()} results, page {page} of {pages}</span>
+      <span className="muted small">{count.toLocaleString()}  {pulseT("results, page")} {page} of {pages}</span>
       <span style={{ flex: 1 }} />
       <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        <ChevronLeft size={16} /> Previous
-      </Button>
+        <ChevronLeft size={16} />  {pulseT("Previous")}
+</Button>
       <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-        Next <ChevronRight size={16} />
+         {pulseT("Next")} <ChevronRight size={16} />
       </Button>
     </div>
   );
@@ -308,12 +309,12 @@ export function Pagination({ page, pageSize, count, onPage }: {
 
 export function StatCells({ cells }: { cells: { label: string; value: string; hint?: string }[] }) {
   return (
-    <section className="metrics-bar" style={{ "--stat-cols": cells.length } as React.CSSProperties} aria-label="Headline stats">
+    <section className="metrics-bar" style={{ "--stat-cols": cells.length } as React.CSSProperties} aria-label={pulseT("Headline stats")}>
       {cells.map((cell) => (
         <div className="metric-cell" key={cell.label}>
-          <div className="eyebrow">{cell.label}</div>
+          <div className="eyebrow">{pulseT(cell.label)}</div>
           <div className="stat-value">{cell.value}</div>
-          {cell.hint && <span className="muted small">{cell.hint}</span>}
+          {cell.hint && <span className="muted small">{pulseT(cell.hint)}</span>}
         </div>
       ))}
     </section>
@@ -324,7 +325,7 @@ export function BarSeries({ data, label, format }: {
   data: { x: string; value: number }[]; label: string; format?: (v: number) => string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
-  if (!data.length) return <div className="empty">No data for this range</div>;
+  if (!data.length) return <div className="empty"> {pulseT("No data for this range")} </div>;
   const width = 900; const height = 220;
   const fmtEarly = format || ((v: number) => v.toLocaleString());
   const padLeft = Math.max(44, fmtEarly(Math.max(...data.map((d) => d.value), 1)).length * 7.5 + 14);
@@ -379,7 +380,7 @@ export function BarSeries({ data, label, format }: {
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function WeeklyHeat({ grid }: { grid: { day: number; hour: number; pageviews: number; visitors: number }[] }) {
-  if (!grid.length) return <div className="empty">No data for this range</div>;
+  if (!grid.length) return <div className="empty"> {pulseT("No data for this range")} </div>;
   const max = Math.max(...grid.map((g) => g.pageviews), 1);
   return (
     <div style={{ overflowX: "auto" }}>
@@ -404,7 +405,7 @@ export function WeeklyHeat({ grid }: { grid: { day: number; hour: number; pagevi
           </Fragment>
         ))}
       </div>
-      <p className="muted small" style={{ marginBottom: 0 }}>Pageviews by weekday and hour. Darker means busier.</p>
+      <p className="muted small" style={{ marginBottom: 0 }}> {pulseT("Pageviews by weekday and hour. Darker means busier.")} </p>
     </div>
   );
 }

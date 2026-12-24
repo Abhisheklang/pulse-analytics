@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Mail, RefreshCw, Trash2 } from "lucide-react";
@@ -83,7 +84,7 @@ export function TeamInvites({ teamId, websites }: {
       setNote(mailNote(result.mailStatus));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not send the invitation");
+      setError(err instanceof Error ? err.message : pulseT("Could not send the invitation"));
     } finally {
       setBusy(false);
     }
@@ -98,7 +99,7 @@ export function TeamInvites({ teamId, websites }: {
       setNote(mailNote(result.mailStatus));
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not resend the invitation");
+      setError(err instanceof Error ? err.message : pulseT("Could not resend the invitation"));
     }
   };
 
@@ -108,7 +109,7 @@ export function TeamInvites({ teamId, websites }: {
       await api(`/api/teams/invites/${invite.id}`, { method: "DELETE" });
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not revoke the invitation");
+      setError(err instanceof Error ? err.message : pulseT("Could not revoke the invitation"));
     }
   };
 
@@ -131,14 +132,14 @@ export function TeamInvites({ teamId, websites }: {
                   {invite.websiteName ? ` · ${invite.websiteName}` : ""}
                   {" · "}{invite.status}
                   {invite.status === "pending"
-                    ? ` · expires ${new Date(invite.expiresAt).toLocaleDateString()}` : ""}
+                    ? pulseT(" · expires {0}", [new Date(invite.expiresAt).toLocaleDateString()]) : ""}
                 </span>
               </span>
               {(invite.status === "pending" || invite.status === "expired") && (
                 <>
                   <Button variant="outline" size="sm" onClick={() => resend(invite)}>
-                    <RefreshCw size={14} /> Resend
-                  </Button>
+                    <RefreshCw size={14} />  {pulseT("Resend")}
+</Button>
                   {invite.status === "pending" && (
                     <Button variant="quiet" size="sm" onClick={() => revoke(invite)}
                       aria-label={`Revoke invitation for ${invite.email}`}>
@@ -152,32 +153,31 @@ export function TeamInvites({ teamId, websites }: {
         </div>
       )}
 
-      <h3 style={{ fontSize: 15, margin: "0 0 8px" }}>Invite by email</h3>
+      <h3 style={{ fontSize: 15, margin: "0 0 8px" }}> {pulseT("Invite by email")} </h3>
       <div className="field" style={{ marginBottom: 10 }}>
-        <label htmlFor="invite-email">Email address</label>
+        <label htmlFor="invite-email"> {pulseT("Email address")} </label>
         <input id="invite-email" className="input" type="email" value={email}
-          placeholder="name@example.com" autoComplete="email"
+          placeholder={pulseT("name@example.com")} autoComplete="email"
           onChange={(event) => setEmail(event.target.value)} />
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
-        <CustomSelect label="Invite role" value={role} onChange={setRole}
+        <CustomSelect label={pulseT("Invite role")} value={role} onChange={setRole}
           options={teamId ? ROLE_OPTIONS : ROLE_OPTIONS.filter((o) => o.value === "guest")} />
         {role === "guest" && websites && websites.length > 0 && (
-          <CustomSelect label="Guest website" value={websiteId} onChange={setWebsiteId}
+          <CustomSelect label={pulseT("Guest website")} value={websiteId} onChange={setWebsiteId}
             options={websites.map((site) => ({
-              value: site.id, label: `Website: ${site.name}`,
+              value: site.id, label: pulseT("Website: {0}", [site.name]),
             }))} />
         )}
-        <CustomSelect label="Invite expiry" value={expiry} onChange={setExpiry}
-          options={EXPIRY_OPTIONS} />
+        <CustomSelect label={pulseT("Invite expiry")} value={expiry} onChange={setExpiry}
+          options={pulseOptions(EXPIRY_OPTIONS)} />
       </div>
       <p className="muted small" style={{ marginBottom: 12 }}>
-        A guest can view one website and nothing else in the team. Team roles
-        can see every website, link, pixel and board in the team.
-      </p>
+         {pulseT("A guest can view one website and nothing else in the team. Team roles can see every website, link, pixel and board in the team.")}
+</p>
       <Button variant="primary" onClick={send} disabled={busy || !email.trim()}>
-        <Mail size={16} /> Send invitation
-      </Button>
+        <Mail size={16} />  {pulseT("Send invitation")}
+</Button>
     </div>
   );
 }
@@ -206,7 +206,7 @@ export function AcceptInvite({ token }: { token: string }) {
         ? `You can now view ${result.websiteName || "the website"} in Pulse.`
         : `You have joined ${result.teamName || "the team"} in Pulse.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not accept the invitation");
+      setError(err instanceof Error ? err.message : pulseT("Could not accept the invitation"));
     } finally {
       setBusy(false);
     }
@@ -217,9 +217,9 @@ export function AcceptInvite({ token }: { token: string }) {
       <div className="login-wrap">
         <div className="login-card" style={{ textAlign: "center" }}>
           <Logo size={40} />
-          <h1 style={{ fontSize: 22 }}>This invitation link is incomplete</h1>
-          <p className="muted">Open the full link from the invitation email, or ask for a new invitation.</p>
-          <Link prefetch={false} className="btn primary" href="/login">Sign in to Pulse</Link>
+          <h1 style={{ fontSize: 22 }}> {pulseT("This invitation link is incomplete")} </h1>
+          <p className="muted"> {pulseT("Open the full link from the invitation email, or ask for a new invitation.")} </p>
+          <Link prefetch={false} className="btn primary" href="/login"> {pulseT("Sign in to Pulse")} </Link>
         </div>
       </div>
     );
@@ -229,38 +229,37 @@ export function AcceptInvite({ token }: { token: string }) {
     <div className="login-wrap">
       <div className="login-card">
         <Logo size={40} />
-        <h1 style={{ fontSize: 22 }}>Accept your invitation</h1>
+        <h1 style={{ fontSize: 22 }}> {pulseT("Accept your invitation")} </h1>
         {done ? (
           <>
             <p className="muted" role="status">{done}</p>
-            <Link prefetch={false} className="btn primary" href="/login">Sign in to Pulse</Link>
+            <Link prefetch={false} className="btn primary" href="/login"> {pulseT("Sign in to Pulse")} </Link>
           </>
         ) : (
           <>
             <p className="muted">
-              Already have a Pulse account? Sign in first, then open this link
-              again and accept. New here? Pick a username and password.
-            </p>
+               {pulseT("Already have a Pulse account? Sign in first, then open this link again and accept. New here? Pick a username and password.")}
+</p>
             {error && <p className="error-text" role="alert">{error}</p>}
             <div className="field" style={{ marginBottom: 10 }}>
-              <label htmlFor="invite-username">Username</label>
+              <label htmlFor="invite-username"> {pulseT("Username")} </label>
               <input id="invite-username" className="input" value={username}
                 autoComplete="username"
                 onChange={(event) => setUsername(event.target.value)} />
             </div>
             <div className="field" style={{ marginBottom: 14 }}>
-              <label htmlFor="invite-password">Password</label>
+              <label htmlFor="invite-password"> {pulseT("Password")} </label>
               <input id="invite-password" className="input" type="password" value={password}
                 autoComplete="new-password"
                 onChange={(event) => setPassword(event.target.value)} />
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <Button variant="primary" disabled={busy} onClick={() => accept(true)}>
-                Create account and accept
-              </Button>
+                 {pulseT("Create account and accept")}
+</Button>
               <Button variant="outline" disabled={busy} onClick={() => accept(false)}>
-                I am signed in, accept
-              </Button>
+                 {pulseT("I am signed in, accept")}
+</Button>
             </div>
           </>
         )}

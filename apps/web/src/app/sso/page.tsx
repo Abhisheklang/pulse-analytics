@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -18,7 +19,7 @@ export default function SsoPage() {
     window.history.replaceState(null, "", "/sso");
     if (!token) {
       setChecking(false);
-      setError("No sign-on token arrived with this link. Start again from your identity provider, or sign in with a username and password.");
+      setError(pulseT("No sign-on token arrived with this link. Start again from your identity provider, or sign in with a username and password."));
       return;
     }
     api<{ requiresTwoFactor?: boolean; partialToken?: string }>("/api/auth/sso", {
@@ -32,7 +33,7 @@ export default function SsoPage() {
       }
     }).catch((err) => {
       setChecking(false);
-      setError(err instanceof Error ? err.message : "Single sign-on did not work");
+      setError(err instanceof Error ? err.message : pulseT("Single sign-on did not work"));
     });
   }, [router]);
 
@@ -43,13 +44,13 @@ export default function SsoPage() {
           <Logo size={36} />
           <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-.01em" }}>pulse</span>
         </div>
-        <h1 style={{ fontSize: 24, margin: "0 0 8px" }}>Single sign-on</h1>
+        <h1 style={{ fontSize: 24, margin: "0 0 8px" }}> {pulseT("Single sign-on")} </h1>
         {checking ? (
-          <p className="muted" role="status">Checking your sign-on token</p>
+          <p className="muted" role="status"> {pulseT("Checking your sign-on token")} </p>
         ) : (
           <>
             <p className="muted" role="alert">{error}</p>
-            <Link className="btn primary" href="/login">Sign in with username and password</Link>
+            <Link className="btn primary" href="/login"> {pulseT("Sign in with username and password")} </Link>
           </>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { T } from "../../../i18n";
 import { prisma } from "@/server/db";
 import SharePage from "@/components/SharePage";
 
@@ -20,8 +21,8 @@ export default async function Page({ params, searchParams }: {
   if (!live) {
     return (
       <div className="card empty" style={{ margin: 24 }}>
-        This dashboard is not available for embedding.
-      </div>
+         <T text="This dashboard is not available for embedding." />
+</div>
     );
   }
   return <SharePage slug={slug} path={section ? [section] : []} embed />;

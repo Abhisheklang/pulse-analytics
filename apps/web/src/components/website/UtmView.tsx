@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { MetricList } from "@pulse/ui";
 import { api } from "@/lib/api";
@@ -26,7 +27,7 @@ export function UtmView({ websiteId }: { websiteId: string }) {
       setData(await api<Utm>(`/api/websites/${websiteId}/utm/metrics?${query}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load campaign data");
+      setError(err instanceof Error ? err.message : pulseT("Could not load campaign data"));
     }
   }, [websiteId, query, ready]);
 
@@ -36,19 +37,18 @@ export function UtmView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="UTM"
-        description="Campaign parameters from tagged links, ranked by pageviews for each parameter."
+      <ReportHeader websiteId={websiteId} title={pulseT("UTM")}
+        description={pulseT("Campaign parameters from tagged links, ranked by pageviews for each parameter.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters} />
       <LoadError error={error} onRetry={load} />
 
       {data && !anyData
         ? (
           <section className="card empty">
-            <p>No campaign-tagged visits in this range.</p>
+            <p> {pulseT("No campaign-tagged visits in this range.")} </p>
             <p className="small">
-              Add parameters such as utm_source and utm_campaign to links you share,
-              and the visits will show up here.
-            </p>
+               {pulseT("Add parameters such as utm_source and utm_campaign to links you share, and the visits will show up here.")}
+</p>
           </section>
         )
         : data && (
@@ -57,8 +57,8 @@ export function UtmView({ websiteId }: { websiteId: string }) {
               const rows = data[panel.key] || [];
               return (
                 <section key={panel.key} className="card" aria-label={panel.title}>
-                  <h2 style={{ fontSize: 16, margin: "0 0 2px" }}>{panel.title}</h2>
-                  <p className="muted small" style={{ marginTop: 0 }}>{panel.hint}</p>
+                  <h2 style={{ fontSize: 16, margin: "0 0 2px" }}>{pulseT(panel.title)}</h2>
+                  <p className="muted small" style={{ marginTop: 0 }}>{pulseT(panel.hint)}</p>
                   {rows.length ? (
                     <>
                       <PieChart label={`${panel.title} share`}
@@ -67,7 +67,7 @@ export function UtmView({ websiteId }: { websiteId: string }) {
                         <MetricList rows={rows.map((r) => ({ label: r.x, value: r.y }))} />
                       </div>
                     </>
-                  ) : <div className="empty">No values in this range</div>}
+                  ) : <div className="empty"> {pulseT("No values in this range")} </div>}
                 </section>
               );
             })}

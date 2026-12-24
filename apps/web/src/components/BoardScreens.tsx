@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -42,7 +43,7 @@ export function BoardsListPage() {
       ]);
       setBoards(list); setTeams(teamList); setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load boards");
+      setError(err instanceof Error ? err.message : pulseT("Could not load boards"));
     } finally {
       setLoading(false);
     }
@@ -70,7 +71,7 @@ export function BoardsListPage() {
       });
       router.push(`/boards/${board.id}/design`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create the board");
+      setError(err instanceof Error ? err.message : pulseT("Could not create the board"));
     }
   };
 
@@ -84,7 +85,7 @@ export function BoardsListPage() {
       setCloneOf(null);
       router.push(`/boards/${copy.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not clone the board");
+      setError(err instanceof Error ? err.message : pulseT("Could not clone the board"));
     }
   };
 
@@ -95,7 +96,7 @@ export function BoardsListPage() {
       setConfirmDelete(null);
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the board");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the board"));
     }
   };
 
@@ -109,37 +110,37 @@ export function BoardsListPage() {
     <>
       <div className="page-header">
         <div>
-          <h1>Boards</h1>
-          <p>Saved widget layouts over your websites, links and pixels.</p>
+          <h1> {pulseT("Boards")} </h1>
+          <p> {pulseT("Saved widget layouts over your websites, links and pixels.")} </p>
         </div>
-        <Button variant="primary" onClick={() => setAddOpen(true)}><Plus size={16} /> Add board</Button>
+        <Button variant="primary" onClick={() => setAddOpen(true)}><Plus size={16} />  {pulseT("Add board")} </Button>
       </div>
 
       <div className="toolbar">
         <div className="grow" style={{ position: "relative" }}>
           <Search size={16} style={{ position: "absolute", left: 12, top: 11, color: "var(--muted)" }} />
-          <input className="input" style={{ paddingLeft: 36 }} placeholder="Search boards"
-            value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search boards" />
+          <input className="input" style={{ paddingLeft: 36 }} placeholder={pulseT("Search boards")}
+            value={search} onChange={(e) => setSearch(e.target.value)} aria-label={pulseT("Search boards")} />
         </div>
-        <CustomSelect label="Sort boards" value={sort} onChange={setSort} options={[
-          { value: "name", label: "Sort by name" },
-          { value: "created", label: "Sort by newest" },
+        <CustomSelect label={pulseT("Sort boards")} value={sort} onChange={setSort} options={[
+          { value: "name", label: pulseT("Sort by name") },
+          { value: "created", label: pulseT("Sort by newest") },
         ]} />
-        <Button variant={view === "cards" ? "outline" : "quiet"} size="sm" onClick={() => setView("cards")} aria-label="Card view">
+        <Button variant={view === "cards" ? "outline" : "quiet"} size="sm" onClick={() => setView("cards")} aria-label={pulseT("Card view")}>
           <LayoutGrid size={16} />
         </Button>
-        <Button variant={view === "table" ? "outline" : "quiet"} size="sm" onClick={() => setView("table")} aria-label="Table view">
+        <Button variant={view === "table" ? "outline" : "quiet"} size="sm" onClick={() => setView("table")} aria-label={pulseT("Table view")}>
           <List size={16} />
         </Button>
       </div>
 
       {error && <p className="error-text" role="alert">{error}</p>}
-      {loading ? <div className="card empty">Loading boards</div>
+      {loading ? <div className="card empty"> {pulseT("Loading boards")} </div>
         : !visible.length ? (
           <div className="card empty">
-            {search ? <p>No boards match your search.</p> : (<>
-              <p>No boards yet.</p>
-              <Button variant="primary" onClick={() => setAddOpen(true)}><Plus size={16} /> Add your first board</Button>
+            {search ? <p> {pulseT("No boards match your search.")} </p> : (<>
+              <p> {pulseT("No boards yet.")} </p>
+              <Button variant="primary" onClick={() => setAddOpen(true)}><Plus size={16} />  {pulseT("Add your first board")} </Button>
             </>)}
           </div>
         ) : view === "cards" ? (
@@ -151,9 +152,9 @@ export function BoardsListPage() {
                     <strong style={{ display: "block" }}>{board.name}</strong>
                     <span className="muted small">
                       {BOARD_TYPE_OPTIONS.find((t) => t.value === board.type)?.label || board.type}
-                      {" · "}{ownerName(board)} · {widgetCount(board)} widgets
-                    </span>
-                    {board.description && <span className="muted small" style={{ display: "block", marginTop: 6 }}>{board.description}</span>}
+                      {" · "}{ownerName(board)} · {widgetCount(board)}  {pulseT("widgets")}
+</span>
+                    {board.description && <span className="muted small" style={{ display: "block", marginTop: 6 }}>{pulseT(board.description)}</span>}
                   </Link>
                   <span style={{ display: "flex", gap: 4, height: "fit-content" }}>
                     <Link prefetch={false} className="btn quiet sm" href={`/boards/${board.id}/design`} aria-label={`Design ${board.name}`}>
@@ -170,7 +171,7 @@ export function BoardsListPage() {
                   </span>
                 </div>
                 <p className="muted small" style={{ marginBottom: 0 }}>
-                  Created {new Date(board.createdAt).toLocaleDateString()}
+                   {pulseT("Created")} {new Date(board.createdAt).toLocaleDateString()}
                 </p>
               </div>
             ))}
@@ -178,7 +179,7 @@ export function BoardsListPage() {
         ) : (
           <div className="card table-wrap">
             <table className="data-table">
-              <thead><tr><th>Name</th><th>Type</th><th>Owner</th><th className="num">Widgets</th><th>Created</th><th /></tr></thead>
+              <thead><tr><th> {pulseT("Name")} </th><th> {pulseT("Type")} </th><th> {pulseT("Owner")} </th><th className="num"> {pulseT("Widgets")} </th><th> {pulseT("Created")} </th><th /></tr></thead>
               <tbody>
                 {visible.map((board) => (
                   <tr key={board.id}>
@@ -200,60 +201,60 @@ export function BoardsListPage() {
         )}
 
       {addOpen && (
-        <Dialog title="Add board" onClose={() => setAddOpen(false)}>
+        <Dialog title={pulseT("Add board")} onClose={() => setAddOpen(false)}>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="board-name">Name</label>
+            <label htmlFor="board-name"> {pulseT("Name")} </label>
             <input id="board-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="field" style={{ marginBottom: 12 }}>
-            <label htmlFor="board-description">Description</label>
+            <label htmlFor="board-description"> {pulseT("Description")} </label>
             <input id="board-description" className="input" value={description}
               onChange={(e) => setDescription(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
             <div className="field">
-              <span className="field-label">Board type</span>
-              <CustomSelect label="Board type" value={type} onChange={setType} options={BOARD_TYPE_OPTIONS} />
+              <span className="field-label"> {pulseT("Board type")} </span>
+              <CustomSelect label={pulseT("Board type")} value={type} onChange={setType} options={pulseOptions(BOARD_TYPE_OPTIONS)} />
             </div>
             {teams.length > 0 && (
               <div className="field">
-                <span className="field-label">Owner</span>
-                <CustomSelect label="Owner" value={teamId} onChange={setTeamId} options={[
-                  { value: "personal", label: "Personal" },
+                <span className="field-label"> {pulseT("Owner")} </span>
+                <CustomSelect label={pulseT("Owner")} value={teamId} onChange={setTeamId} options={[
+                  { value: "personal", label: pulseT("Personal") },
                   ...teams.map((team) => ({ value: team.id, label: team.name })),
                 ]} />
               </div>
             )}
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setAddOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={create}>Create and design</Button>
+            <Button variant="outline" onClick={() => setAddOpen(false)}> {pulseT("Cancel")} </Button>
+            <Button variant="primary" onClick={create}> {pulseT("Create and design")} </Button>
           </div>
         </Dialog>
       )}
 
       {cloneOf && (
-        <Dialog title="Clone board" description={`A copy of ${cloneOf.name}, owned by you.`}
+        <Dialog title={pulseT("Clone board")} description={`A copy of ${cloneOf.name}, owned by you.`}
           onClose={() => setCloneOf(null)}>
           <div className="field" style={{ marginBottom: 16 }}>
-            <label htmlFor="clone-name">Name</label>
+            <label htmlFor="clone-name"> {pulseT("Name")} </label>
             <input id="clone-name" className="input" value={cloneName}
               onChange={(e) => setCloneName(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setCloneOf(null)}>Cancel</Button>
-            <Button variant="primary" onClick={clone}>Clone board</Button>
+            <Button variant="outline" onClick={() => setCloneOf(null)}> {pulseT("Cancel")} </Button>
+            <Button variant="primary" onClick={clone}> {pulseT("Clone board")} </Button>
           </div>
         </Dialog>
       )}
 
       {confirmDelete && (
         <Dialog title={`Delete ${confirmDelete.name}?`}
-          description="The board and its share links will stop working."
+          description={pulseT("The board and its share links will stop working.")}
           onClose={() => setConfirmDelete(null)}>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setConfirmDelete(null)}>Cancel</Button>
-            <Button variant="danger" onClick={remove}>Delete board</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(null)}> {pulseT("Cancel")} </Button>
+            <Button variant="danger" onClick={remove}> {pulseT("Delete board")} </Button>
           </div>
         </Dialog>
       )}
@@ -271,7 +272,7 @@ export function BoardViewPage({ boardId }: { boardId: string }) {
 
   useEffect(() => {
     api<Board>(`/api/boards/${boardId}`).then(setBoard)
-      .catch((err) => setError(err instanceof Error ? err.message : "Could not load this board"));
+      .catch((err) => setError(err instanceof Error ? err.message : pulseT("Could not load this board")));
   }, [boardId]);
 
   const clone = async () => {
@@ -281,7 +282,7 @@ export function BoardViewPage({ boardId }: { boardId: string }) {
       });
       router.push(`/boards/${copy.id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not clone the board");
+      setError(err instanceof Error ? err.message : pulseT("Could not clone the board"));
     }
   };
 
@@ -289,35 +290,35 @@ export function BoardViewPage({ boardId }: { boardId: string }) {
     <>
       <div className="page-header">
         <div>
-          <h1>{board ? board.name : "Board"}</h1>
-          <p>{board?.description || (board ? `${board.type} board` : "")}</p>
+          <h1>{board ? board.name : pulseT("Board")}</h1>
+          <p>{board?.description || (board ? pulseT("{0} board", [board.type]) : "")}</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <DateRangePicker value={range} onChange={setRange} />
           {board && <ShareButton endpoint={`/api/boards/${boardId}`} entityName={board.name} />}
           <Button variant="outline" onClick={() => { setCloneName(board ? `${board.name} copy` : ""); setCloneOpen(true); }}>
-            <Copy size={16} /> Clone
-          </Button>
+            <Copy size={16} />  {pulseT("Clone")}
+</Button>
           <Link prefetch={false} className="btn outline" href={`/boards/${boardId}/edit`}>
-            <Pencil size={16} /> Edit
-          </Link>
-          <Link prefetch={false} className="btn primary" href={`/boards/${boardId}/design`}>Design</Link>
+            <Pencil size={16} />  {pulseT("Edit")}
+</Link>
+          <Link prefetch={false} className="btn primary" href={`/boards/${boardId}/design`}> {pulseT("Design")} </Link>
         </div>
       </div>
       {error && <div className="card empty"><p className="error-text">{error}</p></div>}
       {board
         ? <BoardGrid layout={board.parameters} range={range} />
-        : !error && <div className="card empty">Loading board</div>}
+        : !error && <div className="card empty"> {pulseT("Loading board")} </div>}
       {cloneOpen && (
-        <Dialog title="Clone board" onClose={() => setCloneOpen(false)}>
+        <Dialog title={pulseT("Clone board")} onClose={() => setCloneOpen(false)}>
           <div className="field" style={{ marginBottom: 16 }}>
-            <label htmlFor="clone-name">Name</label>
+            <label htmlFor="clone-name"> {pulseT("Name")} </label>
             <input id="clone-name" className="input" value={cloneName}
               onChange={(e) => setCloneName(e.target.value)} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setCloneOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={clone}>Clone board</Button>
+            <Button variant="outline" onClick={() => setCloneOpen(false)}> {pulseT("Cancel")} </Button>
+            <Button variant="primary" onClick={clone}> {pulseT("Clone board")} </Button>
           </div>
         </Dialog>
       )}
@@ -343,9 +344,9 @@ export function BoardEditorPage({ boardId, mode }: { boardId: string; mode: "des
     api<Board>(`/api/boards/${boardId}`).then((row) => {
       setBoard(row); setLayout(row.parameters); setName(row.name);
       setDescription(row.description || ""); setType(row.type);
-    }).catch((err) => setError(err instanceof Error ? err.message : "Could not load this board"));
+    }).catch((err) => setError(err instanceof Error ? err.message : pulseT("Could not load this board")));
     loadEntities().then(setEntities).catch((err) => setError(
-      `Websites, links and pixels for widgets could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
+      pulseT("Websites, links and pixels for widgets could not be loaded: {0}", [err instanceof Error ? err.message : "the server did not answer"])));
   }, [boardId]);
 
   const save = async () => {
@@ -358,7 +359,7 @@ export function BoardEditorPage({ boardId, mode }: { boardId: string; mode: "des
       setBoard(updated);
       router.push(`/boards/${boardId}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the board");
+      setError(err instanceof Error ? err.message : pulseT("Could not save the board"));
     } finally {
       setSaving(false);
     }
@@ -368,41 +369,41 @@ export function BoardEditorPage({ boardId, mode }: { boardId: string; mode: "des
     <>
       <div className="page-header">
         <div>
-          <h1>{mode === "design" ? "Design board" : "Edit board"}</h1>
-          <p>{board?.name}{dirty ? " · Unsaved changes" : ""}</p>
+          <h1>{mode === "design" ? pulseT("Design board") : pulseT("Edit board")}</h1>
+          <p>{board?.name}{dirty ? pulseT(" · Unsaved changes") : ""}</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <DateRangePicker value={range} onChange={setRange} />
-          <Button variant="outline" onClick={() => router.push(`/boards/${boardId}`)}>Cancel</Button>
+          <Button variant="outline" onClick={() => router.push(`/boards/${boardId}`)}> {pulseT("Cancel")} </Button>
           <Button variant="primary" disabled={saving || !board} onClick={save}>
-            {saving ? "Saving" : "Save board"}
+            {saving ? pulseT("Saving") : pulseT("Save board")}
           </Button>
         </div>
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
-      {!board ? <div className="card empty">Loading board</div> : (
+      {!board ? <div className="card empty"> {pulseT("Loading board")} </div> : (
         <>
           {mode === "edit" && (
             <div className="grid-2" style={{ marginBottom: 16 }}>
               <section className="card">
-                <h2 style={{ fontSize: 16, marginTop: 0 }}>Board settings</h2>
+                <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Board settings")} </h2>
                 <div className="field" style={{ marginBottom: 12 }}>
-                  <label htmlFor="board-edit-name">Name</label>
+                  <label htmlFor="board-edit-name"> {pulseT("Name")} </label>
                   <input id="board-edit-name" className="input" value={name}
                     onChange={(e) => setName(e.target.value)} />
                 </div>
                 <div className="field" style={{ marginBottom: 12 }}>
-                  <label htmlFor="board-edit-description">Description</label>
+                  <label htmlFor="board-edit-description"> {pulseT("Description")} </label>
                   <input id="board-edit-description" className="input" value={description}
                     onChange={(e) => setDescription(e.target.value)} />
                 </div>
                 <div className="field">
-                  <span className="field-label">Board type</span>
-                  <CustomSelect label="Board type" value={type} onChange={setType} options={BOARD_TYPE_OPTIONS} />
+                  <span className="field-label"> {pulseT("Board type")} </span>
+                  <CustomSelect label={pulseT("Board type")} value={type} onChange={setType} options={pulseOptions(BOARD_TYPE_OPTIONS)} />
                 </div>
               </section>
               <section className="card">
-                <h2 style={{ fontSize: 16, marginTop: 0 }}>Share links</h2>
+                <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Share links")} </h2>
                 <ShareManager endpoint={`/api/boards/${boardId}`} entityName={board.name} />
               </section>
             </div>
@@ -421,7 +422,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     api<{ layout: BoardLayout }>("/api/dashboard").then((row) => setLayout(row.layout))
-      .catch((err) => setError(err instanceof Error ? err.message : "Could not load your dashboard"));
+      .catch((err) => setError(err instanceof Error ? err.message : pulseT("Could not load your dashboard")));
   }, []);
 
   const empty = !layout?.rows?.some((row) => row.columns.some((c) => c.widget));
@@ -430,20 +431,20 @@ export function DashboardPage() {
     <>
       <div className="page-header">
         <div>
-          <h1>Dashboard</h1>
-          <p>Your home view across websites, links and pixels.</p>
+          <h1> {pulseT("Dashboard")} </h1>
+          <p> {pulseT("Your home view across websites, links and pixels.")} </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <DateRangePicker value={range} onChange={setRange} />
-          <Link prefetch={false} className="btn primary" href="/dashboard/edit">Design</Link>
+          <Link prefetch={false} className="btn primary" href="/dashboard/edit"> {pulseT("Design")} </Link>
         </div>
       </div>
       {error && <div className="card empty"><p className="error-text">{error}</p></div>}
-      {!layout && !error && <div className="card empty">Loading dashboard</div>}
+      {!layout && !error && <div className="card empty"> {pulseT("Loading dashboard")} </div>}
       {layout && empty && (
         <div className="card empty">
-          <p>Your dashboard is empty. Design it with the widgets you check most.</p>
-          <Link prefetch={false} className="btn primary" href="/dashboard/edit">Design your dashboard</Link>
+          <p> {pulseT("Your dashboard is empty. Design it with the widgets you check most.")} </p>
+          <Link prefetch={false} className="btn primary" href="/dashboard/edit"> {pulseT("Design your dashboard")} </Link>
         </div>
       )}
       {layout && !empty && <BoardGrid layout={layout} range={range} />}
@@ -464,9 +465,9 @@ export function DashboardEditorPage() {
     api<{ layout: BoardLayout }>("/api/dashboard").then((row) => {
       setLayout(row.layout?.rows?.length ? row.layout : { rows: [{ id: "r1", columns: [{ id: "c1", width: 12, widget: null }] }] });
       setLoaded(true);
-    }).catch((err) => setError(err instanceof Error ? err.message : "Could not load your dashboard"));
+    }).catch((err) => setError(err instanceof Error ? err.message : pulseT("Could not load your dashboard")));
     loadEntities().then(setEntities).catch((err) => setError(
-      `Websites, links and pixels for widgets could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}`));
+      pulseT("Websites, links and pixels for widgets could not be loaded: {0}", [err instanceof Error ? err.message : "the server did not answer"])));
   }, []);
 
   const save = async () => {
@@ -475,7 +476,7 @@ export function DashboardEditorPage() {
       await api("/api/dashboard", { method: "POST", body: JSON.stringify({ layout }) });
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save your dashboard");
+      setError(err instanceof Error ? err.message : pulseT("Could not save your dashboard"));
     } finally {
       setSaving(false);
     }
@@ -485,21 +486,21 @@ export function DashboardEditorPage() {
     <>
       <div className="page-header">
         <div>
-          <h1>Design dashboard</h1>
-          <p>Add rows and columns, then pick a widget for each column.</p>
+          <h1> {pulseT("Design dashboard")} </h1>
+          <p> {pulseT("Add rows and columns, then pick a widget for each column.")} </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <DateRangePicker value={range} onChange={setRange} />
-          <Button variant="outline" onClick={() => router.push("/dashboard")}>Cancel</Button>
+          <Button variant="outline" onClick={() => router.push("/dashboard")}> {pulseT("Cancel")} </Button>
           <Button variant="primary" disabled={saving || !loaded} onClick={save}>
-            {saving ? "Saving" : "Save dashboard"}
+            {saving ? pulseT("Saving") : pulseT("Save dashboard")}
           </Button>
         </div>
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
       {loaded
         ? <BoardEditor layout={layout} onChange={setLayout} entities={entities} range={range} />
-        : <div className="card empty">Loading dashboard</div>}
+        : <div className="card empty"> {pulseT("Loading dashboard")} </div>}
     </>
   );
 }

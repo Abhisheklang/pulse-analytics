@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { Plus, SlidersHorizontal, X } from "lucide-react";
 import { Button, Dialog } from "@pulse/ui";
@@ -32,7 +33,7 @@ export function BreakdownView({ websiteId }: { websiteId: string }) {
       ));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load the breakdown");
+      setError(err instanceof Error ? err.message : pulseT("Could not load the breakdown"));
     }
   }, [websiteId, query, ready, fields]);
 
@@ -51,13 +52,13 @@ export function BreakdownView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="Breakdown"
-        description="Group traffic by up to four fields at once, for example page by country by device."
+      <ReportHeader websiteId={websiteId} title={pulseT("Breakdown")}
+        description={pulseT("Group traffic by up to four fields at once, for example page by country by device.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters}
         actions={(
           <Button variant="outline" onClick={() => { setDraft(fields); setPickerOpen(true); }}>
-            <SlidersHorizontal size={16} /> Choose fields
-          </Button>
+            <SlidersHorizontal size={16} />  {pulseT("Choose fields")}
+</Button>
         )} />
       <LoadError error={error} onRetry={load} />
 
@@ -75,31 +76,31 @@ export function BreakdownView({ websiteId }: { websiteId: string }) {
         ))}
         {fields.length < 4 && (
           <button className="btn quiet sm" onClick={() => { setDraft(fields); setPickerOpen(true); }}>
-            <Plus size={14} /> Add field
-          </button>
+            <Plus size={14} />  {pulseT("Add field")}
+</button>
         )}
       </div>
 
-      <section className="card" aria-label="Breakdown table">
+      <section className="card" aria-label={pulseT("Breakdown table")}>
         {!data || !data.rows.length
-          ? <div className="empty">No data for this range and fields</div>
+          ? <div className="empty"> {pulseT("No data for this range and fields")} </div>
           : (
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
                   <tr>
                     {data.fields.map((field) => <th key={field}>{labelFor(field)}</th>)}
-                    <th className="num">Pageviews</th>
-                    <th className="num">Events</th>
-                    <th className="num">Visitors</th>
-                    <th className="num">Visits</th>
+                    <th className="num"> {pulseT("Pageviews")} </th>
+                    <th className="num"> {pulseT("Events")} </th>
+                    <th className="num"> {pulseT("Visitors")} </th>
+                    <th className="num"> {pulseT("Visits")} </th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.rows.map((row, i) => (
                     <tr key={i}>
                       {row.values.map((value, j) => (
-                        <td key={j}>{value === "(none)" ? "Direct / none" : value}</td>
+                        <td key={j}>{value === "(none)" ? pulseT("Direct / none") : value}</td>
                       ))}
                       <td className="num">{formatNumber(row.pageviews)}</td>
                       <td className="num">{formatNumber(row.events)}</td>
@@ -113,14 +114,14 @@ export function BreakdownView({ websiteId }: { websiteId: string }) {
           )}
         {data && data.rows.length > 0 && (
           <p className="muted small" style={{ marginBottom: 0 }}>
-            Showing the top {formatNumber(data.rows.length)} combinations by pageviews.
-          </p>
+             {pulseT("Showing the top")} {formatNumber(data.rows.length)}  {pulseT("combinations by pageviews.")}
+</p>
         )}
       </section>
 
       {pickerOpen && (
-        <Dialog title="Choose breakdown fields" width={560} onClose={() => setPickerOpen(false)}
-          description="Pick up to four fields. Order matters: rows group by the first field, then the next.">
+        <Dialog title={pulseT("Choose breakdown fields")} width={560} onClose={() => setPickerOpen(false)}
+          description={pulseT("Pick up to four fields. Order matters: rows group by the first field, then the next.")}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {allFields.map((field) => {
               const selected = draft.includes(field.value);
@@ -128,20 +129,20 @@ export function BreakdownView({ websiteId }: { websiteId: string }) {
                 <button key={field.value} type="button" aria-pressed={selected}
                   className={`btn sm ${selected ? "primary" : "outline"}`}
                   onClick={() => toggleDraft(field.value)}>
-                  {selected ? `${draft.indexOf(field.value) + 1}. ` : ""}{field.label}
+                  {selected ? `${draft.indexOf(field.value) + 1}. ` : ""}{pulseT(field.label)}
                 </button>
               );
             })}
           </div>
           <p className="muted small">
-            {draft.length ? `Selected: ${draft.map(labelFor).join(", ")}` : "Pick at least one field."}
+            {draft.length ? pulseT("Selected: {0}", [draft.map(labelFor).join(", ")]) : pulseT("Pick at least one field.")}
           </p>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-            <Button variant="outline" onClick={() => setPickerOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setPickerOpen(false)}> {pulseT("Cancel")} </Button>
             <Button variant="primary" disabled={!draft.length}
               onClick={() => { setFields(draft); setPickerOpen(false); }}>
-              Apply fields
-            </Button>
+               {pulseT("Apply fields")}
+</Button>
           </div>
         </Dialog>
       )}

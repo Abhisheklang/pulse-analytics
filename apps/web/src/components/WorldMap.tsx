@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { formatNumber } from "@/lib/api";
@@ -34,19 +35,19 @@ export default function WorldMap({ rows }: { rows: { x: string; y: number }[] })
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
         <span className="muted small" style={{ flex: 1 }}>
-          {hover || "One tile per country, shaded by pageviews."}
+          {hover || pulseT("One tile per country, shaded by pageviews.")}
         </span>
-        <button type="button" className="btn quiet sm" aria-label="Zoom map out"
+        <button type="button" className="btn quiet sm" aria-label={pulseT("Zoom map out")}
           onClick={() => setZoom((z) => Math.max(1, Math.round((z - 0.5) * 10) / 10))}>
           <Minus size={14} />
         </button>
-        <button type="button" className="btn quiet sm" aria-label="Zoom map in"
+        <button type="button" className="btn quiet sm" aria-label={pulseT("Zoom map in")}
           onClick={() => setZoom((z) => Math.min(3, Math.round((z + 0.5) * 10) / 10))}>
           <Plus size={14} />
         </button>
       </div>
       <div style={{ overflow: "auto" }}>
-        <svg role="img" aria-label="Country map"
+        <svg role="img" aria-label={pulseT("Country map")}
           viewBox={`0 0 ${width} ${height}`}
           style={{ display: "block", width: `${zoom * 100}%`, height: "auto", maxWidth: "none" }}>
           {Object.entries(TILES).map(([code, [col, row]]) => {
@@ -64,19 +65,19 @@ export default function WorldMap({ rows }: { rows: { x: string; y: number }[] })
                   fill={value && strength > 0.55 ? "#fff" : "var(--muted)"}>
                   {code}
                 </text>
-                <title>{`${code}: ${formatNumber(value)} pageviews`}</title>
+                <title>{pulseT("{0}: {1} pageviews", [code, formatNumber(value)])}</title>
               </g>
             );
           })}
         </svg>
       </div>
       <p className="sr-only">
-        Top countries by pageviews: {[...rows].sort((a, b) => b.y - a.y).slice(0, 10)
-          .map((row) => `${row.x} ${formatNumber(row.y)}`).join(", ") || "none yet"}.
+         {pulseT("Top countries by pageviews:")} {[...rows].sort((a, b) => b.y - a.y).slice(0, 10)
+          .map((row) => `${row.x} ${formatNumber(row.y)}`).join(", ") || pulseT("none yet")}.
       </p>
       {unmapped.length > 0 && (
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Also seen: {unmapped.map((row) => `${row.x} (${formatNumber(row.y)})`).join(", ")}
+           {pulseT("Also seen:")} {unmapped.map((row) => `${row.x} (${formatNumber(row.y)})`).join(", ")}
         </p>
       )}
     </div>

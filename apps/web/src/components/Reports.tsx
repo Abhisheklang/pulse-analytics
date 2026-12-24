@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, DateRangePicker, Dialog } from "@pulse/ui";
@@ -64,7 +65,7 @@ const PIE_COLORS = ["var(--chart-primary)", "var(--chart-secondary)", "#0ea5e9",
 
 export function PieChart({ rows, label }: { rows: { label: string; value: number }[]; label: string }) {
   const total = rows.reduce((a, r) => a + r.value, 0);
-  if (!total) return <div className="empty">No data for this range</div>;
+  if (!total) return <div className="empty"> {pulseT("No data for this range")} </div>;
   const size = 150; const radius = 62; const center = size / 2;
   let angle = -Math.PI / 2;
   const slices = rows.slice(0, 8).map((row, i) => {
@@ -84,7 +85,7 @@ export function PieChart({ rows, label }: { rows: { label: string; value: number
         role="img" aria-label={label}>
         {slices.map((slice) => (
           <path key={slice.label} d={slice.path} fill={slice.color} stroke="var(--surface)" strokeWidth="2">
-            <title>{slice.label}: {formatNumber(slice.value)}</title>
+            <title>{pulseT(slice.label)}: {formatNumber(slice.value)}</title>
           </path>
         ))}
       </svg>
@@ -93,7 +94,7 @@ export function PieChart({ rows, label }: { rows: { label: string; value: number
           <div key={slice.label} style={{ display: "flex", gap: 8, alignItems: "center", padding: "3px 0" }}>
             <span style={{ width: 10, height: 10, borderRadius: 3, background: slice.color, flex: "none" }} />
             <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-              title={slice.label}>{slice.label}</span>
+              title={slice.label}>{pulseT(slice.label)}</span>
             <span className="muted small">{Math.round((slice.value / total) * 100)}%</span>
             <strong>{formatNumber(slice.value)}</strong>
           </div>
@@ -134,14 +135,14 @@ export function DayPicker({ value, onChange, label }: {
   return (
     <div role="group" aria-label={label || "Pick a day"} style={{ border: "1px solid var(--border)", borderRadius: 12, padding: 12, maxWidth: 340 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <button type="button" className="btn quiet sm" aria-label="Previous month"
+        <button type="button" className="btn quiet sm" aria-label={pulseT("Previous month")}
           onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}>
           <ChevronLeft size={16} />
         </button>
         <strong style={{ fontSize: 14 }}>
           {cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
         </strong>
-        <button type="button" className="btn quiet sm" aria-label="Next month"
+        <button type="button" className="btn quiet sm" aria-label={pulseT("Next month")}
           onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}>
           <ChevronRight size={16} />
         </button>
@@ -183,7 +184,7 @@ export function AnnotationsButton({ websiteId, onChanged }: {
       setRows(await api<Annotation[]>(`/api/websites/${websiteId}/annotations`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load annotations");
+      setError(err instanceof Error ? err.message : pulseT("Could not load annotations"));
     }
   }, [websiteId]);
 
@@ -207,7 +208,7 @@ export function AnnotationsButton({ websiteId, onChanged }: {
       await load();
       onChanged?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save the annotation");
+      setError(err instanceof Error ? err.message : pulseT("Could not save the annotation"));
     } finally {
       setBusy(false);
     }
@@ -220,7 +221,7 @@ export function AnnotationsButton({ websiteId, onChanged }: {
       await load();
       onChanged?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete the annotation");
+      setError(err instanceof Error ? err.message : pulseT("Could not delete the annotation"));
     } finally {
       setBusy(false);
     }
@@ -229,14 +230,14 @@ export function AnnotationsButton({ websiteId, onChanged }: {
   return (
     <>
       <Button variant="outline" className="annotations-btn" onClick={() => setOpen(true)}>
-        <NotebookPen size={16} /> Annotations
-      </Button>
+        <NotebookPen size={16} />  {pulseT("Annotations")}
+</Button>
       {open && (
-        <Dialog title="Annotations" width={640} onClose={() => setOpen(false)}
-          description="Dated notes shown as markers on the traffic chart, for launches, campaigns and changes.">
+        <Dialog title={pulseT("Annotations")} width={640} onClose={() => setOpen(false)}
+          description={pulseT("Dated notes shown as markers on the traffic chart, for launches, campaigns and changes.")}>
           {error && <p className="error-text" role="alert">{error}</p>}
           {!rows.length && !adding
-            ? <div className="empty">No annotations yet. Add the first note below.</div>
+            ? <div className="empty"> {pulseT("No annotations yet. Add the first note below.")} </div>
             : (
               <div style={{ marginBottom: 16 }}>
                 {rows.map((row) => (
@@ -261,26 +262,26 @@ export function AnnotationsButton({ websiteId, onChanged }: {
           {(adding || editing) ? (
             <div>
               <div className="field" style={{ marginBottom: 12 }}>
-                <span className="field-label">Date</span>
+                <span className="field-label"> {pulseT("Date")} </span>
                 <DayPicker value={date} onChange={setDate} />
               </div>
               <div className="field" style={{ marginBottom: 12 }}>
-                <label htmlFor="annotation-note">Note</label>
+                <label htmlFor="annotation-note"> {pulseT("Note")} </label>
                 <input id="annotation-note" className="input" value={note} maxLength={500}
-                  placeholder="What happened on this day?"
+                  placeholder={pulseT("What happened on this day?")}
                   onChange={(e) => setNote(e.target.value)} />
               </div>
               <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
                 <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }}>
-                  Cancel
-                </Button>
+                   {pulseT("Cancel")}
+</Button>
                 <Button variant="primary" disabled={busy || !note.trim()} onClick={save}>
-                  {editing ? "Save changes" : "Add annotation"}
+                  {editing ? pulseT("Save changes") : pulseT("Add annotation")}
                 </Button>
               </div>
             </div>
           ) : (
-            <Button variant="primary" onClick={startAdd}><Plus size={16} /> Add annotation</Button>
+            <Button variant="primary" onClick={startAdd}><Plus size={16} />  {pulseT("Add annotation")} </Button>
           )}
         </Dialog>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../../i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -48,7 +49,7 @@ export default function TwoFactorLoginPage() {
       window.sessionStorage.removeItem("pulse_partial_token");
       router.push("/websites");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "That code did not work");
+      setError(err instanceof Error ? err.message : pulseT("That code did not work"));
       setDigits(["", "", "", "", "", ""]);
       inputs.current[0]?.focus();
       setBusy(false);
@@ -75,7 +76,7 @@ export default function TwoFactorLoginPage() {
     if (next.every(Boolean)) submit(next.join(""));
   };
 
-  if (!ready) return <main className="login-wrap"><div className="muted">Loading</div></main>;
+  if (!ready) return <main className="login-wrap"><div className="muted"> {pulseT("Loading")} </div></main>;
 
   return (
     <main className="login-wrap">
@@ -84,29 +85,29 @@ export default function TwoFactorLoginPage() {
           <Logo size={36} />
           <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-.01em" }}>pulse</span>
         </div>
-        <h1 style={{ fontSize: 24, margin: "0 0 4px" }}>Two-factor sign-in</h1>
+        <h1 style={{ fontSize: 24, margin: "0 0 4px" }}> {pulseT("Two-factor sign-in")} </h1>
         <p className="muted" style={{ marginTop: 0, marginBottom: 24 }}>
           {useBackup
-            ? "Enter one of your backup codes. Each code works once."
-            : "Enter the 6 digit code from your authenticator app."}
+            ? pulseT("Enter one of your backup codes. Each code works once.")
+            : pulseT("Enter the 6 digit code from your authenticator app.")}
         </p>
         {useBackup ? (
           <form onSubmit={(event) => { event.preventDefault(); submit(backupCode.trim()); }}>
             <div className="field" style={{ marginBottom: 18 }}>
-              <label htmlFor="backup-code">Backup code</label>
+              <label htmlFor="backup-code"> {pulseT("Backup code")} </label>
               <input id="backup-code" className="input" autoComplete="one-time-code"
-                placeholder="ABCD-1234" value={backupCode}
+                placeholder={pulseT("ABCD-1234")} value={backupCode}
                 onChange={(event) => setBackupCode(event.target.value)} required />
             </div>
             {error && <p className="error-text" role="alert">{error}</p>}
             <Button variant="primary" type="submit" disabled={busy || !backupCode.trim()}
               style={{ width: "100%", justifyContent: "center", height: 40 }}>
-              {busy ? "Checking" : "Sign in"}
+              {busy ? pulseT("Checking") : pulseT("Sign in")}
             </Button>
           </form>
         ) : (
           <>
-            <div style={{ display: "flex", gap: 8, marginBottom: 18 }} role="group" aria-label="6 digit code">
+            <div style={{ display: "flex", gap: 8, marginBottom: 18 }} role="group" aria-label={pulseT("6 digit code")}>
               {digits.map((digit, index) => (
                 <input key={index} ref={(node) => { inputs.current[index] = node; }}
                   className="input" inputMode="numeric" autoComplete="one-time-code"
@@ -124,7 +125,7 @@ export default function TwoFactorLoginPage() {
             <Button variant="primary" disabled={busy || digits.some((digit) => !digit)}
               onClick={() => submit(digits.join(""))}
               style={{ width: "100%", justifyContent: "center", height: 40 }}>
-              {busy ? "Checking" : "Sign in"}
+              {busy ? pulseT("Checking") : pulseT("Sign in")}
             </Button>
           </>
         )}
@@ -134,12 +135,12 @@ export default function TwoFactorLoginPage() {
         }}>
           <button type="button" className="btn quiet sm"
             onClick={() => { setUseBackup(!useBackup); setError(""); }}>
-            {useBackup ? "Use authenticator code" : "Use a backup code"}
+            {useBackup ? pulseT("Use authenticator code") : pulseT("Use a backup code")}
           </button>
           <Link className="btn quiet sm" href="/login"
             onClick={() => window.sessionStorage.removeItem("pulse_partial_token")}>
-            Back to sign in
-          </Link>
+             {pulseT("Back to sign in")}
+</Link>
         </div>
       </div>
     </main>

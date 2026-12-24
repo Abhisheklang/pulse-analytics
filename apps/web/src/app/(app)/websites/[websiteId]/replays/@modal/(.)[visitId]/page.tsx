@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../../../../../../i18n";
 import { use } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@pulse/ui";
@@ -12,7 +13,7 @@ export default function ReplayModalPage({ params }: {
   const { websiteId, visitId } = use(params);
   const router = useRouter();
   return (
-    <Dialog title="Replay" width={980} onClose={() => router.back()}>
+    <Dialog title={pulseT("Replay")} width={980} onClose={() => router.back()}>
       <ReplayPlayerView websiteId={websiteId} visitId={visitId} />
     </Dialog>
   );

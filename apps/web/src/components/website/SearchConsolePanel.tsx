@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -45,7 +46,7 @@ export function SearchConsolePanel({ websiteId }: { websiteId: string }) {
       setError("");
       if (!siteUrl && next.siteUrl) setSiteUrl(next.siteUrl);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load Search Console data");
+      setError(err instanceof Error ? err.message : pulseT("Could not load Search Console data"));
     }
   }, [websiteId, days, siteUrl]);
 
@@ -57,7 +58,7 @@ export function SearchConsolePanel({ websiteId }: { websiteId: string }) {
       method: "PUT",
       body: JSON.stringify({ websiteId, searchConsoleSite: value }),
     }).catch((err) => setError(
-      `Search Console site choice could not be saved: ${err instanceof Error ? err.message : "the server did not answer"}`));
+      pulseT("Search Console site choice could not be saved: {0}", [err instanceof Error ? err.message : "the server did not answer"])));
   };
 
   const table = (title: string, rows: Row[], key: "query" | "page") => (
@@ -68,11 +69,11 @@ export function SearchConsolePanel({ websiteId }: { websiteId: string }) {
           <table className="data-table" style={{ minWidth: 0 }}>
             <thead>
               <tr>
-                <th>{key === "query" ? "Query" : "Page"}</th>
-                <th className="num">Clicks</th>
-                <th className="num">Impressions</th>
-                <th className="num">CTR</th>
-                <th className="num">Position</th>
+                <th>{key === "query" ? pulseT("Query") : pulseT("Page")}</th>
+                <th className="num"> {pulseT("Clicks")} </th>
+                <th className="num"> {pulseT("Impressions")} </th>
+                <th className="num"> {pulseT("CTR")} </th>
+                <th className="num"> {pulseT("Position")} </th>
               </tr>
             </thead>
             <tbody>
@@ -88,38 +89,38 @@ export function SearchConsolePanel({ websiteId }: { websiteId: string }) {
             </tbody>
           </table>
         </div>
-      ) : <div className="empty">No rows in this range.</div>}
+      ) : <div className="empty"> {pulseT("No rows in this range.")} </div>}
     </section>
   );
 
   return (
-    <section aria-label="Search Console" style={{ marginTop: 16 }}>
+    <section aria-label={pulseT("Search Console")} style={{ marginTop: 16 }}>
       <div style={{
         display: "flex", justifyContent: "space-between", gap: 12,
         flexWrap: "wrap", alignItems: "center",
       }}>
-        <h2 style={{ fontSize: 17, margin: "0 0 4px" }}>Search Console</h2>
+        <h2 style={{ fontSize: 17, margin: "0 0 4px" }}> {pulseT("Search Console")} </h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {data?.sites && data.sites.length > 1 && (
-            <CustomSelect label="Search Console site" value={siteUrl}
+            <CustomSelect label={pulseT("Search Console site")} value={siteUrl}
               options={data.sites.map((site) => ({
                 value: site.siteUrl, label: site.siteUrl,
               }))}
               onChange={chooseSite} minWidth={240} />
           )}
-          <CustomSelect label="Period" value={days} options={RANGES}
+          <CustomSelect label={pulseT("Period")} value={days} options={pulseOptions(RANGES)}
             onChange={setDays} minWidth={150} align="right" />
         </div>
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
-      {!data && !error && <div className="card empty">Reading Search Console</div>}
+      {!data && !error && <div className="card empty"> {pulseT("Reading Search Console")} </div>}
       {data && data.message && (
-        <section className="card" aria-label="Search Console setup">
+        <section className="card" aria-label={pulseT("Search Console setup")}>
           <p className="muted small" style={{ marginTop: 0 }}>{data.message}</p>
           {data.configured && !data.connected && (
             <a className="btn primary" href={`/websites/${websiteId}/import`}>
-              Connect Google
-            </a>
+               {pulseT("Connect Google")}
+</a>
           )}
         </section>
       )}
@@ -127,10 +128,10 @@ export function SearchConsolePanel({ websiteId }: { websiteId: string }) {
         <>
           <p className="muted small">
             {data.siteUrl}, {data.startDate} to {data.endDate}.{" "}
-            {formatNumber(data.totals.clicks)} clicks from{" "}
-            {formatNumber(data.totals.impressions)} impressions
-            {data.totals.position
-              ? `, average position ${data.totals.position.toFixed(1)}` : ""}.
+            {formatNumber(data.totals.clicks)}  {pulseT("clicks from")} {" "}
+            {formatNumber(data.totals.impressions)}  {pulseT("impressions")}
+{data.totals.position
+              ? pulseT(", average position {0}", [data.totals.position.toFixed(1)]) : ""}.
           </p>
           <div className="grid-2">
             {table("Top queries", data.queries, "query")}

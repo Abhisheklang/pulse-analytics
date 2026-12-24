@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
@@ -64,7 +65,7 @@ export function SsoSettings() {
         });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load SSO settings");
+      setError(err instanceof Error ? err.message : pulseT("Could not load SSO settings"));
     }
   }, []);
 
@@ -94,10 +95,10 @@ export function SsoSettings() {
         method: "PUT", body: JSON.stringify(body),
       }));
       setNotice(section === "oidc"
-        ? "OIDC settings saved. The sign-in button appears on the login screen."
-        : "SAML settings saved. The metadata address below is ready to give your identity provider.");
+        ? pulseT("OIDC settings saved. The sign-in button appears on the login screen.")
+        : pulseT("SAML settings saved. The metadata address below is ready to give your identity provider."));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save SSO settings");
+      setError(err instanceof Error ? err.message : pulseT("Could not save SSO settings"));
     } finally { setBusy(""); }
   };
 
@@ -107,10 +108,10 @@ export function SsoSettings() {
       setConfig(await api<PublicConfig>("/api/pulse/settings/sso", {
         method: "PUT", body: JSON.stringify({ [section]: null }),
       }));
-      setNotice("Stored settings removed. Environment variables, if set, still apply.");
+      setNotice(pulseT("Stored settings removed. Environment variables, if set, still apply."));
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not remove SSO settings");
+      setError(err instanceof Error ? err.message : pulseT("Could not remove SSO settings"));
     } finally { setBusy(""); }
   };
 
@@ -132,28 +133,26 @@ export function SsoSettings() {
     <>
       <div className="page-header">
         <div>
-          <h1>Single sign-on</h1>
+          <h1> {pulseT("Single sign-on")} </h1>
           <p>
-            Sign-in through your identity provider. A verified email must
-            match an existing Pulse username; sign-in never creates
-            accounts.
-          </p>
+             {pulseT("Sign-in through your identity provider. A verified email must match an existing Pulse username; sign-in never creates accounts.")}
+</p>
         </div>
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
       {notice && <p className="small" role="status">{notice}</p>}
-      {!config && !error && <div className="card empty">Loading SSO settings</div>}
+      {!config && !error && <div className="card empty"> {pulseT("Loading SSO settings")} </div>}
       {config && (
         <div className="grid-2">
-          <section className="card" aria-label="OIDC settings">
-            <h2 style={{ fontSize: 16, marginTop: 0 }}>OIDC</h2>
+          <section className="card" aria-label={pulseT("OIDC settings")}>
+            <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("OIDC")} </h2>
             <p className="muted small">
               {config.oidc.configured
-                ? `Active from ${config.oidc.source === "env" ? "environment variables" : "these settings"}: ${config.oidc.issuer}`
-                : "Not configured. Save an issuer and client below, or set OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET."}
+                ? pulseT("Active from {0}: {1}", [config.oidc.source === "env" ? "environment variables" : "these settings", config.oidc.issuer])
+                : pulseT("Not configured. Save an issuer and client below, or set OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET.")}
             </p>
             <p className="muted small">
-              Register this redirect address at the provider:{" "}
+               {pulseT("Register this redirect address at the provider:")} {" "}
               <code>{origin}/api/auth/oidc/callback</code>
             </p>
             {field("Issuer URL", oidc.issuer,
@@ -170,42 +169,40 @@ export function SsoSettings() {
               })}
             {field("Button label", oidc.label,
               (v) => setOidc({ ...oidc, label: v }),
-              { placeholder: "Single sign-on" })}
+              { placeholder: pulseT("Single sign-on") })}
             {field("Allowed email domain (optional)", oidc.allowedDomain,
               (v) => setOidc({ ...oidc, allowedDomain: v }),
-              { placeholder: "example.com" })}
+              { placeholder: pulseT("example.com") })}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button type="button" className="btn primary"
                 disabled={busy !== "" || !oidc.issuer || !oidc.clientId}
                 onClick={() => save("oidc")}>
-                {busy === "oidc" ? "Saving" : "Save OIDC"}
+                {busy === "oidc" ? pulseT("Saving") : pulseT("Save OIDC")}
               </button>
               {config.stored.oidc && (
                 <button type="button" className="btn quiet"
                   disabled={busy !== ""} onClick={() => clear("oidc")}>
-                  Remove stored OIDC
-                </button>
+                   {pulseT("Remove stored OIDC")}
+</button>
               )}
             </div>
           </section>
 
-          <section className="card" aria-label="SAML settings">
-            <h2 style={{ fontSize: 16, marginTop: 0 }}>SAML</h2>
+          <section className="card" aria-label={pulseT("SAML settings")}>
+            <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("SAML")} </h2>
             <p className="muted small">
               {config.saml.configured
-                ? `Configured from ${config.saml.source === "env" ? "environment variables" : "these settings"}.`
-                : "Not configured. Save the identity provider details below, or set the SAML environment variables."}
+                ? pulseT("Configured from {0}.", [config.saml.source === "env" ? "environment variables" : "these settings"])
+                : pulseT("Not configured. Save the identity provider details below, or set the SAML environment variables.")}
             </p>
             <p className="muted small">
-              Assertions must be signed with the certificate below.
-              Sign-in starts at /api/auth/saml/login and the email
-              NameID must match an existing Pulse account.
-            </p>
+               {pulseT("Assertions must be signed with the certificate below. Sign-in starts at /api/auth/saml/login and the email NameID must match an existing Pulse account.")}
+</p>
             <p className="muted small">
-              Service provider metadata:{" "}
+               {pulseT("Service provider metadata:")} {" "}
               <code>{origin}/api/auth/saml/metadata</code>
               <br />
-              Assertion consumer address: <code>{origin}/api/auth/saml/acs</code>
+               {pulseT("Assertion consumer address:")} <code>{origin}/api/auth/saml/acs</code>
             </p>
             {field("Identity provider entity ID", saml.idpEntityId,
               (v) => setSaml({ ...saml, idpEntityId: v }), { autoComplete: "off" })}
@@ -213,25 +210,25 @@ export function SsoSettings() {
               (v) => setSaml({ ...saml, idpSsoUrl: v }),
               { placeholder: "https://idp.example.com/sso/saml", autoComplete: "off" })}
             <div className="field" style={{ marginBottom: 12 }}>
-              <label htmlFor="sso-idp-certificate">Identity provider signing certificate</label>
+              <label htmlFor="sso-idp-certificate"> {pulseT("Identity provider signing certificate")} </label>
               <textarea id="sso-idp-certificate" className="input" rows={5} value={saml.idpCertificate}
                 onChange={(event) => setSaml({ ...saml, idpCertificate: event.target.value })}
-                placeholder="-----BEGIN CERTIFICATE-----" />
+                placeholder={pulseT("-----BEGIN CERTIFICATE-----")} />
             </div>
             {field("Service provider entity ID (optional)", saml.spEntityId,
               (v) => setSaml({ ...saml, spEntityId: v }),
-              { placeholder: `${origin}/api/auth/saml/metadata` })}
+              { placeholder: pulseT("{0}/api/auth/saml/metadata", [origin]) })}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button type="button" className="btn primary"
                 disabled={busy !== "" || !saml.idpEntityId || !saml.idpSsoUrl}
                 onClick={() => save("saml")}>
-                {busy === "saml" ? "Saving" : "Save SAML"}
+                {busy === "saml" ? pulseT("Saving") : pulseT("Save SAML")}
               </button>
               {config.stored.saml && (
                 <button type="button" className="btn quiet"
                   disabled={busy !== ""} onClick={() => clear("saml")}>
-                  Remove stored SAML
-                </button>
+                   {pulseT("Remove stored SAML")}
+</button>
               )}
             </div>
           </section>

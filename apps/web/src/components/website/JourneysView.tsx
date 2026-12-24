@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { ArrowRight } from "lucide-react";
 import { CustomSelect } from "@pulse/ui";
@@ -32,7 +33,7 @@ export function JourneysView({ websiteId }: { websiteId: string }) {
       setData(await api<Journeys>(`/api/websites/${websiteId}/journeys?${query}${extra}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load journeys");
+      setError(err instanceof Error ? err.message : pulseT("Could not load journeys"));
     }
   }, [websiteId, query, ready, steps, applied]);
 
@@ -40,54 +41,54 @@ export function JourneysView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="Journeys"
-        description="The routes visitors actually take, step by step, with the share reaching each step."
+      <ReportHeader websiteId={websiteId} title={pulseT("Journeys")}
+        description={pulseT("The routes visitors actually take, step by step, with the share reaching each step.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters}
         actions={(
-          <CustomSelect label="Number of steps" value={steps}
-            options={[2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: `${n} steps` }))}
+          <CustomSelect label={pulseT("Number of steps")} value={steps}
+            options={[2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: pulseT("{0} steps", [n]) }))}
             onChange={setSteps} />
         )} />
       <LoadError error={error} onRetry={load} />
 
-      <section className="card" style={{ marginBottom: 16 }} aria-label="Journey anchors">
+      <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Journey anchors")}>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div className="field" style={{ flex: 1, minWidth: 180 }}>
-            <label htmlFor="journey-start">Start step (optional)</label>
-            <input id="journey-start" className="input" value={start} placeholder="For example /products"
+            <label htmlFor="journey-start"> {pulseT("Start step (optional)")} </label>
+            <input id="journey-start" className="input" value={start} placeholder={pulseT("For example /products")}
               onChange={(e) => setStart(e.target.value)} />
           </div>
           <div className="field" style={{ flex: 1, minWidth: 180 }}>
-            <label htmlFor="journey-end">Must reach (optional)</label>
-            <input id="journey-end" className="input" value={end} placeholder="For example purchase"
+            <label htmlFor="journey-end"> {pulseT("Must reach (optional)")} </label>
+            <input id="journey-end" className="input" value={end} placeholder={pulseT("For example purchase")}
               onChange={(e) => setEnd(e.target.value)} />
           </div>
           <button className="btn primary" onClick={() => setApplied({ start: start.trim(), end: end.trim() })}>
-            Show journeys
-          </button>
+             {pulseT("Show journeys")}
+</button>
           {(applied.start || applied.end) && (
             <button className="btn outline" onClick={() => { setStart(""); setEnd(""); setApplied({ start: "", end: "" }); }}>
-              Clear anchors
-            </button>
+               {pulseT("Clear anchors")}
+</button>
           )}
         </div>
         {data && (
           <p className="muted small" style={{ marginBottom: 0 }}>
-            Based on {formatNumber(data.totalVisits)} visits with at least two steps in this range.
-          </p>
+             {pulseT("Based on")} {formatNumber(data.totalVisits)}  {pulseT("visits with at least two steps in this range.")}
+</p>
         )}
       </section>
 
       {data && !data.totalVisits
-        ? <section className="card empty">No journeys match this range and anchors. Try a wider range.</section>
+        ? <section className="card empty"> {pulseT("No journeys match this range and anchors. Try a wider range.")} </section>
         : data && (
           <>
-            <section className="card" style={{ marginBottom: 16 }} aria-label="Journey steps">
+            <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Journey steps")}>
               <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 4 }}>
                 {data.columns.map((column, i) => (
                   <div key={column.step} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                     <div style={{ minWidth: 190, maxWidth: 220 }}>
-                      <div className="eyebrow" style={{ marginBottom: 10 }}>Step {column.step}</div>
+                      <div className="eyebrow" style={{ marginBottom: 10 }}> {pulseT("Step")} {column.step}</div>
                       <div style={{ display: "grid", gap: 8 }}>
                         {column.nodes.map((node) => (
                           <div key={node.label} style={{
@@ -97,13 +98,13 @@ export function JourneysView({ websiteId }: { websiteId: string }) {
                             <div style={{
                               fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis",
                               whiteSpace: "nowrap",
-                            }} title={node.label}>{node.label}</div>
+                            }} title={node.label}>{pulseT(node.label)}</div>
                             <div className="muted small">
-                              {node.kind === "page" ? "Page" : "Event"} · {formatNumber(node.visits)} visits · {node.share}%
+                              {node.kind === "page" ? pulseT("Page") : pulseT("Event")} · {formatNumber(node.visits)}  {pulseT("visits ·")} {node.share}%
                             </div>
                           </div>
                         ))}
-                        {!column.nodes.length && <div className="empty">No step here</div>}
+                        {!column.nodes.length && <div className="empty"> {pulseT("No step here")} </div>}
                       </div>
                     </div>
                     {i < data.columns.length - 1 && (
@@ -114,12 +115,12 @@ export function JourneysView({ websiteId }: { websiteId: string }) {
               </div>
             </section>
 
-            <section className="card" aria-label="Most common paths">
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Most common paths</h2>
+            <section className="card" aria-label={pulseT("Most common paths")}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Most common paths")} </h2>
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
-                    <tr><th>Path</th><th className="num">Visits</th><th className="num">Visitors</th></tr>
+                    <tr><th> {pulseT("Path")} </th><th className="num"> {pulseT("Visits")} </th><th className="num"> {pulseT("Visitors")} </th></tr>
                   </thead>
                   <tbody>
                     {data.paths.map((path, i) => (

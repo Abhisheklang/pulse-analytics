@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../../../../../i18n";
 import Link from "next/link";
 import { use } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -12,12 +13,12 @@ export default function SessionPage({ params }: {
     <>
       <div className="page-header">
         <div>
-          <h1>Visitor profile</h1>
-          <p>Everything recorded for this visitor on this website.</p>
+          <h1> {pulseT("Visitor profile")} </h1>
+          <p> {pulseT("Everything recorded for this visitor on this website.")} </p>
         </div>
         <Link prefetch={false} className="btn outline" href={`/websites/${websiteId}/sessions`}>
-          <ArrowLeft size={16} /> All sessions
-        </Link>
+          <ArrowLeft size={16} />  {pulseT("All sessions")}
+</Link>
       </div>
       <SessionProfile websiteId={websiteId} sessionId={sessionId} />
     </>

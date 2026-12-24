@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Shield, Trash2 } from "lucide-react";
 import { Button, CustomSelect } from "@pulse/ui";
@@ -46,7 +47,7 @@ export function ShieldsPanel({ websiteId }: { websiteId: string }) {
       setRules(data.rules);
       setError("");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Shield rules could not be loaded");
+      setError(caught instanceof Error ? caught.message : pulseT("Shield rules could not be loaded"));
     }
   }, [websiteId]);
 
@@ -64,7 +65,7 @@ export function ShieldsPanel({ websiteId }: { websiteId: string }) {
       setNote("");
       await load();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "That rule could not be saved");
+      setError(caught instanceof Error ? caught.message : pulseT("That rule could not be saved"));
     } finally {
       setBusy(false);
     }
@@ -79,23 +80,21 @@ export function ShieldsPanel({ websiteId }: { websiteId: string }) {
       });
       await load();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "That rule could not be removed");
+      setError(caught instanceof Error ? caught.message : pulseT("That rule could not be removed"));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section className="card" aria-label="Shield rules">
-      <h2><Shield size={18} /> Shields</h2>
+    <section className="card" aria-label={pulseT("Shield rules")}>
+      <h2><Shield size={18} />  {pulseT("Shields")} </h2>
       <p>
-        Visits that match a rule are dropped before anything is stored, so
-        your own testing and your team do not bend the numbers. Rules take
-        effect straight away and only apply to new visits.
-      </p>
+         {pulseT("Visits that match a rule are dropped before anything is stored, so your own testing and your team do not bend the numbers. Rules take effect straight away and only apply to new visits.")}
+</p>
       {error && <p role="alert">{error}</p>}
       {rules.length === 0 ? (
-        <p>No shield rules yet. Add your office address or your staging hostname to get started.</p>
+        <p> {pulseT("No shield rules yet. Add your office address or your staging hostname to get started.")} </p>
       ) : (
         <ul>
           {rules.map((rule) => (
@@ -113,24 +112,24 @@ export function ShieldsPanel({ websiteId }: { websiteId: string }) {
         </ul>
       )}
       <div className="field" style={{ marginBottom: 12 }}>
-        <span className="field-label">Shield by</span>
-        <CustomSelect label="Shield by" value={kind} options={KIND_OPTIONS}
+        <span className="field-label"> {pulseT("Shield by")} </span>
+        <CustomSelect label={pulseT("Shield by")} value={kind} options={pulseOptions(KIND_OPTIONS)}
           onChange={(next) => setKind(next as ShieldRule["kind"])} />
       </div>
       <div className="field" style={{ marginBottom: 12 }}>
-        <label htmlFor="shield-value">Value</label>
+        <label htmlFor="shield-value"> {pulseT("Value")} </label>
         <input id="shield-value" className="input" value={value}
           onChange={(e) => setValue(e.target.value)} />
         <p>{KIND_HELP[kind]}</p>
       </div>
       <div className="field" style={{ marginBottom: 12 }}>
-        <label htmlFor="shield-note">Note (optional)</label>
+        <label htmlFor="shield-note"> {pulseT("Note (optional)")} </label>
         <input id="shield-note" className="input" value={note}
           onChange={(e) => setNote(e.target.value)} />
       </div>
       <Button variant="primary" disabled={busy || !value.trim()} onClick={add}>
-        <Plus size={16} /> Add rule
-      </Button>
+        <Plus size={16} />  {pulseT("Add rule")}
+</Button>
     </section>
   );
 }

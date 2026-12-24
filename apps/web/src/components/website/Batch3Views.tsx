@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatDuration, formatNumber } from "@/lib/api";
@@ -10,8 +11,8 @@ import { Notice, PageHead, PeriodPicker, tabListKeyDown } from "@/components/pul
 
 function LimitsCard({ limits }: { limits: string[] }) {
   return (
-    <section className="card" aria-label="Limits">
-      <h2 style={{ fontSize: 16, marginTop: 0 }}>What this cannot show</h2>
+    <section className="card" aria-label={pulseT("Limits")}>
+      <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("What this cannot show")} </h2>
       <ul className="small muted" style={{ margin: 0, paddingLeft: 18 }}>
         {limits.map((limit) => <li key={limit} style={{ marginBottom: 6 }}>{limit}</li>)}
       </ul>
@@ -40,41 +41,41 @@ export function SearchKeywordsView({ websiteId }: { websiteId: string }) {
       setData(await api(`/api/pulse/websites/${websiteId}/search-keywords?days=${days}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load search keywords");
+      setError(err instanceof Error ? err.message : pulseT("Could not load search keywords"));
     }
   }, [websiteId, days]);
   useEffect(() => { load(); }, [load]);
   return (
     <>
-      <PageHead title="Search keywords"
-        description="Words people typed before arriving, read from the search referrer when the engine sends them. Most engines do not, and this screen says how much is missing."
+      <PageHead title={pulseT("Search keywords")}
+        description={pulseT("Words people typed before arriving, read from the search referrer when the engine sends them. Most engines do not, and this screen says how much is missing.")}
         actions={<PeriodPicker value={days} onChange={setDays} />} />
       <LoadError error={error} onRetry={load} />
-      {!data && !error && <div className="card empty">Reading search referrers</div>}
+      {!data && !error && <div className="card empty"> {pulseT("Reading search referrers")} </div>}
       {data && (
         <>
           <StatCells cells={[
-            { label: "Search visits", value: formatNumber(data.searchVisits) },
+            { label: pulseT("Search visits"), value: formatNumber(data.searchVisits) },
             {
-              label: "With keywords", value: formatNumber(data.keywordVisits),
-              hint: `${data.keywordSharePct}% of search visits`,
+              label: pulseT("With keywords"), value: formatNumber(data.keywordVisits),
+              hint: pulseT("{0}% of search visits", [data.keywordSharePct]),
             },
-            { label: "Not provided", value: formatNumber(data.notProvidedVisits) },
-            { label: "Keywords seen", value: formatNumber(data.keywords.length) },
+            { label: pulseT("Not provided"), value: formatNumber(data.notProvidedVisits) },
+            { label: pulseT("Keywords seen"), value: formatNumber(data.keywords.length) },
           ]} />
           {data.truncated && (
-            <Notice text="Only the most recent referrer rows were read for this period, so older visits in the range may be missing." />
+            <Notice text={pulseT("Only the most recent referrer rows were read for this period, so older visits in the range may be missing.")} />
           )}
           <div className="grid-2" style={{ marginBottom: 16 }}>
-            <section className="card" aria-label="Keywords">
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Keywords that brought visits</h2>
+            <section className="card" aria-label={pulseT("Keywords")}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Keywords that brought visits")} </h2>
               {data.keywords.length ? (
                 <div className="table-wrap">
                   <table className="data-table" style={{ minWidth: 0 }}>
                     <thead>
                       <tr>
-                        <th>Keyword</th><th>Landed on</th>
-                        <th className="num">Visits</th><th className="num">Share</th>
+                        <th> {pulseT("Keyword")} </th><th> {pulseT("Landed on")} </th>
+                        <th className="num"> {pulseT("Visits")} </th><th className="num"> {pulseT("Share")} </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -101,20 +102,19 @@ export function SearchKeywordsView({ websiteId }: { websiteId: string }) {
                 </div>
               ) : (
                 <div className="empty">
-                  No search referrer carried keywords in this period. The visits
-                  below still show which engines sent people here.
-                </div>
+                   {pulseT("No search referrer carried keywords in this period. The visits below still show which engines sent people here.")}
+</div>
               )}
             </section>
-            <section className="card" aria-label="Search engines">
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Engines</h2>
+            <section className="card" aria-label={pulseT("Search engines")}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Engines")} </h2>
               {data.engines.length ? (
                 <div className="table-wrap">
                   <table className="data-table" style={{ minWidth: 0 }}>
                     <thead>
                       <tr>
-                        <th>Engine</th><th className="num">Visits</th>
-                        <th className="num">With keywords</th>
+                        <th> {pulseT("Engine")} </th><th className="num"> {pulseT("Visits")} </th>
+                        <th className="num"> {pulseT("With keywords")} </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -131,12 +131,10 @@ export function SearchKeywordsView({ websiteId }: { websiteId: string }) {
                     </tbody>
                   </table>
                 </div>
-              ) : <div className="empty">No search engine referrers in this period.</div>}
+              ) : <div className="empty"> {pulseT("No search engine referrers in this period.")} </div>}
               <p className="muted small" style={{ marginBottom: 0 }}>
-                This report uses only referrer data Pulse already collected.
-                Impressions, positions and clicks that did not become a
-                visit are in the Search Console panel below.
-              </p>
+                 {pulseT("This report uses only referrer data Pulse already collected. Impressions, positions and clicks that did not become a visit are in the Search Console panel below.")}
+</p>
             </section>
           </div>
           <LimitsCard limits={data.limits} />
@@ -198,57 +196,57 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
       setData(await api(`/api/pulse/websites/${websiteId}/engagement?days=${days}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load engagement");
+      setError(err instanceof Error ? err.message : pulseT("Could not load engagement"));
     }
   }, [websiteId, days]);
   useEffect(() => { load(); }, [load]);
   return (
     <>
-      <PageHead title="Engagement"
-        description="How long people stay on each page, how far they read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded."
+      <PageHead title={pulseT("Engagement")}
+        description={pulseT("How long people stay on each page, how far they read, which links take them away, which files they download, and which forms they submit. Form field values are never recorded.")}
         actions={<PeriodPicker value={days} onChange={setDays} />} />
       <LoadError error={error} onRetry={load} />
-      {!data && !error && <div className="card empty">Loading engagement</div>}
+      {!data && !error && <div className="card empty"> {pulseT("Loading engagement")} </div>}
       {data && (
         <>
           <StatCells cells={[
             {
-              label: "Average time on page",
+              label: pulseT("Average time on page"),
               value: formatDuration(data.totals.avgPageSeconds),
-              hint: `${data.totals.pageTimeCoveragePct}% of pageviews measured`,
+              hint: pulseT("{0}% of pageviews measured", [data.totals.pageTimeCoveragePct]),
             },
             {
-              label: "Scroll samples", value: formatNumber(data.totals.scrollSamples),
-              hint: `${data.totals.scrollCoveragePct}% of pageviews`,
+              label: pulseT("Scroll samples"), value: formatNumber(data.totals.scrollSamples),
+              hint: pulseT("{0}% of pageviews", [data.totals.scrollCoveragePct]),
             },
-            { label: "Outbound clicks", value: formatNumber(data.totals.outboundClicks) },
-            { label: "Downloads", value: formatNumber(data.totals.downloads) },
-            { label: "Form submissions", value: formatNumber(data.totals.formSubmissions) },
+            { label: pulseT("Outbound clicks"), value: formatNumber(data.totals.outboundClicks) },
+            { label: pulseT("Downloads"), value: formatNumber(data.totals.downloads) },
+            { label: pulseT("Form submissions"), value: formatNumber(data.totals.formSubmissions) },
           ]} />
-          <div role="tablist" aria-label="Engagement sections"
+          <div role="tablist" aria-label={pulseT("Engagement sections")}
             style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }} onKeyDown={tabListKeyDown}>
             {ENGAGEMENT_TABS.map((item) => (
               <button key={item.value} role="tab" type="button"
                 aria-selected={tab === item.value}
                 className={`btn sm ${tab === item.value ? "primary" : "outline"}`}
                 onClick={() => setTab(item.value)}>
-                {item.label}
+                {pulseT(item.label)}
               </button>
             ))}
           </div>
 
           {tab === "page-time" && (
-            <section className="card" aria-label="Time on page by page" style={{ marginBottom: 16 }}>
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Time on page</h2>
+            <section className="card" aria-label={pulseT("Time on page by page")} style={{ marginBottom: 16 }}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Time on page")} </h2>
               {data.pageTime.length ? (
                 <div className="table-wrap">
                   <table className="data-table" style={{ minWidth: 0 }}>
                     <thead>
                       <tr>
-                        <th>Page</th><th className="num">Page views measured</th>
-                        <th className="num">Visitors</th>
-                        <th className="num">Average</th><th className="num">Median</th>
-                        <th className="num">Total time</th>
+                        <th> {pulseT("Page")} </th><th className="num"> {pulseT("Page views measured")} </th>
+                        <th className="num"> {pulseT("Visitors")} </th>
+                        <th className="num"> {pulseT("Average")} </th><th className="num"> {pulseT("Median")} </th>
+                        <th className="num"> {pulseT("Total time")} </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -265,27 +263,26 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
                     </tbody>
                   </table>
                 </div>
-              ) : <div className="empty">No time on page recorded yet. It arrives while visitors keep pages open with the tracker on them.</div>}
+              ) : <div className="empty"> {pulseT("No time on page recorded yet. It arrives while visitors keep pages open with the tracker on them.")} </div>}
               <p className="muted small" style={{ marginBottom: 0 }}>
-                Visible time only, capped at one hour per page view.
-                Switch it off with <code>data-page-time=&quot;false&quot;</code> on the tracker tag.
-              </p>
+                 {pulseT("Visible time only, capped at one hour per page view. Switch it off with")} <code> {pulseT("data-page-time=&quot;false&quot;")} </code>  {pulseT("on the tracker tag.")}
+</p>
             </section>
           )}
 
           {tab === "scroll" && (
-            <section className="card" aria-label="Scroll depth by page" style={{ marginBottom: 16 }}>
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Scroll depth by page</h2>
+            <section className="card" aria-label={pulseT("Scroll depth by page")} style={{ marginBottom: 16 }}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Scroll depth by page")} </h2>
               {data.scroll.length ? (
                 <div className="table-wrap">
                   <table className="data-table" style={{ minWidth: 0 }}>
                     <thead>
                       <tr>
-                        <th>Page</th><th className="num">Samples</th>
-                        <th className="num">Average</th><th className="num">Median</th>
-                        <th className="num">Reached 50%</th>
-                        <th className="num">Reached 75%</th>
-                        <th className="num">Reached end</th>
+                        <th> {pulseT("Page")} </th><th className="num"> {pulseT("Samples")} </th>
+                        <th className="num"> {pulseT("Average")} </th><th className="num"> {pulseT("Median")} </th>
+                        <th className="num"> {pulseT("Reached 50%")} </th>
+                        <th className="num"> {pulseT("Reached 75%")} </th>
+                        <th className="num"> {pulseT("Reached end")} </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -303,23 +300,23 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
                     </tbody>
                   </table>
                 </div>
-              ) : <div className="empty">No scroll depth recorded yet. It arrives as visitors leave or hide pages with the tracker on them.</div>}
+              ) : <div className="empty"> {pulseT("No scroll depth recorded yet. It arrives as visitors leave or hide pages with the tracker on them.")} </div>}
               <p className="muted small" style={{ marginBottom: 0 }}>
-                Switch it off with <code>data-scroll-depth=&quot;false&quot;</code> on the tracker tag.
-              </p>
+                 {pulseT("Switch it off with")} <code> {pulseT("data-scroll-depth=&quot;false&quot;")} </code>  {pulseT("on the tracker tag.")}
+</p>
             </section>
           )}
 
           {tab === "outbound" && (
-            <section className="card" aria-label="Outbound link clicks" style={{ marginBottom: 16 }}>
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Outbound link clicks</h2>
+            <section className="card" aria-label={pulseT("Outbound link clicks")} style={{ marginBottom: 16 }}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Outbound link clicks")} </h2>
               {data.outbound.length ? (
                 <div className="table-wrap">
                   <table className="data-table" style={{ minWidth: 0 }}>
                     <thead>
                       <tr>
-                        <th>Destination</th><th>Clicked from</th>
-                        <th className="num">Clicks</th><th className="num">Visitors</th>
+                        <th> {pulseT("Destination")} </th><th> {pulseT("Clicked from")} </th>
+                        <th className="num"> {pulseT("Clicks")} </th><th className="num"> {pulseT("Visitors")} </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -329,7 +326,7 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
                           <td>
                             {row.exampleFrom}
                             {row.fromPages > 1 && (
-                              <span className="muted small"> and {row.fromPages - 1} more pages</span>
+                              <span className="muted small">  {pulseT("and")} {row.fromPages - 1}  {pulseT("more pages")} </span>
                             )}
                           </td>
                           <td className="num">{formatNumber(row.clicks)}</td>
@@ -339,24 +336,23 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
                     </tbody>
                   </table>
                 </div>
-              ) : <div className="empty">No outbound clicks recorded yet.</div>}
+              ) : <div className="empty"> {pulseT("No outbound clicks recorded yet.")} </div>}
               <p className="muted small" style={{ marginBottom: 0 }}>
-                A different hostname counts as outbound, including a subdomain.
-                Switch it off with <code>data-outbound-links=&quot;false&quot;</code>.
+                 {pulseT("A different hostname counts as outbound, including a subdomain. Switch it off with")} <code> {pulseT("data-outbound-links=&quot;false&quot;")} </code>.
               </p>
             </section>
           )}
 
           {tab === "downloads" && (
-            <section className="card" aria-label="File downloads" style={{ marginBottom: 16 }}>
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>File downloads</h2>
+            <section className="card" aria-label={pulseT("File downloads")} style={{ marginBottom: 16 }}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("File downloads")} </h2>
               {data.downloads.length ? (
                 <div className="table-wrap">
                   <table className="data-table" style={{ minWidth: 0 }}>
                     <thead>
                       <tr>
-                        <th>File</th><th>Downloaded from</th>
-                        <th className="num">Downloads</th><th className="num">Visitors</th>
+                        <th> {pulseT("File")} </th><th> {pulseT("Downloaded from")} </th>
+                        <th className="num"> {pulseT("Downloads")} </th><th className="num"> {pulseT("Visitors")} </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -374,27 +370,25 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
                     </tbody>
                   </table>
                 </div>
-              ) : <div className="empty">No downloads recorded yet.</div>}
+              ) : <div className="empty"> {pulseT("No downloads recorded yet.")} </div>}
               <p className="muted small" style={{ marginBottom: 0 }}>
-                Links with a download attribute or a known file extension count.
-                A click is a download start, not proof the file arrived.
-                Switch it off with <code>data-downloads=&quot;false&quot;</code>.
+                 {pulseT("Links with a download attribute or a known file extension count. A click is a download start, not proof the file arrived. Switch it off with")} <code> {pulseT("data-downloads=&quot;false&quot;")} </code>.
               </p>
             </section>
           )}
 
           {tab === "forms" && (
-            <section className="card" aria-label="Form submissions" style={{ marginBottom: 16 }}>
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Form submissions</h2>
+            <section className="card" aria-label={pulseT("Form submissions")} style={{ marginBottom: 16 }}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Form submissions")} </h2>
               {data.forms.length ? (
                 <div className="table-wrap">
                   <table className="data-table" style={{ minWidth: 0 }}>
                     <thead>
                       <tr>
-                        <th>Form</th><th>Submitted from</th>
-                        <th className="num">Fields</th>
-                        <th className="num">Submissions</th>
-                        <th className="num">Visitors</th>
+                        <th> {pulseT("Form")} </th><th> {pulseT("Submitted from")} </th>
+                        <th className="num"> {pulseT("Fields")} </th>
+                        <th className="num"> {pulseT("Submissions")} </th>
+                        <th className="num"> {pulseT("Visitors")} </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -403,7 +397,7 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
                           <td>
                             {row.formName}
                             <div className="muted small">
-                              {row.method || "POST"} {row.actionPath || ""}
+                              {row.method || pulseT("POST")} {row.actionPath || ""}
                             </div>
                           </td>
                           <td>{row.exampleFrom}</td>
@@ -415,11 +409,9 @@ export function EngagementView({ websiteId }: { websiteId: string }) {
                     </tbody>
                   </table>
                 </div>
-              ) : <div className="empty">No form submissions recorded yet.</div>}
+              ) : <div className="empty"> {pulseT("No form submissions recorded yet.")} </div>}
               <p className="muted small" style={{ marginBottom: 0 }}>
-                Name a form with <code>data-pulse-form=&quot;newsletter&quot;</code>, or Pulse
-                uses its id or name. Field names and values are never sent.
-                Switch it off with <code>data-forms=&quot;false&quot;</code>.
+                 {pulseT("Name a form with")} <code> {pulseT("data-pulse-form=&quot;newsletter&quot;")} </code> {pulseT(", or Pulse uses its id or name. Field names and values are never sent. Switch it off with")} <code> {pulseT("data-forms=&quot;false&quot;")} </code>.
               </p>
             </section>
           )}
@@ -456,50 +448,50 @@ export function MonthlyCohortsView({ websiteId }: { websiteId: string }) {
       setData(await api(`/api/pulse/websites/${websiteId}/monthly-cohorts?months=${months}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load monthly cohorts");
+      setError(err instanceof Error ? err.message : pulseT("Could not load monthly cohorts"));
     }
   }, [websiteId, months]);
   useEffect(() => { load(); }, [load]);
   const visible = data?.cohorts.filter((row) => row.size > 0) || [];
   return (
     <>
-      <PageHead title="Monthly cohorts"
-        description="Visitors grouped by the month they first arrived, and how many came back in each later month."
+      <PageHead title={pulseT("Monthly cohorts")}
+        description={pulseT("Visitors grouped by the month they first arrived, and how many came back in each later month.")}
         actions={(
-          <CustomSelect label="Cohort months" value={months} onChange={setMonths}
+          <CustomSelect label={pulseT("Cohort months")} value={months} onChange={setMonths}
             options={[
-              { value: "6", label: "Last 6 months" },
-              { value: "12", label: "Last 12 months" },
-              { value: "24", label: "Last 24 months" },
+              { value: "6", label: pulseT("Last 6 months") },
+              { value: "12", label: pulseT("Last 12 months") },
+              { value: "24", label: pulseT("Last 24 months") },
             ]} minWidth={170} align="right" />
         )} />
       <LoadError error={error} onRetry={load} />
-      {!data && !error && <div className="card empty">Building cohorts</div>}
+      {!data && !error && <div className="card empty"> {pulseT("Building cohorts")} </div>}
       {data && (
         <>
           <StatCells cells={[
-            { label: "New visitors in cohorts", value: formatNumber(data.totalVisitors) },
+            { label: pulseT("New visitors in cohorts"), value: formatNumber(data.totalVisitors) },
             {
-              label: "Back the next month", value: `${data.month1ReturnPct}%`,
-              hint: `${formatNumber(data.month1Returned)} of ${formatNumber(data.month1Base)}`,
+              label: pulseT("Back the next month"), value: `${data.month1ReturnPct}%`,
+              hint: pulseT("{0} of {1}", [formatNumber(data.month1Returned), formatNumber(data.month1Base)]),
             },
             {
-              label: "Identified visitors", value: `${data.identifiedSharePct}%`,
-              hint: `${formatNumber(data.identifiedVisitors)} can be followed across months`,
+              label: pulseT("Identified visitors"), value: `${data.identifiedSharePct}%`,
+              hint: pulseT("{0} can be followed across months", [formatNumber(data.identifiedVisitors)]),
             },
-            { label: "Cohorts with visitors", value: formatNumber(visible.length) },
+            { label: pulseT("Cohorts with visitors"), value: formatNumber(visible.length) },
           ]} />
-          <section className="card" aria-label="Monthly cohort grid" style={{ marginBottom: 16 }}>
-            <h2 style={{ fontSize: 16, marginTop: 0 }}>First-visit month cohorts</h2>
+          <section className="card" aria-label={pulseT("Monthly cohort grid")} style={{ marginBottom: 16 }}>
+            <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("First-visit month cohorts")} </h2>
             {visible.length ? (
               <div className="table-wrap">
                 <table className="data-table" style={{ minWidth: 760 }}>
                   <thead>
                     <tr>
-                      <th>First visit</th><th className="num">Visitors</th>
-                      <th className="num">Identified</th>
+                      <th> {pulseT("First visit")} </th><th className="num"> {pulseT("Visitors")} </th>
+                      <th className="num"> {pulseT("Identified")} </th>
                       {Array.from({ length: Math.min(data.maxOffset, 11) + 1 }, (_, offset) => (
-                        <th key={offset} className="num">Month {offset}</th>
+                        <th key={offset} className="num"> {pulseT("Month")} {offset}</th>
                       ))}
                     </tr>
                   </thead>
@@ -529,11 +521,10 @@ export function MonthlyCohortsView({ websiteId }: { websiteId: string }) {
                   </tbody>
                 </table>
               </div>
-            ) : <div className="empty">No first visits in these months yet.</div>}
+            ) : <div className="empty"> {pulseT("No first visits in these months yet.")} </div>}
             <p className="muted small" style={{ marginBottom: 0 }}>
-              Month 0 is the first-visit month. Later columns show the share who
-              visited again. Darker cells mean more came back.
-            </p>
+               {pulseT("Month 0 is the first-visit month. Later columns show the share who visited again. Darker cells mean more came back.")}
+</p>
           </section>
           <LimitsCard limits={data.limits} />
         </>

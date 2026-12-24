@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import { tabListKeyDown } from "@/components/pulse-shared";
 import { formatDateTime } from "@/i18n";
 import Link from "next/link";
@@ -51,7 +52,7 @@ export function EventsView({ websiteId }: { websiteId: string }) {
         statsData.byName.some((row) => row.name === current) ? current : statsData.byName[0]?.name || "");
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load events");
+      setError(err instanceof Error ? err.message : pulseT("Could not load events"));
     }
   }, [websiteId, query, ready]);
 
@@ -64,7 +65,7 @@ export function EventsView({ websiteId }: { websiteId: string }) {
       );
       setActivity(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load activity");
+      setError(err instanceof Error ? err.message : pulseT("Could not load activity"));
     }
   }, [websiteId, query, ready, tab, page, search]);
 
@@ -79,8 +80,8 @@ export function EventsView({ websiteId }: { websiteId: string }) {
     <>
       <div className="page-header">
         <div>
-          <h1>Events</h1>
-          <p>Custom events sent by your site, with the properties they carry.</p>
+          <h1> {pulseT("Events")} </h1>
+          <p> {pulseT("Custom events sent by your site, with the properties they carry.")} </p>
         </div>
         <DateRangePicker value={range} onChange={setRange} />
       </div>
@@ -90,53 +91,53 @@ export function EventsView({ websiteId }: { websiteId: string }) {
 
       {stats && (
         <StatCells cells={[
-          { label: "Visitors", value: formatNumber(stats.visitors) },
-          { label: "Visits", value: formatNumber(stats.visits) },
-          { label: "Events", value: formatNumber(stats.events) },
-          { label: "Unique events", value: formatNumber(stats.uniqueEvents) },
+          { label: pulseT("Visitors"), value: formatNumber(stats.visitors) },
+          { label: pulseT("Visits"), value: formatNumber(stats.visits) },
+          { label: pulseT("Events"), value: formatNumber(stats.events) },
+          { label: pulseT("Unique events"), value: formatNumber(stats.uniqueEvents) },
         ]} />
       )}
 
-      <section className="card" style={{ marginBottom: 16, padding: 24 }} aria-label="Events chart">
-        <BarSeries data={series} label="Events over time" />
+      <section className="card" style={{ marginBottom: 16, padding: 24 }} aria-label={pulseT("Events chart")}>
+        <BarSeries data={series} label={pulseT("Events over time")} />
       </section>
 
-      <div className="tabs" role="tablist" aria-label="Events views" style={{ marginBottom: 16 }} onKeyDown={tabListKeyDown}>
+      <div className="tabs" role="tablist" aria-label={pulseT("Events views")} style={{ marginBottom: 16 }} onKeyDown={tabListKeyDown}>
         <button role="tab" aria-selected={tab === "events"} className={`tab ${tab === "events" ? "active" : ""}`}
-          onClick={() => setTab("events")}>Event names</button>
+          onClick={() => setTab("events")}> {pulseT("Event names")} </button>
         <button role="tab" aria-selected={tab === "activity"} className={`tab ${tab === "activity" ? "active" : ""}`}
-          onClick={() => setTab("activity")}>Activity</button>
+          onClick={() => setTab("activity")}> {pulseT("Activity")} </button>
       </div>
 
       <div className="toolbar">
         <div className="grow" style={{ position: "relative" }}>
           <Search size={16} style={{ position: "absolute", left: 12, top: 11, color: "var(--muted)" }} />
           <input className="input" style={{ paddingLeft: 36 }} value={search}
-            placeholder={tab === "events" ? "Search event names" : "Search events or pages"}
-            aria-label="Search events"
+            placeholder={tab === "events" ? pulseT("Search event names") : pulseT("Search events or pages")}
+            aria-label={pulseT("Search events")}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </div>
       </div>
 
       {tab === "events" ? (
         <>
-          <section className="card" style={{ marginBottom: 16 }} aria-label="Event names">
+          <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Event names")}>
             {!rows.length
-              ? <div className="empty">No custom events in this range</div>
+              ? <div className="empty"> {pulseT("No custom events in this range")} </div>
               : (
                 <div className="table-wrap">
                   <table className="data-table">
                     <thead>
                       <tr>
-                        <th>Event</th>
+                        <th> {pulseT("Event")} </th>
                         <th className="num">
                           <button className="sort-btn" onClick={() => setSortAsc(!sortAsc)}
-                            aria-label="Sort by event count">
-                            Count {sortAsc ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
+                            aria-label={pulseT("Sort by event count")}>
+                             {pulseT("Count")} {sortAsc ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
                           </button>
                         </th>
-                        <th className="num">Visitors</th>
-                        <th>Last seen</th>
+                        <th className="num"> {pulseT("Visitors")} </th>
+                        <th> {pulseT("Last seen")} </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -157,34 +158,34 @@ export function EventsView({ websiteId }: { websiteId: string }) {
           </section>
 
           {selected && (
-            <section className="card" aria-label="Event properties">
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>Properties of {selected}</h2>
+            <section className="card" aria-label={pulseT("Event properties")}>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Properties of")} {selected}</h2>
               <PropertyExplorer websiteId={websiteId} scope="event" query={query} eventName={selected} />
             </section>
           )}
         </>
       ) : (
-        <section className="card" aria-label="Event activity">
+        <section className="card" aria-label={pulseT("Event activity")}>
           {!activity.data.length
-            ? <div className="empty">No event activity in this range</div>
+            ? <div className="empty"> {pulseT("No event activity in this range")} </div>
             : (
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
-                    <tr><th>Event</th><th>Page</th><th>Visitor</th><th>Location</th><th>Device</th><th>Time</th></tr>
+                    <tr><th> {pulseT("Event")} </th><th> {pulseT("Page")} </th><th> {pulseT("Visitor")} </th><th> {pulseT("Location")} </th><th> {pulseT("Device")} </th><th> {pulseT("Time")} </th></tr>
                   </thead>
                   <tbody>
                     {activity.data.map((row) => (
                       <tr key={row.id}>
                         <td><strong>{row.eventName}</strong></td>
-                        <td>{row.urlPath || "Unknown"}</td>
+                        <td>{row.urlPath || pulseT("Unknown")}</td>
                         <td>
                           <button className="btn quiet sm" onClick={() => setProfileSession(row.sessionId)}>
-                            {row.distinctId || "Anonymous"}
+                            {row.distinctId || pulseT("Anonymous")}
                           </button>
                         </td>
-                        <td className="muted">{[row.city, row.country].filter(Boolean).join(", ") || "Unknown"}</td>
-                        <td className="muted">{[row.browser, row.device].filter(Boolean).join(", ") || "Unknown"}</td>
+                        <td className="muted">{[row.city, row.country].filter(Boolean).join(", ") || pulseT("Unknown")}</td>
+                        <td className="muted">{[row.browser, row.device].filter(Boolean).join(", ") || pulseT("Unknown")}</td>
                         <td className="muted">{formatDateTime(row.createdAt)}</td>
                       </tr>
                     ))}
@@ -197,13 +198,13 @@ export function EventsView({ websiteId }: { websiteId: string }) {
       )}
 
       {profileSession && (
-        <Dialog title="Visitor profile" width={860} onClose={() => setProfileSession(null)}>
+        <Dialog title={pulseT("Visitor profile")} width={860} onClose={() => setProfileSession(null)}>
           <SessionProfile websiteId={websiteId} sessionId={profileSession}
             onDeleted={() => { setProfileSession(null); load(); loadActivity(); }} />
           <p className="small muted" style={{ marginTop: 16 }}>
             <Link prefetch={false} href={sessionHref(websiteId, profileSession)}>
-              Open this profile as a full page
-            </Link>
+               {pulseT("Open this profile as a full page")}
+</Link>
           </p>
         </Dialog>
       )}

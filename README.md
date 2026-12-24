@@ -280,8 +280,8 @@ seeded account asks for a new password on first sign-in. A prebuilt image is als
 
 | Package | Version | What it does |
 | --- | --- | --- |
-| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 1.2.5 | Typed client for the Pulse API |
-| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 1.2.5 | MCP server package, read-only |
+| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 1.2.6 | Typed client for the Pulse API |
+| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 1.2.6 | MCP server package, read-only |
 
 ```bash
 npm install @pulselytics/api-client

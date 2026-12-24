@@ -1,9 +1,10 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
 import { useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
 import { formatDateTime, useT } from "@/i18n";
 
-export const PULSE_VERSION = "1.2.5";
+export const PULSE_VERSION = "1.2.6";
 
 /* Copies text and reports whether it really worked. The async clipboard
    API needs a secure origin, which a self-hosted install on plain HTTP
@@ -97,9 +98,9 @@ export function ChannelFields({ value, onChange, idPrefix }: {
   return (
     <>
       <div className="field" style={{ marginBottom: 12 }}>
-        <span className="field-label">Deliver by</span>
-        <CustomSelect label="Delivery channel" value={value.channel}
-          options={CHANNEL_OPTIONS}
+        <span className="field-label"> {pulseT("Deliver by")} </span>
+        <CustomSelect label={pulseT("Delivery channel")} value={value.channel}
+          options={pulseOptions(CHANNEL_OPTIONS)}
           onChange={(channel) => onChange({ ...value, channel })} />
       </div>
       <div className="field" style={{ marginBottom: 12 }}>
@@ -111,16 +112,16 @@ export function ChannelFields({ value, onChange, idPrefix }: {
       {(value.channel === "telegram" || value.channel === "webhook") && (
         <div className="field" style={{ marginBottom: 12 }}>
           <label htmlFor={`${idPrefix}-secret`}>
-            {value.channel === "telegram" ? "Bot token" : "Signing secret (optional)"}
+            {value.channel === "telegram" ? pulseT("Bot token") : pulseT("Signing secret (optional)")}
           </label>
           <input id={`${idPrefix}-secret`} className="input" type="password"
             value={value.channelSecret} autoComplete="off"
-            placeholder={value.channel === "telegram" ? "123456:ABC..." : "Used to sign deliveries"}
+            placeholder={value.channel === "telegram" ? "123456:ABC..." : pulseT("Used to sign deliveries")}
             onChange={(e) => onChange({ ...value, channelSecret: e.target.value })} />
           <p className="muted small" style={{ marginBottom: 0 }}>
             {value.channel === "telegram"
-              ? "Stored on the server and never shown again."
-              : "Deliveries carry an x-pulse-signature header when a secret is set."}
+              ? pulseT("Stored on the server and never shown again.")
+              : pulseT("Deliveries carry an x-pulse-signature header when a secret is set.")}
           </p>
         </div>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { CustomSelect, DateRangePicker } from "@pulse/ui";
 import { api, formatDuration, formatNumber } from "@/lib/api";
@@ -20,7 +21,7 @@ const DIMENSIONS = [
 ];
 
 function Change({ value, prev, invert = false }: { value: number; prev: number; invert?: boolean }) {
-  if (!prev) return <span className="muted small">No comparison data</span>;
+  if (!prev) return <span className="muted small"> {pulseT("No comparison data")} </span>;
   const pct = Math.round(((value - prev) / prev) * 100);
   const good = invert ? pct <= 0 : pct >= 0;
   return (
@@ -32,7 +33,7 @@ function Change({ value, prev, invert = false }: { value: number; prev: number; 
 
 function CompareChart({ current, previous }: { current: Point[]; previous: Point[] }) {
   const [hover, setHover] = useState<number | null>(null);
-  if (!current.length) return <div className="empty">No data for this range</div>;
+  if (!current.length) return <div className="empty"> {pulseT("No data for this range")} </div>;
   const width = 900; const height = 260;
   const padLeft = 44; const padBottom = 28; const padTop = 12;
   const innerW = width - padLeft - 12;
@@ -44,7 +45,7 @@ function CompareChart({ current, previous }: { current: Point[]; previous: Point
   return (
     <div>
       <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", height: "auto", display: "block" }}
-        role="img" aria-label="Pageviews, current period against comparison period">
+        role="img" aria-label={pulseT("Pageviews, current period against comparison period")}>
         {[0, 0.5, 1].map((f) => {
           const y = padTop + innerH - f * innerH;
           return (
@@ -82,17 +83,17 @@ function CompareChart({ current, previous }: { current: Point[]; previous: Point
       <div style={{ display: "flex", gap: 20, justifyContent: "center", flexWrap: "wrap" }}>
         <span className="small">
           <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "var(--chart-primary)", marginRight: 6 }} />
-          Current period
-        </span>
+           {pulseT("Current period")}
+</span>
         <span className="small">
           <span style={{ display: "inline-block", width: 14, height: 3, background: "#f59e0b", marginRight: 6, verticalAlign: "middle" }} />
-          Comparison period
-        </span>
+           {pulseT("Comparison period")}
+</span>
         {hover !== null && current[hover] && (
           <span className="small muted">
             {new Date(current[hover].x).toLocaleDateString(undefined, { month: "short", day: "numeric" })}:{" "}
-            {formatNumber(current[hover].pageviews)} pageviews
-            {previous[hover] ? `, comparison ${formatNumber(previous[hover].pageviews)}` : ""}
+            {formatNumber(current[hover].pageviews)}  {pulseT("pageviews")}
+{previous[hover] ? pulseT(", comparison {0}", [formatNumber(previous[hover].pageviews)]) : ""}
           </span>
         )}
       </div>
@@ -139,7 +140,7 @@ export function CompareView({ websiteId }: { websiteId: string }) {
       setTables(next);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load comparison");
+      setError(err instanceof Error ? err.message : pulseT("Could not load comparison"));
     }
   }, [websiteId, range, filters, mode, ready]);
 
@@ -153,14 +154,14 @@ export function CompareView({ websiteId }: { websiteId: string }) {
     <>
       <div className="page-header">
         <div>
-          <h1>Compare</h1>
-          <p>This period against {mode === "yoy" ? "the same period last year" : "the period before it"}.</p>
+          <h1> {pulseT("Compare")} </h1>
+          <p> {pulseT("This period against")} {mode === "yoy" ? pulseT("the same period last year") : pulseT("the period before it")}.</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <CustomSelect label="Compare against" value={mode}
+          <CustomSelect label={pulseT("Compare against")} value={mode}
             options={[
-              { value: "prev", label: "Previous period" },
-              { value: "yoy", label: "Same period last year" },
+              { value: "prev", label: pulseT("Previous period") },
+              { value: "yoy", label: pulseT("Same period last year") },
             ]}
             onChange={setMode} />
           <DateRangePicker value={range} onChange={setRange} />
@@ -171,22 +172,22 @@ export function CompareView({ websiteId }: { websiteId: string }) {
       {error && <p className="error-text" role="alert">{error}</p>}
 
       {stats && (
-        <section className="card" style={{ marginBottom: 16 }} aria-label="Compared headline stats">
+        <section className="card" style={{ marginBottom: 16 }} aria-label={pulseT("Compared headline stats")}>
           <div className="table-wrap">
             <table className="data-table">
               <thead>
-                <tr><th>Metric</th><th className="num">Current</th><th className="num">{compareLabel}</th><th className="num">Change</th></tr>
+                <tr><th> {pulseT("Metric")} </th><th className="num"> {pulseT("Current")} </th><th className="num">{compareLabel}</th><th className="num"> {pulseT("Change")} </th></tr>
               </thead>
               <tbody>
                 {[
-                  { label: "Visitors", stat: stats.visitors, format: formatNumber },
-                  { label: "Pageviews", stat: stats.pageviews, format: formatNumber },
-                  { label: "Visits", stat: stats.visits, format: formatNumber },
-                  { label: "Bounce rate", stat: { value: bounce, prev: prevBounce }, format: (v: number) => `${v}%`, invert: true },
-                  { label: "Visit duration", stat: stats.totaltime, format: formatDuration },
+                  { label: pulseT("Visitors"), stat: stats.visitors, format: formatNumber },
+                  { label: pulseT("Pageviews"), stat: stats.pageviews, format: formatNumber },
+                  { label: pulseT("Visits"), stat: stats.visits, format: formatNumber },
+                  { label: pulseT("Bounce rate"), stat: { value: bounce, prev: prevBounce }, format: (v: number) => `${v}%`, invert: true },
+                  { label: pulseT("Visit duration"), stat: stats.totaltime, format: formatDuration },
                 ].map((row) => (
                   <tr key={row.label}>
-                    <td><strong>{row.label}</strong></td>
+                    <td><strong>{pulseT(row.label)}</strong></td>
                     <td className="num">{row.format(row.stat.value)}</td>
                     <td className="num muted">{row.format(row.stat.prev)}</td>
                     <td className="num"><Change value={row.stat.value} prev={row.stat.prev} invert={row.invert} /></td>
@@ -198,7 +199,7 @@ export function CompareView({ websiteId }: { websiteId: string }) {
         </section>
       )}
 
-      <section className="card" style={{ marginBottom: 16, padding: 24 }} aria-label="Compared chart">
+      <section className="card" style={{ marginBottom: 16, padding: 24 }} aria-label={pulseT("Compared chart")}>
         <CompareChart current={current} previous={previous} />
       </section>
 
@@ -208,19 +209,19 @@ export function CompareView({ websiteId }: { websiteId: string }) {
           const prevByName = new Map((table?.previous || []).map((r) => [r.x, r.y]));
           return (
             <section key={dimension.type} className="card" aria-label={`${dimension.title} compared`}>
-              <h2 style={{ fontSize: 16, marginTop: 0 }}>{dimension.title}</h2>
+              <h2 style={{ fontSize: 16, marginTop: 0 }}>{pulseT(dimension.title)}</h2>
               {!table?.current.length
-                ? <div className="empty">No data for this range</div>
+                ? <div className="empty"> {pulseT("No data for this range")} </div>
                 : (
                   <div className="table-wrap">
                     <table className="data-table" style={{ minWidth: 340 }}>
                       <thead>
-                        <tr><th>Name</th><th className="num">Current</th><th className="num">Before</th><th className="num">Change</th></tr>
+                        <tr><th> {pulseT("Name")} </th><th className="num"> {pulseT("Current")} </th><th className="num"> {pulseT("Before")} </th><th className="num"> {pulseT("Change")} </th></tr>
                       </thead>
                       <tbody>
                         {table.current.map((row) => (
                           <tr key={row.x}>
-                            <td>{row.x === "(none)" ? "Direct / none" : row.x}</td>
+                            <td>{row.x === "(none)" ? pulseT("Direct / none") : row.x}</td>
                             <td className="num">{formatNumber(row.y)}</td>
                             <td className="num muted">{formatNumber(prevByName.get(row.x) || 0)}</td>
                             <td className="num"><Change value={row.y} prev={prevByName.get(row.x) || 0} /></td>

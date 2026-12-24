@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../../i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LayoutGrid, List, Plus, Search } from "lucide-react";
@@ -37,7 +38,7 @@ export default function WebsitesPage() {
       setCharts(chartData);
       setTeams(teamList);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load websites");
+      setError(err instanceof Error ? err.message : pulseT("Could not load websites"));
     } finally {
       setLoading(false);
     }
@@ -66,7 +67,7 @@ export default function WebsitesPage() {
       setName(""); setDomain("");
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create website");
+      setError(err instanceof Error ? err.message : pulseT("Could not create website"));
     }
   };
 
@@ -78,41 +79,41 @@ export default function WebsitesPage() {
     <>
       <div className="page-header">
         <div>
-          <h1>Websites</h1>
-          <p>Traffic for every site you track, over the last 30 days.</p>
+          <h1> {pulseT("Websites")} </h1>
+          <p> {pulseT("Traffic for every site you track, over the last 30 days.")} </p>
         </div>
         <Button variant="primary" onClick={() => { setCreated(null); setAddOpen(true); }}>
-          <Plus size={16} /> Add website
-        </Button>
+          <Plus size={16} />  {pulseT("Add website")}
+</Button>
       </div>
 
       <PinnedSitesBar websites={websites} />
       <div className="toolbar">
         <div className="grow" style={{ position: "relative" }}>
           <Search size={16} style={{ position: "absolute", left: 12, top: 11, color: "var(--muted)" }} />
-          <input className="input" style={{ paddingLeft: 36 }} placeholder="Search websites"
-            value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search websites" />
+          <input className="input" style={{ paddingLeft: 36 }} placeholder={pulseT("Search websites")}
+            value={search} onChange={(e) => setSearch(e.target.value)} aria-label={pulseT("Search websites")} />
         </div>
-        <CustomSelect label="Sort websites" value={sort} onChange={setSort} options={[
-          { value: "name", label: "Sort by name" },
-          { value: "visitors", label: "Sort by visitors" },
-          { value: "created", label: "Sort by newest" },
+        <CustomSelect label={pulseT("Sort websites")} value={sort} onChange={setSort} options={[
+          { value: "name", label: pulseT("Sort by name") },
+          { value: "visitors", label: pulseT("Sort by visitors") },
+          { value: "created", label: pulseT("Sort by newest") },
         ]} />
-        <Button variant={view === "cards" ? "outline" : "quiet"} size="sm" onClick={() => setView("cards")} aria-label="Card view">
+        <Button variant={view === "cards" ? "outline" : "quiet"} size="sm" onClick={() => setView("cards")} aria-label={pulseT("Card view")}>
           <LayoutGrid size={16} />
         </Button>
-        <Button variant={view === "table" ? "outline" : "quiet"} size="sm" onClick={() => setView("table")} aria-label="Table view">
+        <Button variant={view === "table" ? "outline" : "quiet"} size="sm" onClick={() => setView("table")} aria-label={pulseT("Table view")}>
           <List size={16} />
         </Button>
       </div>
 
       {error && <p className="error-text" role="alert">{error}</p>}
       {loading ? (
-        <div className="card empty">Loading websites</div>
+        <div className="card empty"> {pulseT("Loading websites")} </div>
       ) : !visible.length ? (
         <div className="card empty">
-          <p>No websites yet.</p>
-          <Button variant="primary" onClick={() => setAddOpen(true)}><Plus size={16} /> Add your first website</Button>
+          <p> {pulseT("No websites yet.")} </p>
+          <Button variant="primary" onClick={() => setAddOpen(true)}><Plus size={16} />  {pulseT("Add your first website")} </Button>
         </div>
       ) : view === "cards" ? (
         <div className="grid-2">
@@ -127,16 +128,16 @@ export default function WebsitesPage() {
                   }}>{site.name.charAt(0).toUpperCase()}</span>
                   <span style={{ minWidth: 0 }}>
                     <span style={{ display: "block", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{site.name}</span>
-                    <span className="muted small">{site.domain || "No domain set"}</span>
+                    <span className="muted small">{site.domain || pulseT("No domain set")}</span>
                   </span>
                 </div>
                 <Sparkline values={charts[site.id]?.series || []} />
               </div>
               <div className="mini-stats">
-                <span><span className="stat-value" style={{ fontSize: 20 }}>{formatNumber(charts[site.id]?.visitors || 0)}</span><br /><span className="eyebrow">Visitors</span></span>
-                <span><span className="stat-value" style={{ fontSize: 20 }}>{formatNumber(charts[site.id]?.pageviews || 0)}</span><br /><span className="eyebrow">Pageviews</span></span>
-                <span className="muted small" style={{ alignSelf: "end" }}>Last 30 days</span>
-                <span className="muted small" style={{ alignSelf: "end", textAlign: "right" }}>View report</span>
+                <span><span className="stat-value" style={{ fontSize: 20 }}>{formatNumber(charts[site.id]?.visitors || 0)}</span><br /><span className="eyebrow"> {pulseT("Visitors")} </span></span>
+                <span><span className="stat-value" style={{ fontSize: 20 }}>{formatNumber(charts[site.id]?.pageviews || 0)}</span><br /><span className="eyebrow"> {pulseT("Pageviews")} </span></span>
+                <span className="muted small" style={{ alignSelf: "end" }}> {pulseT("Last 30 days")} </span>
+                <span className="muted small" style={{ alignSelf: "end", textAlign: "right" }}> {pulseT("View report")} </span>
               </div>
             </Link>
           ))}
@@ -146,10 +147,10 @@ export default function WebsitesPage() {
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
             <thead>
               <tr style={{ textAlign: "left", fontSize: 13 }}>
-                <th style={{ padding: "8px 10px", borderBottom: "2px solid var(--border)" }}>Website</th>
-                <th style={{ padding: "8px 10px", borderBottom: "2px solid var(--border)" }}>Domain</th>
-                <th style={{ padding: "8px 10px", borderBottom: "2px solid var(--border)", textAlign: "right" }}>Visitors</th>
-                <th style={{ padding: "8px 10px", borderBottom: "2px solid var(--border)", textAlign: "right" }}>Pageviews</th>
+                <th style={{ padding: "8px 10px", borderBottom: "2px solid var(--border)" }}> {pulseT("Website")} </th>
+                <th style={{ padding: "8px 10px", borderBottom: "2px solid var(--border)" }}> {pulseT("Domain")} </th>
+                <th style={{ padding: "8px 10px", borderBottom: "2px solid var(--border)", textAlign: "right" }}> {pulseT("Visitors")} </th>
+                <th style={{ padding: "8px 10px", borderBottom: "2px solid var(--border)", textAlign: "right" }}> {pulseT("Pageviews")} </th>
               </tr>
             </thead>
             <tbody>
@@ -183,32 +184,32 @@ export default function WebsitesPage() {
                 <Button variant="outline" onClick={async () => {
                   if (await copyText(snippet)) { setCopied(true); setError(""); }
                   else { setCopied(false); setError(COPY_FAILED); }
-                }}>{copied ? "Copied" : "Copy snippet"}</Button>
-                <Link prefetch={false} className="btn primary" href={`/websites/${created.id}`}>Open report</Link>
+                }}>{copied ? pulseT("Copied") : pulseT("Copy snippet")}</Button>
+                <Link prefetch={false} className="btn primary" href={`/websites/${created.id}`}> {pulseT("Open report")} </Link>
               </div>
             </>
           ) : (
             <>
               <div className="field" style={{ marginBottom: 12 }}>
-                <label htmlFor="site-name">Name</label>
-                <input id="site-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="My website" />
+                <label htmlFor="site-name"> {pulseT("Name")} </label>
+                <input id="site-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={pulseT("My website")} />
               </div>
               <div className="field" style={{ marginBottom: 12 }}>
-                <label htmlFor="site-domain">Domain</label>
-                <input id="site-domain" className="input" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="example.com" />
+                <label htmlFor="site-domain"> {pulseT("Domain")} </label>
+                <input id="site-domain" className="input" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder={pulseT("example.com")} />
               </div>
               {teams.length > 0 && (
                 <div className="field" style={{ marginBottom: 16 }}>
-                  <span className="field-label">Owner</span>
-                  <CustomSelect label="Owner" value={teamId} onChange={setTeamId} options={[
-                    { value: "personal", label: "Personal" },
+                  <span className="field-label"> {pulseT("Owner")} </span>
+                  <CustomSelect label={pulseT("Owner")} value={teamId} onChange={setTeamId} options={[
+                    { value: "personal", label: pulseT("Personal") },
                     ...teams.map((team) => ({ value: team.id, label: team.name })),
                   ]} />
                 </div>
               )}
               <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-                <Button variant="outline" onClick={() => setAddOpen(false)}>Cancel</Button>
-                <Button variant="primary" disabled={!name.trim()} onClick={create}>Save website</Button>
+                <Button variant="outline" onClick={() => setAddOpen(false)}> {pulseT("Cancel")} </Button>
+                <Button variant="primary" disabled={!name.trim()} onClick={create}> {pulseT("Save website")} </Button>
               </div>
             </>
           )}

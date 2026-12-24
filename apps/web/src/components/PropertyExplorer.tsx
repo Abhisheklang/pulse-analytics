@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../i18n";
 import { useEffect, useState } from "react";
 import { CustomSelect, MetricList } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -42,7 +43,7 @@ export default function PropertyExplorer({ websiteId, scope, query, eventName }:
         setProperty((current) => (rows.some((r) => r.key === current) ? current : rows[0]?.key || ""));
         setError("");
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Could not load properties"));
+      .catch((err) => setError(err instanceof Error ? err.message : pulseT("Could not load properties")));
   }, [base, query, eventQuery]);
 
   const field = fields.find((f) => f.key === property);
@@ -91,20 +92,20 @@ export default function PropertyExplorer({ websiteId, scope, query, eventName }:
 
   if (error) return <p className="error-text" role="alert">{error}</p>;
   if (!fields.length) {
-    return <div className="empty">No {scope} properties in this range yet</div>;
+    return <div className="empty"> {pulseT("No")} {scope}  {pulseT("properties in this range yet")} </div>;
   }
 
   return (
     <div>
       {detailError && <p className="error-text" role="alert">{detailError}</p>}
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
-        <CustomSelect label="Property" value={property} minWidth={200}
+        <CustomSelect label={pulseT("Property")} value={property} minWidth={200}
           options={fields.map((f) => ({ value: f.key, label: `${f.key} (${TYPE_LABELS[f.dataType] || "Text"})` }))}
           onChange={setProperty} />
         {field && (
           <span className="muted small">
-            Seen {formatNumber(field.count)} times from {formatNumber(field.visitors)} visitors
-          </span>
+             {pulseT("Seen")} {formatNumber(field.count)}  {pulseT("times from")} {formatNumber(field.visitors)}  {pulseT("visitors")}
+</span>
         )}
       </div>
 
@@ -131,22 +132,22 @@ export default function PropertyExplorer({ websiteId, scope, query, eventName }:
 
       <div className="grid-2">
         <div>
-          <h3 style={{ fontSize: 14, marginTop: 0 }}>Values</h3>
+          <h3 style={{ fontSize: 14, marginTop: 0 }}> {pulseT("Values")} </h3>
           <MetricList rows={pivot.map((r) => ({ label: r.value, value: r.count }))}
-            emptyText="No values in this range" />
+            emptyText={pulseT("No values in this range")} />
         </div>
         <div className="table-wrap">
           <table className="data-table" style={{ minWidth: 320 }}>
             <thead>
-              <tr><th>Value</th><th className="num">Count</th><th className="num">Visitors</th>
-                {field?.dataType === 2 && <th className="num">Average</th>}</tr>
+              <tr><th> {pulseT("Value")} </th><th className="num"> {pulseT("Count")} </th><th className="num"> {pulseT("Visitors")} </th>
+                {field?.dataType === 2 && <th className="num"> {pulseT("Average")} </th>}</tr>
             </thead>
             <tbody>
               {pivot.map((row) => (
                 <tr key={row.value}>
                   <td>{row.value}</td>
                   <td className="num">{formatNumber(row.count)}</td>
-                  <td className="num">{row.visitors ? formatNumber(row.visitors) : "Not counted"}</td>
+                  <td className="num">{row.visitors ? formatNumber(row.visitors) : pulseT("Not counted")}</td>
                   {field?.dataType === 2 && <td className="num">{row.average}</td>}
                 </tr>
               ))}

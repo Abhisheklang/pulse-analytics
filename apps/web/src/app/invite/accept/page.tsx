@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../../i18n";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { AcceptInvite } from "@/components/TeamInvites";
@@ -10,7 +11,7 @@ function AcceptFromQuery() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="card empty" style={{ margin: 24 }}>Loading invitation</div>}>
+    <Suspense fallback={<div className="card empty" style={{ margin: 24 }}> {pulseT("Loading invitation")} </div>}>
       <AcceptFromQuery />
     </Suspense>
   );

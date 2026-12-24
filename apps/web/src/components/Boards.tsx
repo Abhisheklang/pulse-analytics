@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, CustomSelect, DateRange, Dialog, MetricList } from "@pulse/ui";
@@ -46,12 +47,12 @@ const DIMENSION_OPTIONS = [
 type Stat = { value: number; prev: number };
 
 function Change({ stat }: { stat?: Stat }) {
-  if (!stat || !stat.prev) return <span className="muted small">No previous data</span>;
+  if (!stat || !stat.prev) return <span className="muted small"> {pulseT("No previous data")} </span>;
   const pct = Math.round(((stat.value - stat.prev) / stat.prev) * 100);
   return (
     <span className={`change ${pct >= 0 ? "up" : "down"}`}>
-      {pct >= 0 ? "▲" : "▼"} {Math.abs(pct)}% vs previous
-    </span>
+      {pct >= 0 ? "▲" : "▼"} {Math.abs(pct)} {pulseT("% vs previous")}
+</span>
   );
 }
 
@@ -60,7 +61,7 @@ function MiniStats({ cells }: { cells: { label: string; value: string; stat?: St
     <div className="mini-stats" style={{ "--mini-cols": Math.min(cells.length, 4) } as React.CSSProperties}>
       {cells.map((cell) => (
         <div key={cell.label}>
-          <div className="eyebrow">{cell.label}</div>
+          <div className="eyebrow">{pulseT(cell.label)}</div>
           <div className="stat-value">{cell.value}</div>
           <Change stat={cell.stat} />
         </div>
@@ -121,10 +122,10 @@ export function WidgetView({ widget, range, shareToken }: {
         case "pixel-metrics":
           setData(await api(`/api/pixels/charts?pixelId=${id}&${query}`, { headers })); return;
         default:
-          setError("Unknown widget"); return;
+          setError(pulseT("Unknown widget")); return;
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load this widget");
+      setError(err instanceof Error ? err.message : pulseT("Could not load this widget"));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [widget.type, widget.entityId, widget.dimension, query, shareToken]);
@@ -132,20 +133,20 @@ export function WidgetView({ widget, range, shareToken }: {
   useEffect(() => { load(); }, [load]);
 
   if (widget.type === "text") {
-    return <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{widget.text || "Add a note in the editor."}</p>;
+    return <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{widget.text || pulseT("Add a note in the editor.")}</p>;
   }
   if (error) return <div className="empty">{error}</div>;
-  if (!data) return <div className="empty">Loading</div>;
+  if (!data) return <div className="empty"> {pulseT("Loading")} </div>;
 
   switch (widget.type) {
     case "website-metrics": {
       const s = data as Record<string, Stat>;
       const bounce = s.visits.value ? Math.round((s.bounces.value / s.visits.value) * 100) : 0;
       return <MiniStats cells={[
-        { label: "Visitors", value: formatNumber(s.visitors.value), stat: s.visitors },
-        { label: "Pageviews", value: formatNumber(s.pageviews.value), stat: s.pageviews },
-        { label: "Visits", value: formatNumber(s.visits.value), stat: s.visits },
-        { label: "Bounce rate", value: `${bounce}%` },
+        { label: pulseT("Visitors"), value: formatNumber(s.visitors.value), stat: s.visitors },
+        { label: pulseT("Pageviews"), value: formatNumber(s.pageviews.value), stat: s.pageviews },
+        { label: pulseT("Visits"), value: formatNumber(s.visits.value), stat: s.visits },
+        { label: pulseT("Bounce rate"), value: `${bounce}%` },
       ]} />;
     }
     case "link-metrics":
@@ -156,8 +157,8 @@ export function WidgetView({ widget, range, shareToken }: {
         <div>
           <MiniStats cells={[
             { label, value: formatNumber(d.stats.views.value), stat: d.stats.views },
-            { label: "Visitors", value: formatNumber(d.stats.visitors.value), stat: d.stats.visitors },
-            { label: "Visits", value: formatNumber(d.stats.visits.value), stat: d.stats.visits },
+            { label: pulseT("Visitors"), value: formatNumber(d.stats.visitors.value), stat: d.stats.visitors },
+            { label: pulseT("Visits"), value: formatNumber(d.stats.visits.value), stat: d.stats.visits },
           ]} />
           <div style={{ marginTop: 12 }}><TrafficChart data={d.series} height={170} viewsLabel={label} /></div>
         </div>
@@ -166,14 +167,14 @@ export function WidgetView({ widget, range, shareToken }: {
     case "traffic-chart":
       return <TrafficChart data={data as SeriesPoint[]} height={230} />;
     case "events-chart":
-      return <BarSeries data={data as { x: string; value: number }[]} label="Custom events" />;
+      return <BarSeries data={data as { x: string; value: number }[]} label={pulseT("Custom events")} />;
     case "events-metrics": {
       const s = data as Record<string, Stat | number>;
       const pick = (key: string): Stat => typeof s[key] === "object"
         ? s[key] as Stat : { value: Number(s[key] || 0), prev: 0 };
       return <MiniStats cells={[
-        { label: "Events", value: formatNumber(pick("events").value), stat: pick("events") },
-        { label: "Visitors", value: formatNumber(pick("visitors").value), stat: pick("visitors") },
+        { label: pulseT("Events"), value: formatNumber(pick("events").value), stat: pick("events") },
+        { label: pulseT("Visitors"), value: formatNumber(pick("visitors").value), stat: pick("visitors") },
       ]} />;
     }
     case "realtime": {
@@ -181,10 +182,10 @@ export function WidgetView({ widget, range, shareToken }: {
       return (
         <div>
           <MiniStats cells={[
-            { label: "Online now", value: formatNumber(d.active) },
-            { label: "Visitors, 30 min", value: formatNumber(d.totals.visitors) },
-            { label: "Pageviews, 30 min", value: formatNumber(d.totals.pageviews) },
-            { label: "Events, 30 min", value: formatNumber(d.totals.events) },
+            { label: pulseT("Online now"), value: formatNumber(d.active) },
+            { label: pulseT("Visitors, 30 min"), value: formatNumber(d.totals.visitors) },
+            { label: pulseT("Pageviews, 30 min"), value: formatNumber(d.totals.pageviews) },
+            { label: pulseT("Events, 30 min"), value: formatNumber(d.totals.events) },
           ]} />
           <div style={{ marginTop: 12 }}><TrafficChart data={d.series} height={170} viewsLabel="Pageviews" /></div>
         </div>
@@ -192,14 +193,14 @@ export function WidgetView({ widget, range, shareToken }: {
     }
     case "goal-progress": {
       const goals = data as { id: string; name: string; conversions: number; conversionRate: number; revenue?: { currency: string; goalValue: number | null } }[];
-      if (!goals.length) return <div className="empty">No goals saved for this website yet</div>;
+      if (!goals.length) return <div className="empty"> {pulseT("No goals saved for this website yet")} </div>;
       return (
         <div>
           {goals.map((goal) => (
             <div key={goal.id} style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
                 <strong>{goal.name}</strong>
-                <span className="muted small">{formatNumber(goal.conversions)} conversions · {goal.conversionRate}% of visitors{goal.revenue?.goalValue !== null && goal.revenue?.goalValue !== undefined ? ` · value ${goal.revenue.currency} ${goal.revenue.goalValue.toLocaleString()}` : ""}</span>
+                <span className="muted small">{formatNumber(goal.conversions)}  {pulseT("conversions ·")} {goal.conversionRate} {pulseT("% of visitors")} {goal.revenue?.goalValue !== null && goal.revenue?.goalValue !== undefined ? pulseT(" · value {0} {1}", [goal.revenue.currency, goal.revenue.goalValue.toLocaleString()]) : ""}</span>
               </div>
               <ProgressBar value={goal.conversionRate} label={`${goal.name} conversion rate`} />
             </div>
@@ -212,20 +213,20 @@ export function WidgetView({ widget, range, shareToken }: {
         id: string; name: string; overallConversion: number;
         steps: { type: string; value: string; visitors: number; conversionFromFirst: number }[];
       }[];
-      if (!funnels.length) return <div className="empty">No funnels saved for this website yet</div>;
+      if (!funnels.length) return <div className="empty"> {pulseT("No funnels saved for this website yet")} </div>;
       return (
         <div>
           {funnels.map((funnel) => (
             <div key={funnel.id} style={{ marginBottom: 18 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
                 <strong>{funnel.name}</strong>
-                <span className="muted small">{funnel.overallConversion}% end to end</span>
+                <span className="muted small">{funnel.overallConversion} {pulseT("% end to end")} </span>
               </div>
               {funnel.steps.map((step, i) => (
                 <div key={i} style={{ marginTop: 8 }}>
                   <div className="small" style={{ display: "flex", justifyContent: "space-between" }}>
                     <span>{step.value}</span>
-                    <span className="muted">{formatNumber(step.visitors)} visitors · {step.conversionFromFirst}%</span>
+                    <span className="muted">{formatNumber(step.visitors)}  {pulseT("visitors ·")} {step.conversionFromFirst}%</span>
                   </div>
                   <ProgressBar value={step.conversionFromFirst} label={`${funnel.name} step ${i + 1}`} />
                 </div>
@@ -243,12 +244,12 @@ export function WidgetView({ widget, range, shareToken }: {
       return (
         <div>
           <MiniStats cells={[
-            { label: "Revenue", value: formatMoney(d.stats.total.value, d.stats.currency), stat: d.stats.total },
-            { label: "Transactions", value: formatNumber(d.stats.transactions.value), stat: d.stats.transactions },
-            { label: "Customers", value: formatNumber(d.stats.customers.value), stat: d.stats.customers },
+            { label: pulseT("Revenue"), value: formatMoney(d.stats.total.value, d.stats.currency), stat: d.stats.total },
+            { label: pulseT("Transactions"), value: formatNumber(d.stats.transactions.value), stat: d.stats.transactions },
+            { label: pulseT("Customers"), value: formatNumber(d.stats.customers.value), stat: d.stats.customers },
           ]} />
           <div style={{ marginTop: 12 }}>
-            <BarSeries data={d.chart} label="Daily revenue" format={(v) => formatMoney(v, d.stats.currency)} />
+            <BarSeries data={d.chart} label={pulseT("Daily revenue")} format={(v) => formatMoney(v, d.stats.currency)} />
           </div>
         </div>
       );
@@ -271,16 +272,16 @@ export function WidgetView({ widget, range, shareToken }: {
     case "utm": {
       const d = data as Record<string, { x: string; y: number }[]>;
       const rows = d.utmSource || [];
-      if (!rows.length) return <div className="empty">No campaign traffic in this range</div>;
+      if (!rows.length) return <div className="empty"> {pulseT("No campaign traffic in this range")} </div>;
       return (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, alignItems: "start" }}>
           <MetricList rows={rows.map((r) => ({ label: r.x, value: r.y }))} />
-          <PieChart rows={rows.map((r) => ({ label: r.x, value: r.y }))} label="Campaign source share" />
+          <PieChart rows={rows.map((r) => ({ label: r.x, value: r.y }))} label={pulseT("Campaign source share")} />
         </div>
       );
     }
     default:
-      return <div className="empty">Unknown widget</div>;
+      return <div className="empty"> {pulseT("Unknown widget")} </div>;
   }
 }
 
@@ -288,7 +289,7 @@ export function BoardGrid({ layout, range, shareToken }: {
   layout: BoardLayout; range: DateRange; shareToken?: string;
 }) {
   if (!layout?.rows?.length) {
-    return <div className="card empty">Nothing here yet. Open the editor to add widgets.</div>;
+    return <div className="card empty"> {pulseT("Nothing here yet. Open the editor to add widgets.")} </div>;
   }
   return (
     <div>
@@ -299,13 +300,13 @@ export function BoardGrid({ layout, range, shareToken }: {
             <section key={column.id} className="card widget-card">
               {column.widget ? (
                 <>
-                  <h2 style={{ fontSize: 16, margin: "0 0 4px" }}>{column.widget.title || "Widget"}</h2>
+                  <h2 style={{ fontSize: 16, margin: "0 0 4px" }}>{column.widget.title || pulseT("Widget")}</h2>
                   {column.widget.description && (
-                    <p className="muted small" style={{ marginTop: 0 }}>{column.widget.description}</p>
+                    <p className="muted small" style={{ marginTop: 0 }}>{pulseT(column.widget.description)}</p>
                   )}
                   <WidgetView widget={column.widget} range={range} shareToken={shareToken} />
                 </>
-              ) : <div className="empty">Empty column</div>}
+              ) : <div className="empty"> {pulseT("Empty column")} </div>}
             </section>
           ))}
         </div>
@@ -358,21 +359,21 @@ export function BoardEditor({ layout, onChange, entities, range }: {
           <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12, flexWrap: "wrap" }}>
             <span draggable onDragStart={() => setDragRow(row.id)} onDragEnd={() => setDragRow(null)}
               style={{ cursor: "grab", display: "inline-flex", alignItems: "center", gap: 6 }}
-              title="Drag to reorder this row">
-              <GripVertical size={16} /> <strong className="small">Row {rowIndex + 1}</strong>
+              title={pulseT("Drag to reorder this row")}>
+              <GripVertical size={16} /> <strong className="small"> {pulseT("Row")} {rowIndex + 1}</strong>
             </span>
             <span style={{ flex: 1 }} />
-            <Button variant="quiet" size="sm" onClick={() => moveRow(row.id, -1)} aria-label="Move row up"><ArrowUp size={14} /></Button>
-            <Button variant="quiet" size="sm" onClick={() => moveRow(row.id, 1)} aria-label="Move row down"><ArrowDown size={14} /></Button>
+            <Button variant="quiet" size="sm" onClick={() => moveRow(row.id, -1)} aria-label={pulseT("Move row up")}><ArrowUp size={14} /></Button>
+            <Button variant="quiet" size="sm" onClick={() => moveRow(row.id, 1)} aria-label={pulseT("Move row down")}><ArrowDown size={14} /></Button>
             {row.columns.length >= 3 && (
-              <span className="muted small">3 columns is the limit for one row</span>
+              <span className="muted small"> {pulseT("3 columns is the limit for one row")} </span>
             )}
             <Button variant="outline" size="sm" disabled={row.columns.length >= 3}
               title={row.columns.length >= 3 ? "3 columns is the limit for one row" : undefined}
               onClick={() => updateRow(row.id, (r) => ({ ...r, columns: [...r.columns, { id: newId("c"), width: 6, widget: null }] }))}>
-              <Plus size={14} /> Add column
-            </Button>
-            <Button variant="quiet" size="sm" aria-label="Remove row"
+              <Plus size={14} />  {pulseT("Add column")}
+</Button>
+            <Button variant="quiet" size="sm" aria-label={pulseT("Remove row")}
               onClick={() => onChange({ rows: layout.rows.filter((r) => r.id !== row.id) })}>
               <Trash2 size={14} />
             </Button>
@@ -384,9 +385,9 @@ export function BoardEditor({ layout, onChange, entities, range }: {
                   <>
                     <div style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
                       <strong style={{ flex: 1 }}>{column.widget.title || column.widget.type}</strong>
-                      <Button variant="quiet" size="sm" aria-label="Edit widget"
+                      <Button variant="quiet" size="sm" aria-label={pulseT("Edit widget")}
                         onClick={() => setPicker({ rowId: row.id, columnId: column.id })}><Pencil size={14} /></Button>
-                      <Button variant="quiet" size="sm" aria-label="Remove widget"
+                      <Button variant="quiet" size="sm" aria-label={pulseT("Remove widget")}
                         onClick={() => updateRow(row.id, (r) => ({
                           ...r, columns: r.columns.map((c) => c.id === column.id ? { ...c, widget: null } : c),
                         }))}><Trash2 size={14} /></Button>
@@ -395,30 +396,30 @@ export function BoardEditor({ layout, onChange, entities, range }: {
                   </>
                 ) : (
                   <div className="empty">
-                    <p>Empty column</p>
+                    <p> {pulseT("Empty column")} </p>
                     <Button variant="primary" size="sm" onClick={() => setPicker({ rowId: row.id, columnId: column.id })}>
-                      <Plus size={14} /> Add widget
-                    </Button>
+                      <Plus size={14} />  {pulseT("Add widget")}
+</Button>
                   </div>
                 )}
                 <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12, flexWrap: "wrap" }}>
-                  <span className="muted small">Width</span>
-                  <CustomSelect label="Column width" value={String(column.width || 6)}
+                  <span className="muted small"> {pulseT("Width")} </span>
+                  <CustomSelect label={pulseT("Column width")} value={String(column.width || 6)}
                     onChange={(v) => updateRow(row.id, (r) => ({
                       ...r, columns: r.columns.map((c) => c.id === column.id ? { ...c, width: Number(v) } : c),
                     }))}
                     options={[
-                      { value: "3", label: "Narrow" },
-                      { value: "4", label: "Third" },
-                      { value: "6", label: "Half" },
-                      { value: "8", label: "Wide" },
-                      { value: "12", label: "Full" },
+                      { value: "3", label: pulseT("Narrow") },
+                      { value: "4", label: pulseT("Third") },
+                      { value: "6", label: pulseT("Half") },
+                      { value: "8", label: pulseT("Wide") },
+                      { value: "12", label: pulseT("Full") },
                     ]} />
                   {row.columns.length > 1 && (
                     <Button variant="quiet" size="sm"
                       onClick={() => updateRow(row.id, (r) => ({ ...r, columns: r.columns.filter((c) => c.id !== column.id) }))}>
-                      Remove column
-                    </Button>
+                       {pulseT("Remove column")}
+</Button>
                   )}
                 </div>
               </div>
@@ -429,8 +430,8 @@ export function BoardEditor({ layout, onChange, entities, range }: {
       <Button variant="outline" onClick={() => onChange({
         rows: [...layout.rows, { id: newId("r"), columns: [{ id: newId("c"), width: 12, widget: null }] }],
       })}>
-        <Plus size={16} /> Add row
-      </Button>
+        <Plus size={16} />  {pulseT("Add row")}
+</Button>
 
       {picker && (
         <WidgetPicker
@@ -476,7 +477,7 @@ function WidgetPicker({ entities, range, initial, onClose, onPick }: {
   const categories = [...new Set(WIDGET_CATALOGUE.map((w) => w.category))];
 
   return (
-    <Dialog title="Choose a widget" onClose={onClose} width={760}>
+    <Dialog title={pulseT("Choose a widget")} onClose={onClose} width={760}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }} className="widget-picker-grid">
         <div style={{ maxHeight: 480, overflowY: "auto", paddingRight: 4 }}>
           {categories.map((category) => (
@@ -487,8 +488,8 @@ function WidgetPicker({ entities, range, initial, onClose, onPick }: {
                   className={`picker-item ${type === item.type ? "selected" : ""}`}
                   style={{ display: "block", border: type === item.type ? "1px solid var(--primary)" : "1px solid transparent", marginBottom: 4 }}
                   onClick={() => { setType(item.type); setEntityId(""); }}>
-                  <strong style={{ display: "block" }}>{item.label}</strong>
-                  <span className="muted small">{item.hint}</span>
+                  <strong style={{ display: "block" }}>{pulseT(item.label)}</strong>
+                  <span className="muted small">{pulseT(item.hint)}</span>
                 </button>
               ))}
             </div>
@@ -497,53 +498,53 @@ function WidgetPicker({ entities, range, initial, onClose, onPick }: {
         <div>
           {entry.entity !== "none" && (
             <div className="field" style={{ marginBottom: 10 }}>
-              <span className="field-label">{entry.entity === "website" ? "Website" : entry.entity === "link" ? "Link" : "Pixel"}</span>
+              <span className="field-label">{entry.entity === "website" ? pulseT("Website") : entry.entity === "link" ? pulseT("Link") : pulseT("Pixel")}</span>
               {matching.length ? (
-                <CustomSelect label="Widget entity" value={chosenEntity?.id || ""}
+                <CustomSelect label={pulseT("Widget entity")} value={chosenEntity?.id || ""}
                   onChange={setEntityId}
                   options={matching.map((e) => ({ value: e.id, label: e.name }))} />
-              ) : <p className="muted small">No {entry.entity}s yet. Create one first, then add this widget.</p>}
+              ) : <p className="muted small"> {pulseT("No")} {entry.entity} {pulseT("s yet. Create one first, then add this widget.")} </p>}
             </div>
           )}
           {type === "dimension-table" && (
             <div className="field" style={{ marginBottom: 10 }}>
-              <span className="field-label">Breakdown</span>
-              <CustomSelect label="Breakdown dimension" value={dimension} onChange={setDimension}
-                options={DIMENSION_OPTIONS} />
+              <span className="field-label"> {pulseT("Breakdown")} </span>
+              <CustomSelect label={pulseT("Breakdown dimension")} value={dimension} onChange={setDimension}
+                options={pulseOptions(DIMENSION_OPTIONS)} />
             </div>
           )}
           <div className="field" style={{ marginBottom: 10 }}>
-            <label htmlFor="widget-title">Title</label>
+            <label htmlFor="widget-title"> {pulseT("Title")} </label>
             <input id="widget-title" className="input" value={title} placeholder={entry.label}
               onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="field" style={{ marginBottom: 10 }}>
-            <label htmlFor="widget-description">Description</label>
+            <label htmlFor="widget-description"> {pulseT("Description")} </label>
             <input id="widget-description" className="input" value={description}
               onChange={(e) => setDescription(e.target.value)} />
           </div>
           {type === "text" && (
             <div className="field" style={{ marginBottom: 10 }}>
-              <label htmlFor="widget-text">Text</label>
+              <label htmlFor="widget-text"> {pulseT("Text")} </label>
               <textarea id="widget-text" className="input" style={{ height: 110, paddingTop: 10 }}
                 value={text} onChange={(e) => setText(e.target.value)} />
             </div>
           )}
-          <div className="eyebrow" style={{ margin: "14px 0 6px" }}>Preview</div>
+          <div className="eyebrow" style={{ margin: "14px 0 6px" }}> {pulseT("Preview")} </div>
           <div className="card" style={{ padding: 16 }}>
-            <strong style={{ display: "block", marginBottom: 8 }}>{draft.title}</strong>
+            <strong style={{ display: "block", marginBottom: 8 }}>{pulseT(draft.title)}</strong>
             {(entry.entity === "none" || chosenEntity)
               ? <WidgetView widget={draft} range={range} />
-              : <div className="empty">Pick an entity to preview</div>}
+              : <div className="empty"> {pulseT("Pick an entity to preview")} </div>}
           </div>
         </div>
       </div>
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 16 }}>
-        <Button variant="outline" onClick={onClose}>Cancel</Button>
+        <Button variant="outline" onClick={onClose}> {pulseT("Cancel")} </Button>
         <Button variant="primary" disabled={entry.entity !== "none" && !chosenEntity}
           onClick={() => onPick(draft)}>
-          Use this widget
-        </Button>
+           {pulseT("Use this widget")}
+</Button>
       </div>
     </Dialog>
   );

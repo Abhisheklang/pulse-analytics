@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -26,7 +27,7 @@ export function RetentionView({ websiteId }: { websiteId: string }) {
       setData(await api<Retention>(`/api/websites/${websiteId}/retention?${query}&unit=${unit}`));
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load retention");
+      setError(err instanceof Error ? err.message : pulseT("Could not load retention"));
     }
   }, [websiteId, query, ready, unit]);
 
@@ -41,14 +42,14 @@ export function RetentionView({ websiteId }: { websiteId: string }) {
 
   return (
     <>
-      <ReportHeader websiteId={websiteId} title="Retention"
-        description="Visitors grouped by when they first arrived, and how many came back in each later period. Identified users count once across sessions and devices."
+      <ReportHeader websiteId={websiteId} title={pulseT("Retention")}
+        description={pulseT("Visitors grouped by when they first arrived, and how many came back in each later period. Identified users count once across sessions and devices.")}
         range={range} setRange={setRange} filters={filters} setFilters={setFilters}
         actions={(
-          <CustomSelect label="Cohort period" value={unit}
+          <CustomSelect label={pulseT("Cohort period")} value={unit}
             options={[
-              { value: "week", label: "Weekly cohorts" },
-              { value: "day", label: "Daily cohorts" },
+              { value: "week", label: pulseT("Weekly cohorts") },
+              { value: "day", label: pulseT("Daily cohorts") },
             ]}
             onChange={setUnit} />
         )} />
@@ -56,31 +57,31 @@ export function RetentionView({ websiteId }: { websiteId: string }) {
 
       {data && (
         <StatCells cells={[
-          { label: "New visitors in cohorts", value: formatNumber(totalSize) },
+          { label: pulseT("New visitors in cohorts"), value: formatNumber(totalSize) },
           {
-            label: `Back in ${label.toLowerCase()} 1`,
+            label: pulseT("Back in {0} 1", [label.toLowerCase()]),
             value: totalSize ? `${Math.round((returned / totalSize) * 1000) / 10}%` : "0%",
-            hint: `${formatNumber(returned)} visitors returned`,
+            hint: pulseT("{0} visitors returned", [formatNumber(returned)]),
           },
-          { label: "Cohorts", value: formatNumber(cohorts.length) },
+          { label: pulseT("Cohorts"), value: formatNumber(cohorts.length) },
           {
-            label: "Identified visitors",
+            label: pulseT("Identified visitors"),
             value: formatNumber(data.identifiedVisitors || 0),
-            hint: "Merged across sessions and devices",
+            hint: pulseT("Merged across sessions and devices"),
           },
         ]} />
       )}
 
-      <section className="card" aria-label="Retention cohort grid">
+      <section className="card" aria-label={pulseT("Retention cohort grid")}>
         {!cohorts.length
-          ? <div className="empty">No new visitors in this range, so there are no cohorts to show.</div>
+          ? <div className="empty"> {pulseT("No new visitors in this range, so there are no cohorts to show.")} </div>
           : (
             <div className="table-wrap">
               <table className="data-table" style={{ minWidth: 720 }}>
                 <thead>
                   <tr>
-                    <th>First seen</th>
-                    <th className="num">Visitors</th>
+                    <th> {pulseT("First seen")} </th>
+                    <th className="num"> {pulseT("Visitors")} </th>
                     {cohorts[0].values.map((v) => (
                       <th key={v.offset} className="num">{label} {v.offset}</th>
                     ))}
@@ -115,11 +116,8 @@ export function RetentionView({ websiteId }: { websiteId: string }) {
             </div>
           )}
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Each row is a group of first-time visitors. {label} 0 is their first {label.toLowerCase()};
-          later columns show the share who visited again. Darker cells mean more came back.
-          A visitor identified with identify() is one person here even on another device;
-          anonymous visitors are counted by their visitor session.
-        </p>
+           {pulseT("Each row is a group of first-time visitors.")} {label}  {pulseT("0 is their first")} {label.toLowerCase()} {pulseT("; later columns show the share who visited again. Darker cells mean more came back. A visitor identified with identify() is one person here even on another device; anonymous visitors are counted by their visitor session.")}
+</p>
       </section>
     </>
   );

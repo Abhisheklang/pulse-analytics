@@ -1,4 +1,5 @@
 "use client";
+import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -53,7 +54,7 @@ export function GoogleAdsPanel({ websiteId }: { websiteId: string }) {
       setError("");
       if (!customerId && next.customerId) setCustomerId(next.customerId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load Google Ads data");
+      setError(err instanceof Error ? err.message : pulseT("Could not load Google Ads data"));
     }
   }, [websiteId, days, customerId]);
 
@@ -65,61 +66,61 @@ export function GoogleAdsPanel({ websiteId }: { websiteId: string }) {
       method: "PUT",
       body: JSON.stringify({ websiteId, adsCustomerId: value }),
     }).catch((err) => setError(
-      `Google Ads account choice could not be saved: ${err instanceof Error ? err.message : "the server did not answer"}`));
+      pulseT("Google Ads account choice could not be saved: {0}", [err instanceof Error ? err.message : "the server did not answer"])));
   };
 
   return (
     <>
       <div className="page-header">
         <div>
-          <h1>Ads</h1>
-          <p>Google Ads campaign spend and clicks for this website.</p>
+          <h1> {pulseT("Ads")} </h1>
+          <p> {pulseT("Google Ads campaign spend and clicks for this website.")} </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {data && data.customers.length > 1 && (
-            <CustomSelect label="Google Ads account" value={customerId}
+            <CustomSelect label={pulseT("Google Ads account")} value={customerId}
               options={data.customers.map((customer) => ({
-                value: customer.customerId, label: `Account ${customer.customerId}`,
+                value: customer.customerId, label: pulseT("Account {0}", [customer.customerId]),
               }))}
               onChange={chooseCustomer} minWidth={200} />
           )}
-          <CustomSelect label="Period" value={days} options={RANGES}
+          <CustomSelect label={pulseT("Period")} value={days} options={pulseOptions(RANGES)}
             onChange={setDays} minWidth={150} align="right" />
         </div>
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
-      {!data && !error && <div className="card empty">Reading Google Ads</div>}
+      {!data && !error && <div className="card empty"> {pulseT("Reading Google Ads")} </div>}
       {data && data.message && (
-        <section className="card" aria-label="Google Ads setup">
+        <section className="card" aria-label={pulseT("Google Ads setup")}>
           <p className="muted small" style={{ marginTop: 0 }}>{data.message}</p>
           {data.configured && !data.connected && (
             <a className="btn primary" href={`/websites/${websiteId}/import`}>
-              Connect Google
-            </a>
+               {pulseT("Connect Google")}
+</a>
           )}
         </section>
       )}
       {data?.connected && data.developerTokenSet && data.customerId && data.totals && (
-        <section className="card" aria-label="Campaigns">
+        <section className="card" aria-label={pulseT("Campaigns")}>
           <p className="muted small" style={{ marginTop: 0 }}>
-            Account {data.customerId}, last {days} days.{" "}
-            {formatNumber(data.totals.impressions)} impressions,{" "}
-            {formatNumber(data.totals.clicks)} clicks, cost{" "}
-            {money(data.totals.costMicros)} in the account currency,{" "}
-            {data.totals.conversions.toLocaleString()} conversions.
-          </p>
+             {pulseT("Account")} {data.customerId} {pulseT(", last")} {days}  {pulseT("days.")} {" "}
+            {formatNumber(data.totals.impressions)}  {pulseT("impressions,")} {" "}
+            {formatNumber(data.totals.clicks)}  {pulseT("clicks, cost")} {" "}
+            {money(data.totals.costMicros)}  {pulseT("in the account currency,")} {" "}
+            {data.totals.conversions.toLocaleString()}  {pulseT("conversions.")}
+</p>
           {data.campaigns.length ? (
             <div className="table-wrap">
               <table className="data-table" style={{ minWidth: 0 }}>
                 <thead>
                   <tr>
-                    <th>Campaign</th><th>Status</th>
-                    <th className="num">Impressions</th>
-                    <th className="num">Clicks</th>
-                    <th className="num">CTR</th>
-                    <th className="num">Avg CPC</th>
-                    <th className="num">Cost</th>
-                    <th className="num">Conversions</th>
+                    <th> {pulseT("Campaign")} </th><th> {pulseT("Status")} </th>
+                    <th className="num"> {pulseT("Impressions")} </th>
+                    <th className="num"> {pulseT("Clicks")} </th>
+                    <th className="num"> {pulseT("CTR")} </th>
+                    <th className="num"> {pulseT("Avg CPC")} </th>
+                    <th className="num"> {pulseT("Cost")} </th>
+                    <th className="num"> {pulseT("Conversions")} </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -138,7 +139,7 @@ export function GoogleAdsPanel({ websiteId }: { websiteId: string }) {
                 </tbody>
               </table>
             </div>
-          ) : <div className="empty">No campaign activity in this range.</div>}
+          ) : <div className="empty"> {pulseT("No campaign activity in this range.")} </div>}
         </section>
       )}
     </>
