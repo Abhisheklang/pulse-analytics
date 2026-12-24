@@ -408,6 +408,14 @@ export function MetricList({ rows, emptyText, onRowClick }: {
   onRowClick?: (label: string) => void;
 }) {
   const t = useControlText();
+  /* Generated labels (channels, devices, statuses) arrive in English;
+     the web app registers its dictionary translator so they display in
+     the chosen language. Row identity and clicks keep the raw label,
+     and user content with no dictionary entry passes through. */
+  const label = (text: string) =>
+    (typeof window !== "undefined"
+      ? (window as unknown as { __pulseTranslate?: (s: string) => string }).__pulseTranslate?.(text)
+      : undefined) ?? text;
   if (!rows.length) return <div className="empty">{emptyText ?? t("No data for this range")}</div>;
   const max = Math.max(...rows.map((r) => r.value), 1);
   const total = rows.reduce((a, r) => a + r.value, 0) || 1;
@@ -417,15 +425,15 @@ export function MetricList({ rows, emptyText, onRowClick }: {
         const inner = (
           <>
             <span className="metric-bar" style={{ width: `${Math.max(2, (row.value / max) * 100)}%` }} />
-            <span className="metric-label" title={row.label}>{row.label}</span>
+            <span className="metric-label" title={label(row.label)}>{label(row.label)}</span>
             <span className="muted small">{Math.round((row.value / total) * 100)}%</span>
-            <span className="metric-value">{row.value.toLocaleString()}</span>
+            <span className="metric-value">{row.value.toLocaleString(typeof window !== "undefined" ? window.localStorage.getItem("pulse-language") || undefined : undefined)}</span>
           </>
         );
         return onRowClick ? (
           <button key={row.label} type="button" className="metric-row metric-row-button"
-            aria-label={`Filter by ${row.label}`}
-            title={`Filter by ${row.label}`}
+            aria-label={label(`Filter by ${label(row.label)}`)}
+            title={label(row.label)}
             onClick={() => onRowClick(row.label)}>
             {inner}
           </button>

@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -171,7 +171,7 @@ export function BoardsListPage() {
                   </span>
                 </div>
                 <p className="muted small" style={{ marginBottom: 0 }}>
-                   {pulseT("Created")} {new Date(board.createdAt).toLocaleDateString()}
+                   {pulseT("Created")} {new Date(board.createdAt).toLocaleDateString(getStoredLocale())}
                 </p>
               </div>
             ))}
@@ -184,10 +184,10 @@ export function BoardsListPage() {
                 {visible.map((board) => (
                   <tr key={board.id}>
                     <td><Link prefetch={false} href={`/boards/${board.id}`}><strong>{board.name}</strong></Link></td>
-                    <td className="muted">{board.type}</td>
+                    <td className="muted">{pulseT(BOARD_TYPE_OPTIONS.find((t) => t.value === board.type)?.label || board.type)}</td>
                     <td className="muted">{ownerName(board)}</td>
                     <td className="num">{widgetCount(board)}</td>
-                    <td className="muted">{new Date(board.createdAt).toLocaleDateString()}</td>
+                    <td className="muted">{new Date(board.createdAt).toLocaleDateString(getStoredLocale())}</td>
                     <td>
                       <Link prefetch={false} className="btn quiet sm" href={`/boards/${board.id}/design`} aria-label={`Design ${board.name}`}>
                         <Pencil size={14} />
@@ -291,7 +291,7 @@ export function BoardViewPage({ boardId }: { boardId: string }) {
       <div className="page-header">
         <div>
           <h1>{board ? board.name : pulseT("Board")}</h1>
-          <p>{board?.description || (board ? pulseT("{0} board", [board.type]) : "")}</p>
+          <p>{board?.description || (board ? pulseT("{0} board", [pulseT(BOARD_TYPE_OPTIONS.find((t) => t.value === board.type)?.label || board.type)]) : "")}</p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <DateRangePicker value={range} onChange={setRange} />

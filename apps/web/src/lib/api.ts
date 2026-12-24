@@ -1,8 +1,12 @@
+import { getStoredLocale, translateServerMessage } from "@/i18n";
+
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -25,15 +29,15 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     /* Network failure or server unreachable: status 0, distinct from
        an auth answer so callers do not treat it as signed out. */
-    throw new ApiError("The server did not answer", 0);
+    throw new ApiError(translateServerMessage("The server did not answer"), 0, "network");
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(data?.error?.message || "Request failed", res.status);
+  if (!res.ok) throw new ApiError(translateServerMessage(data?.error?.message || "Request failed"), res.status, data?.error?.code);
   return data as T;
 }
 export type Website = { id: string; name: string; domain: string | null; createdAt: string };
 export type Me = { id: string; username: string; role: string; displayName: string | null; passwordChangeRequired: boolean; twoFactorRequired?: boolean; twoFactorSetupRequired?: boolean; twoFactorEnabled?: boolean };
-export function formatNumber(value: number) { return value.toLocaleString(); }
+export function formatNumber(value: number) { return value.toLocaleString(getStoredLocale()); }
 export function formatDuration(seconds: number) {
   if (!seconds) return "0s";
   const m = Math.floor(seconds / 60); const s = Math.round(seconds % 60);

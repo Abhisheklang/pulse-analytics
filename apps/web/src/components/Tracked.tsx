@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../i18n";
+import { translate as pulseT, getStoredLocale } from "../i18n";
 import { copyText, COPY_FAILED, tabListKeyDown } from "./pulse-shared";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -204,7 +204,7 @@ export function TrackedListPage({ kind }: { kind: TrackedKind }) {
                   <td className="muted">{teamName(row)}</td>
                   <td className="num">{formatNumber(charts[row.id]?.visitors || 0)}</td>
                   <td className="num">{formatNumber(charts[row.id]?.views || 0)}</td>
-                  <td className="muted">{new Date(row.createdAt).toLocaleDateString()}</td>
+                  <td className="muted">{new Date(row.createdAt).toLocaleDateString(getStoredLocale())}</td>
                   <td>
                     <Link prefetch={false} className="btn quiet sm" href={`/${text.plural}/${row.id}/edit`} aria-label={`Edit ${row.name}`}>
                       <Pencil size={14} />

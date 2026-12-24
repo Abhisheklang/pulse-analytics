@@ -150,7 +150,7 @@ export function PreferencesView() {
           onChange={saveTimeFormat}
           onReset={() => saveTimeFormat("language")} />
         <PreferenceRow label={t("Language")}
-          hint={t("The interface uses this language. Server messages and some generated labels are still in English.")}
+          hint={t("The interface, server messages and Pulse-generated labels use this language. Your own content, event names and email templates stay as written.")}
           value={locale}
           options={locales.map((code) => ({ value: code, label: localeNames[code] }))}
           onChange={saveLanguage}

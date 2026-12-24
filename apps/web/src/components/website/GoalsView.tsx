@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { Pencil, Plus, Target, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
@@ -29,7 +29,7 @@ const CURRENCY_OPTIONS = ["USD", "EUR", "GBP", "INR", "JPY", "AUD", "CAD"]
   .map((code) => ({ value: code, label: code }));
 
 function money(currency: string, amount: number) {
-  return `${currency} ${amount.toLocaleString(undefined, {
+  return `${currency} ${amount.toLocaleString(getStoredLocale(), {
     minimumFractionDigits: amount % 1 ? 2 : 0, maximumFractionDigits: 2,
   })}`;
 }

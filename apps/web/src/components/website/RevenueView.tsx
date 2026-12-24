@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../../i18n";
+import { translate as pulseT, getStoredLocale } from "../../i18n";
 import Link from "next/link";
 import {useCallback, useEffect, useState} from "react";
 import { CustomSelect, MetricList } from "@pulse/ui";
@@ -176,7 +176,7 @@ export function RevenueView({ websiteId }: { websiteId: string }) {
                         <td>{row.browser || pulseT("Unknown")}</td>
                         <td className="num">{formatNumber(row.transactions)}</td>
                         <td className="num">{formatMoney(row.total, currency)}</td>
-                        <td>{new Date(row.lastAt).toLocaleDateString(undefined, {
+                        <td>{new Date(row.lastAt).toLocaleDateString(getStoredLocale(), {
                           month: "short", day: "numeric", year: "numeric",
                         })}</td>
                       </tr>

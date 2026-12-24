@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../i18n";
 import { copyText } from "./pulse-shared";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Link2, Plus, Share2, Trash2 } from "lucide-react";
@@ -23,7 +23,7 @@ function expiryFromChoice(choice: string) {
 function expiryText(share: ShareLink) {
   if (share.expired) return "expired";
   if (!share.expiresAt) return "never expires";
-  return `expires ${new Date(share.expiresAt).toLocaleDateString(undefined, {
+  return `expires ${new Date(share.expiresAt).toLocaleDateString(getStoredLocale(), {
     month: "short", day: "numeric", year: "numeric",
   })}`;
 }

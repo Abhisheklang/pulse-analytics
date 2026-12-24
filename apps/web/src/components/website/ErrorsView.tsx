@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../../i18n";
+import { translate as pulseT, getStoredLocale } from "../../i18n";
 import { formatDateTime } from "@/i18n";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -136,7 +136,7 @@ export function ErrorsView({ websiteId }: { websiteId: string }) {
                         {pulseT(row.title)}
                       </Link>
                       <div className="small muted">
-                         {pulseT("First seen")} {new Date(row.firstSeenAt).toLocaleDateString()}
+                         {pulseT("First seen")} {new Date(row.firstSeenAt).toLocaleDateString(getStoredLocale())}
                       </div>
                     </td>
                     <td>{statusChip(row.status)}</td>

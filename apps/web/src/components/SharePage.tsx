@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../i18n";
+import { translate as pulseT, translateServerMessage } from "../i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -129,7 +129,7 @@ export default function SharePage({ slug, path, embed = false }: {
         }).then(async (res) => {
           const data = await res.json().catch(() => ({}));
           if (!res.ok) {
-            const failure = new Error(data?.error?.message || "Share link not found") as
+            const failure = new Error(translateServerMessage(data?.error?.message || "Share link not found")) as
               Error & { code?: string };
             failure.code = data?.error?.code;
             throw failure;
@@ -188,7 +188,7 @@ export default function SharePage({ slug, path, embed = false }: {
         body: JSON.stringify({ password }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error?.message || "That password is not right");
+      if (!res.ok) throw new Error(translateServerMessage(data?.error?.message || "That password is not right"));
       window.sessionStorage.setItem("pulse_share_token", data.token);
       window.sessionStorage.setItem("pulse_share_slug", slug);
       setToken(data.token);
@@ -197,7 +197,7 @@ export default function SharePage({ slug, path, embed = false }: {
       setNeedsPassword(false);
       setPassword("");
     } catch (err) {
-      setPasswordError(err instanceof Error ? err.message : "That password is not right");
+      setPasswordError(err instanceof Error ? err.message : pulseT("That password is not right"));
     } finally {
       setChecking(false);
     }
@@ -412,7 +412,7 @@ export default function SharePage({ slug, path, embed = false }: {
               ]} />
           </div>
           <p className="muted small">
-            {t("The interface uses this language. Server messages and some generated labels are still in English.")}
+            {t("The interface, server messages and Pulse-generated labels use this language. Your own content, event names and email templates stay as written.")}
           </p>
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <Button variant="primary" onClick={() => setPrefsOpen(false)}>{t("Done")}</Button>

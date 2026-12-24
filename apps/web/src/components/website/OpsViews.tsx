@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../../i18n";
+import { translate as pulseT, getStoredLocale, translateServerMessage } from "../../i18n";
 import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, FileUp, Play, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
@@ -112,7 +112,7 @@ export function PrivacyView({ websiteId }: { websiteId: string }) {
         `/api/websites/${websiteId}/export?format=${format}&startAt=${start}&endAt=${end}`);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body?.error?.message || "Export failed");
+        throw new Error(translateServerMessage(body?.error?.message || "Export failed"));
       }
       const blob = await res.blob();
       const disposition = res.headers.get("content-disposition") || "";
@@ -187,7 +187,7 @@ export function PrivacyView({ websiteId }: { websiteId: string }) {
               <h2 style={{ fontSize: 16, marginTop: 0 }}> {pulseT("Retention")} </h2>
               <p className="muted small">
                  {pulseT("Oldest event:")} {data.oldestEventAt
-                  ? new Date(data.oldestEventAt).toLocaleDateString() : pulseT("none yet")}.
+                  ? new Date(data.oldestEventAt).toLocaleDateString(getStoredLocale()) : pulseT("none yet")}.
                 {data.retentionDays
                   ? pulseT(" Raw events, replays, heatmap points and error events older than {0} days are removed, in small batches.", [data.retentionDays])
                   : pulseT(" Choose a period and old raw data is removed on the scheduler, or only when you ask.")}
@@ -205,7 +205,7 @@ export function PrivacyView({ websiteId }: { websiteId: string }) {
                 onChange={(enabled) => saveRetention(String(data.retentionDays), enabled)} />
               <p className="muted small">
                 {data.retentionDays
-                  ? pulseT("{0} events are already older than the cutoff{1}.", [formatNumber(data.wouldDeleteEvents), data.cutoffAt ? ` (${new Date(data.cutoffAt).toLocaleDateString()})` : ""])
+                  ? pulseT("{0} events are already older than the cutoff{1}.", [formatNumber(data.wouldDeleteEvents), data.cutoffAt ? ` (${new Date(data.cutoffAt).toLocaleDateString(getStoredLocale())})` : ""])
                   : pulseT("No cutoff is set.")}
                 {data.nextAutoCleanupAt
                   ? pulseT(" Next automatic cleanup is due {0}.", [formatDateTime(data.nextAutoCleanupAt)])
@@ -537,7 +537,7 @@ export function ImportView({ websiteId }: { websiteId: string }) {
                     <tbody>
                       {preview.sample.map((row, index) => (
                         <tr key={index}>
-                          <td style={{ whiteSpace: "nowrap" }}>{new Date(row.date).toLocaleDateString()}</td>
+                          <td style={{ whiteSpace: "nowrap" }}>{new Date(row.date).toLocaleDateString(getStoredLocale())}</td>
                           <td>{row.path}</td>
                           <td>{row.event || pulseT("Pageview")}</td>
                         </tr>

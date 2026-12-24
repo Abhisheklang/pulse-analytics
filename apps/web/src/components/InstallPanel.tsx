@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../i18n";
+import { translate as pulseT, getStoredLocale } from "../i18n";
 import { copyText, COPY_FAILED } from "./pulse-shared";
 import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
@@ -85,7 +85,7 @@ export function VerifyInstallPanel({ websiteId, domain }: {
             <li> {pulseT("Tracker tag:")} {result.websiteIdMatches
               ? pulseT("found with this website id")
               : result.scriptFound ? pulseT("found, but not with this website id") : pulseT("not found")}</li>
-            <li> {pulseT("Events in the last day:")} {result.eventsLastDay.toLocaleString()}</li>
+            <li> {pulseT("Events in the last day:")} {result.eventsLastDay.toLocaleString(getStoredLocale())}</li>
             <li> {pulseT("Last event:")} {result.lastEventAt
               ? `${formatDateTime(result.lastEventAt)}${result.lastEventHostname ? ` from ${result.lastEventHostname}` : ""}`
               : pulseT("none yet")}</li>

@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../../i18n";
+import { translate as pulseT, getStoredLocale } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -91,7 +91,7 @@ export function RetentionView({ websiteId }: { websiteId: string }) {
                   {cohorts.map((cohort) => (
                     <tr key={cohort.period}>
                       <td style={{ whiteSpace: "nowrap" }}>
-                        {new Date(cohort.period).toLocaleDateString(undefined, {
+                        {new Date(cohort.period).toLocaleDateString(getStoredLocale(), {
                           month: "short", day: "numeric", year: "numeric",
                         })}
                       </td>

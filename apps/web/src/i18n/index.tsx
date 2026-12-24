@@ -7,6 +7,7 @@ import { deepFr } from "./deep/fr";
 import { deepDe } from "./deep/de";
 import { deepPt } from "./deep/pt";
 import { deepJa } from "./deep/ja";
+import { serverMessages } from "./server-messages";
 
 export const locales = ["en", "hi", "es", "fr", "de", "pt", "ja"] as const;
 export type Locale = (typeof locales)[number];
@@ -83,8 +84,11 @@ export function formatTime(value: string | number | Date): string {
 
 /* Core interface strings, keyed by the English label: navigation,
    settings, common actions, empty and error states, share and sign-in.
-   Deeper body copy lives in ./deep. Server messages and some generated
-   labels stay in English; Preferences says so. */
+   Deeper body copy lives in ./deep. Server messages and generated
+   labels live in ./server-messages, keyed by the English text the
+   server sends, so the client maps them into the chosen language.
+   User content, event names and email templates stay as written;
+   Preferences says so. */
 export const dictionaries: Record<Locale, Record<string, string>> = {
   en: {},
   hi: {
@@ -1026,6 +1030,9 @@ Object.assign(dictionaries.fr, deepFr);
 Object.assign(dictionaries.de, deepDe);
 Object.assign(dictionaries.pt, deepPt);
 Object.assign(dictionaries.ja, deepJa);
+for (const code of locales) {
+  if (code !== "en") Object.assign(dictionaries[code], serverMessages[code]);
+}
 
 /* Render-time translation for screens that do not call the hook.
    LanguageProvider keeps currentLocale in step and remounts the tree
@@ -1036,6 +1043,30 @@ export function translate(text: string | undefined | null, vars?: Array<string |
   let out = text ? (dictionaries[currentLocale][text] ?? text) : "";
   if (vars) vars.forEach((v, i) => { out = out.split(`{${i}}`).join(String(v ?? "")); });
   return out;
+}
+
+/* Server and API messages arrive in English with a stable code. The
+   client maps the message text through the dictionaries, including
+   templates whose values were filled in on the server, so error
+   paths read in the chosen language without the server knowing it.
+   Unknown messages pass through unchanged. */
+const serverTemplates = Object.keys(serverMessages.de || {})
+  .filter((key) => key.includes("{0}"))
+  .map((key) => ({
+    key,
+    pattern: new RegExp("^" + key.split(/\{\d+\}/)
+      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("(.+?)") + "$"),
+  }));
+export function translateServerMessage(message: string): string {
+  if (!message || currentLocale === "en") return message;
+  const direct = dictionaries[currentLocale][message];
+  if (direct) return direct;
+  for (const { key, pattern } of serverTemplates) {
+    const match = message.match(pattern);
+    if (match) return translate(key, match.slice(1));
+  }
+  return message;
 }
 
 /* Option lists defined at module level keep English labels; this
@@ -1076,6 +1107,15 @@ export function LanguageProvider({ children, initialLocale = "en" }: {
     window.dispatchEvent(new Event("pulse-language-change"));
   };
   currentLocale = locale;
+  if (typeof window !== "undefined") {
+    (window as unknown as { __pulseTranslate?: (s: string) => string })
+      .__pulseTranslate = (text: string) => {
+        const direct = translate(text);
+        if (direct !== text) return direct;
+        const templated = translateServerMessage(text);
+        return templated.replace(/\{0\}/g, "");
+      };
+  }
   const t = (text: string) => dictionaries[locale][text] ?? text;
   return (
     <LanguageContext.Provider value={{ locale, setLocale, t }}>

@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, CustomSelect, DateRange, Dialog, MetricList } from "@pulse/ui";
@@ -200,7 +200,7 @@ export function WidgetView({ widget, range, shareToken }: {
             <div key={goal.id} style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
                 <strong>{goal.name}</strong>
-                <span className="muted small">{formatNumber(goal.conversions)}  {pulseT("conversions ·")} {goal.conversionRate} {pulseT("% of visitors")} {goal.revenue?.goalValue !== null && goal.revenue?.goalValue !== undefined ? pulseT(" · value {0} {1}", [goal.revenue.currency, goal.revenue.goalValue.toLocaleString()]) : ""}</span>
+                <span className="muted small">{formatNumber(goal.conversions)}  {pulseT("conversions ·")} {goal.conversionRate} {pulseT("% of visitors")} {goal.revenue?.goalValue !== null && goal.revenue?.goalValue !== undefined ? pulseT(" · value {0} {1}", [goal.revenue.currency, goal.revenue.goalValue.toLocaleString(getStoredLocale())]) : ""}</span>
               </div>
               <ProgressBar value={goal.conversionRate} label={`${goal.name} conversion rate`} />
             </div>

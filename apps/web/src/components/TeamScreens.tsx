@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../i18n";
+import { translate as pulseT, getStoredLocale } from "../i18n";
 import { copyText, COPY_FAILED } from "./pulse-shared";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -111,7 +111,7 @@ export function TeamsListPage() {
                     <td className="muted">{teamRoleLabel(team.role)}</td>
                     <td className="num">{team.memberCount}</td>
                     <td className="num">{team.websiteCount}</td>
-                    <td className="muted">{new Date(team.createdAt).toLocaleDateString()}</td>
+                    <td className="muted">{new Date(team.createdAt).toLocaleDateString(getStoredLocale())}</td>
                   </tr>
                 ))}
               </tbody>

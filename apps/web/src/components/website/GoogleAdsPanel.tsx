@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatNumber } from "@/lib/api";
@@ -33,7 +33,7 @@ const RANGES = [
 ];
 
 const money = (micros: number) =>
-  (micros / 1_000_000).toLocaleString(undefined, {
+  (micros / 1_000_000).toLocaleString(getStoredLocale(), {
     minimumFractionDigits: 2, maximumFractionDigits: 2,
   });
 

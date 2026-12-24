@@ -2,6 +2,8 @@ import { T } from "../../../i18n";
 import { notFound } from "next/navigation";
 import { publicStatusData } from "@/server/batch3";
 import { LocalDateTime } from "@/components/pulse-shared";
+import { cookies } from "next/headers";
+import { serverMessages } from "@/i18n/server-messages";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,8 @@ export default async function StatusPage({
     return null;
   });
   if (!data) notFound();
+  const savedLocale = (await cookies()).get("pulse-language")?.value || "en";
+  const aria = (text: string) => serverMessages[savedLocale]?.[text] ?? text;
   const stateLabel = data.state === "up" ? "Up"
     : data.state === "down" ? "Down"
       : data.state === "not-monitored" ? "Not monitored" : "No checks yet";
@@ -32,7 +36,7 @@ export default async function StatusPage({
       <p className="muted small" style={{ marginBottom: 4 }}> <T text="Status" /> </p>
       <h1 style={{ fontSize: 30, margin: "0 0 4px" }}>{data.name}</h1>
       {data.domain && <p className="muted" style={{ marginTop: 0 }}>{data.domain}</p>}
-      <section className="card" style={{ marginTop: 24 }} aria-label="Current state">
+      <section className="card" style={{ marginTop: 24 }} aria-label={aria("Current state")}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <span aria-hidden style={{
             width: 14, height: 14, borderRadius: 7, background: stateColor, flex: "none",
@@ -64,7 +68,7 @@ export default async function StatusPage({
           </div>
         </div>
       </section>
-      <section className="card" style={{ marginTop: 16 }} aria-label="Recent checks">
+      <section className="card" style={{ marginTop: 16 }} aria-label={aria("Recent checks")}>
         <h2 style={{ fontSize: 16, marginTop: 0 }}> <T text="Recent checks" /> </h2>
         {data.recentChecks.length ? (
           <div className="table-wrap">
@@ -83,7 +87,7 @@ export default async function StatusPage({
         ) : <div className="empty"> <T text="No checks recorded yet" /> </div>}
       </section>
       {data.incidents.length > 0 && (
-        <section className="card" style={{ marginTop: 16 }} aria-label="Incidents">
+        <section className="card" style={{ marginTop: 16 }} aria-label={aria("Incidents")}>
           <h2 style={{ fontSize: 16, marginTop: 0 }}> <T text="Incidents" /> </h2>
           <ul className="timeline">
             {data.incidents.map((incident: { startedAt: string; endedAt: string | null }, index: number) => (

@@ -245,7 +245,7 @@ function BotsPanel({ websiteId, days }: { websiteId: string; days: string }) {
               { key: "category", label: pulseT("Category") },
               { key: "country", label: pulseT("Country") },
               { key: "count", label: pulseT("Blocked"), format: (v, r) => formatNumber(num(v ?? r.blocked)) },
-              { key: "lastSeenAt", label: pulseT("Last seen"), format: (v) => v ? new Date(String(v)).toLocaleDateString() : "-" },
+              { key: "lastSeenAt", label: pulseT("Last seen"), format: (v) => v ? new Date(String(v)).toLocaleDateString(getStoredLocale()) : "-" },
             ]} />
           {byCategory.length > 0 && (
             <p className="small muted" style={{ marginBottom: 0 }}>
@@ -1900,7 +1900,7 @@ function OrgPanel({ websiteId }: { websiteId: string }) {
             columns={[
               { key: "name", label: pulseT("Name") }, { key: "scope", label: pulseT("Scope") },
               { key: "prefix", label: pulseT("Key"), format: (v) => v ? `${text(v)}...` : "-" },
-              { key: "lastUsedAt", label: pulseT("Last used"), format: (v) => v ? new Date(String(v)).toLocaleDateString() : "Never" },
+              { key: "lastUsedAt", label: pulseT("Last used"), format: (v) => v ? new Date(String(v)).toLocaleDateString(getStoredLocale()) : "Never" },
             ]} />
           <div style={{ ...rowFlex, marginTop: 12 }}>
             <Field label={pulseT("Key name")} grow>

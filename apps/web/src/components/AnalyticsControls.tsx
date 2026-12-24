@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../i18n";
 import { formatDateTime } from "@/i18n";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -291,11 +291,11 @@ export function Pagination({ page, pageSize, count, onPage }: {
 }) {
   const pages = Math.max(1, Math.ceil(count / pageSize));
   if (count <= pageSize) {
-    return <p className="muted small" style={{ margin: "12px 0 0" }}>{count.toLocaleString()}  {pulseT("results")} </p>;
+    return <p className="muted small" style={{ margin: "12px 0 0" }}>{count.toLocaleString(getStoredLocale())}  {pulseT("results")} </p>;
   }
   return (
     <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12, flexWrap: "wrap" }}>
-      <span className="muted small">{count.toLocaleString()}  {pulseT("results, page")} {page} of {pages}</span>
+      <span className="muted small">{count.toLocaleString(getStoredLocale())}  {pulseT("results, page")} {page} of {pages}</span>
       <span style={{ flex: 1 }} />
       <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
         <ChevronLeft size={16} />  {pulseT("Previous")}
@@ -361,7 +361,7 @@ export function BarSeries({ data, label, format }: {
                 width={barW} height={h} rx="2" fill="var(--chart-primary)" opacity={hover === i ? 0.95 : 0.65} />
               {i % labelEvery === 0 && (
                 <text x={padLeft + i * step + step / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="var(--muted)">
-                  {new Date(point.x).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                  {new Date(point.x).toLocaleDateString(getStoredLocale(), { month: "short", day: "numeric" })}
                 </text>
               )}
             </g>
@@ -394,7 +394,7 @@ export function WeeklyHeat({ grid }: { grid: { day: number; hour: number; pagevi
             <span className="muted small" style={{ alignSelf: "center" }}>{label}</span>
             {grid.filter((g) => g.day === dayIndex + 1).map((cell) => (
               <span key={`${cell.day}-${cell.hour}`}
-                title={`${label} ${cell.hour}:00, ${cell.pageviews.toLocaleString()} pageviews, ${cell.visitors.toLocaleString()} visitors`}
+                title={`${label} ${cell.hour}:00, ${cell.pageviews.toLocaleString(getStoredLocale())} pageviews, ${cell.visitors.toLocaleString(getStoredLocale())} visitors`}
                 style={{
                   height: 18, borderRadius: 4,
                   background: cell.pageviews

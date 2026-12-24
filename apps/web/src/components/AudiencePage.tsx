@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
@@ -167,7 +167,7 @@ export default function AudiencePage({ websiteId, type }: { websiteId: string; t
                     <tr key={row.id}>
                       <td><strong>{row.name}</strong></td>
                       <td className="muted">{describe(row)}</td>
-                      <td className="muted">{new Date(row.createdAt).toLocaleDateString()}</td>
+                      <td className="muted">{new Date(row.createdAt).toLocaleDateString(getStoredLocale())}</td>
                       <td style={{ whiteSpace: "nowrap", textAlign: "right" }}>
                         <button className="btn quiet sm" onClick={() => openEditor(row)} aria-label={`Edit ${row.name}`}>
                           <Pencil size={16} />  {pulseT("Edit")}

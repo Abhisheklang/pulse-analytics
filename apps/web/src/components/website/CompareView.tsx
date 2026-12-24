@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../../i18n";
+import { translate as pulseT, getStoredLocale } from "../../i18n";
 import {useCallback, useEffect, useState} from "react";
 import { CustomSelect, DateRangePicker } from "@pulse/ui";
 import { api, formatDuration, formatNumber } from "@/lib/api";
@@ -73,7 +73,7 @@ function CompareChart({ current, previous }: { current: Point[]; previous: Point
               )}
               {i % labelEvery === 0 && (
                 <text x={x + barW / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="var(--muted)">
-                  {new Date(point.x).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                  {new Date(point.x).toLocaleDateString(getStoredLocale(), { month: "short", day: "numeric" })}
                 </text>
               )}
             </g>
@@ -91,7 +91,7 @@ function CompareChart({ current, previous }: { current: Point[]; previous: Point
 </span>
         {hover !== null && current[hover] && (
           <span className="small muted">
-            {new Date(current[hover].x).toLocaleDateString(undefined, { month: "short", day: "numeric" })}:{" "}
+            {new Date(current[hover].x).toLocaleDateString(getStoredLocale(), { month: "short", day: "numeric" })}:{" "}
             {formatNumber(current[hover].pageviews)}  {pulseT("pageviews")}
 {previous[hover] ? pulseT(", comparison {0}", [formatNumber(previous[hover].pageviews)]) : ""}
           </span>

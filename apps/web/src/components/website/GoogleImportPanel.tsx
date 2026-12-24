@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../../i18n";
 import { formatDateTime } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
@@ -154,7 +154,7 @@ export function GoogleImportPanel({ websiteId }: { websiteId: string }) {
           <p className="muted small">
              {pulseT("Connected")} {status.email ? pulseT(" as {0}", [status.email]) : ""}
             {status.connectedAt
-              ? pulseT(" on {0}", [new Date(status.connectedAt).toLocaleDateString()]) : ""}.
+              ? pulseT(" on {0}", [new Date(status.connectedAt).toLocaleDateString(getStoredLocale())]) : ""}.
             {" "}{formatNumber(status.importedEvents)}  {pulseT("imported pageviews are in Pulse.")}
 </p>
           {propertiesError && <p className="error-text" role="alert">{propertiesError}</p>}

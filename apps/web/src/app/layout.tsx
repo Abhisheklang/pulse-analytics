@@ -7,12 +7,19 @@ import { LanguageProvider, type Locale } from "@/i18n";
    module, so its values cannot be read from this server component. */
 const LOCALES = ["en", "hi", "es", "fr", "de", "pt", "ja"];
 import AppearanceBoot from "@/components/AppearanceBoot";
+import { serverMessages } from "@/i18n/server-messages";
 
-export const metadata: Metadata = {
-  title: "Pulse",
-  description:
-    "Pulse is self-hosted, privacy-first analytics for websites, apps and products. You run it on your own server and your data stays there.",
-};
+const DESCRIPTION =
+  "Pulse is self-hosted, privacy-first analytics for websites, apps and products. You run it on your own server and your data stays there.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const saved = (await cookies()).get("pulse-language")?.value;
+  const locale = saved && LOCALES.includes(saved) ? saved : "en";
+  return {
+    title: "Pulse",
+    description: serverMessages[locale]?.[DESCRIPTION] ?? DESCRIPTION,
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   /* The language cookie lets the server render the same language the

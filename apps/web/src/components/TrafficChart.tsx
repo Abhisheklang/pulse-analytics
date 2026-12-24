@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../i18n";
+import { translate as pulseT, getStoredLocale } from "../i18n";
 import { formatDateTime } from "@/i18n";
 import { useState } from "react";
 
@@ -21,15 +21,15 @@ export default function TrafficChart({ data, height = 280, annotations = [], vie
   const step = innerW / data.length;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(max * f));
   const labelEvery = Math.max(1, Math.ceil(data.length / 8));
-  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(getStoredLocale(), { month: "short", day: "numeric" });
   const hovered = hover !== null ? data[hover] : null;
   const totalVisitors = data.reduce((sum, d) => sum + d.visitors, 0);
   const totalViews = data.reduce((sum, d) => sum + d.pageviews, 0);
   const peak = data.reduce((best, d) => (d.pageviews > best.pageviews ? d : best), data[0]);
   const summary = `${viewsLabel} and visitors chart. ${data.length} points, `
-    + `${totalVisitors.toLocaleString()} visitors and ${totalViews.toLocaleString()} `
+    + `${totalVisitors.toLocaleString(getStoredLocale())} visitors and ${totalViews.toLocaleString(getStoredLocale())} `
     + `${viewsLabel.toLowerCase()} in total. Busiest point ${fmtDate(peak.x)} with `
-    + `${peak.visitors.toLocaleString()} visitors and ${peak.pageviews.toLocaleString()} `
+    + `${peak.visitors.toLocaleString(getStoredLocale())} visitors and ${peak.pageviews.toLocaleString(getStoredLocale())} `
     + `${viewsLabel.toLowerCase()}.`;
   return (
     <div>
@@ -57,7 +57,7 @@ export default function TrafficChart({ data, height = 280, annotations = [], vie
               <line x1={x} x2={x} y1={padTop} y2={padTop + innerH}
                 stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="4 3" />
               <circle cx={x} cy={padTop + 6} r="5" fill="#f59e0b" stroke="#fff" strokeWidth="1.5">
-                <title>{new Date(annotation.date).toLocaleDateString()}: {annotation.note}</title>
+                <title>{new Date(annotation.date).toLocaleDateString(getStoredLocale())}: {annotation.note}</title>
               </circle>
             </g>
           );
@@ -87,7 +87,7 @@ export default function TrafficChart({ data, height = 280, annotations = [], vie
         <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "var(--chart-secondary)", marginRight: 6 }} />{viewsLabel}</span>
         {hovered && (
           <span className="small muted">
-            {formatDateTime(hovered.x, { month: "short", day: "numeric", hour: "numeric" })}: {hovered.visitors.toLocaleString()}  {pulseT("visitors,")} {hovered.pageviews.toLocaleString()} {viewsLabel.toLowerCase()}
+            {formatDateTime(hovered.x, { month: "short", day: "numeric", hour: "numeric" })}: {hovered.visitors.toLocaleString(getStoredLocale())}  {pulseT("visitors,")} {hovered.pageviews.toLocaleString(getStoredLocale())} {viewsLabel.toLowerCase()}
           </span>
         )}
       </div>

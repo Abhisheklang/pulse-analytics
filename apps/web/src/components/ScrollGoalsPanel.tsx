@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button, CustomSelect } from "@pulse/ui";
@@ -107,7 +107,7 @@ export function ScrollGoalsPanel({ websiteId }: { websiteId: string }) {
               <strong>{goal.name}</strong>
               <span>
                 {goal.conversions.toLocaleString()}  {pulseT("visits from")} {" "}
-                {goal.visitors.toLocaleString()}  {pulseT("visitors")}
+                {goal.visitors.toLocaleString(getStoredLocale())}  {pulseT("visitors")}
 </span>
               <button className="btn quiet sm" disabled={busy}
                 aria-label={`Remove scroll goal ${goal.name}`}

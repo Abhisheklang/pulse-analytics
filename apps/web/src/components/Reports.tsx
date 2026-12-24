@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../i18n";
+import { translate as pulseT, getStoredLocale } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, DateRangePicker, Dialog } from "@pulse/ui";
@@ -110,7 +110,7 @@ export function formatMoney(value: number, currency: string) {
       style: "currency", currency, maximumFractionDigits: value % 1 ? 2 : 0,
     }).format(value);
   } catch {
-    return `${currency} ${value.toLocaleString()}`;
+    return `${currency} ${value.toLocaleString(getStoredLocale())}`;
   }
 }
 
@@ -140,7 +140,7 @@ export function DayPicker({ value, onChange, label }: {
           <ChevronLeft size={16} />
         </button>
         <strong style={{ fontSize: 14 }}>
-          {cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
+          {cursor.toLocaleDateString(getStoredLocale(), { month: "long", year: "numeric" })}
         </strong>
         <button type="button" className="btn quiet sm" aria-label={pulseT("Next month")}
           onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}>
@@ -154,7 +154,7 @@ export function DayPicker({ value, onChange, label }: {
         {cells.map((day, i) => day ? (
           <button key={i} type="button" onClick={() => onChange(day)}
             aria-pressed={day.toDateString() === value.toDateString()}
-            aria-label={day.toLocaleDateString(undefined,
+            aria-label={day.toLocaleDateString(getStoredLocale(),
               { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
             style={{
               height: 44, border: 0, borderRadius: 10, fontSize: 14,
@@ -246,7 +246,7 @@ export function AnnotationsButton({ websiteId, onChanged }: {
                     borderBottom: "1px solid var(--border)",
                   }}>
                     <span className="muted small" style={{ flex: "none", minWidth: 96 }}>
-                      {new Date(row.date).toLocaleDateString(undefined, {
+                      {new Date(row.date).toLocaleDateString(getStoredLocale(), {
                         month: "short", day: "numeric", year: "numeric",
                       })}
                     </span>

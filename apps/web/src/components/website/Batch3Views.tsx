@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT } from "../../i18n";
+import { translate as pulseT, getStoredLocale } from "../../i18n";
 import { useCallback, useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
 import { api, formatDuration, formatNumber } from "@/lib/api";
@@ -436,7 +436,7 @@ type CohortData = {
 const monthLabel = (month: string) => {
   const [year, value] = month.split("-").map(Number);
   return new Date(Date.UTC(year, value - 1, 1))
-    .toLocaleDateString(undefined, { month: "short", year: "numeric", timeZone: "UTC" });
+    .toLocaleDateString(getStoredLocale(), { month: "short", year: "numeric", timeZone: "UTC" });
 };
 
 export function MonthlyCohortsView({ websiteId }: { websiteId: string }) {

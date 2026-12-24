@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../i18n";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Mail, RefreshCw, Trash2 } from "lucide-react";
@@ -132,7 +132,7 @@ export function TeamInvites({ teamId, websites }: {
                   {invite.websiteName ? ` · ${invite.websiteName}` : ""}
                   {" · "}{invite.status}
                   {invite.status === "pending"
-                    ? pulseT(" · expires {0}", [new Date(invite.expiresAt).toLocaleDateString()]) : ""}
+                    ? pulseT(" · expires {0}", [new Date(invite.expiresAt).toLocaleDateString(getStoredLocale())]) : ""}
                 </span>
               </span>
               {(invite.status === "pending" || invite.status === "expired") && (
