@@ -70,9 +70,9 @@ export default function TrafficChart({ data, height = 280, annotations = [], vie
             <g key={point.x} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               <rect x={padLeft + i * step} y={padTop} width={step} height={innerH} fill="transparent" />
               <rect x={x} y={base - visitorsH} width={barW} height={visitorsH} rx="2"
-                fill="#4f46e5" opacity={hover === i ? 0.9 : 0.6} />
+                fill="var(--chart-primary)" opacity={hover === i ? 0.9 : 0.6} />
               <rect x={x} y={base - visitorsH - viewsH} width={barW} height={viewsH} rx="2"
-                fill="#7c3aed" opacity={hover === i ? 0.7 : 0.4} />
+                fill="var(--chart-secondary)" opacity={hover === i ? 0.7 : 0.4} />
               {i % labelEvery === 0 && (
                 <text x={x + barW / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="var(--muted)">{fmtDate(point.x)}</text>
               )}
@@ -82,8 +82,8 @@ export default function TrafficChart({ data, height = 280, annotations = [], vie
       </svg>
       <p className="sr-only">{summary}</p>
       <div style={{ display: "flex", gap: 20, justifyContent: "center", alignItems: "center", minHeight: 24 }}>
-        <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#4f46e5", marginRight: 6 }} />Visitors</span>
-        <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#7c3aed", marginRight: 6 }} />{viewsLabel}</span>
+        <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "var(--chart-primary)", marginRight: 6 }} />Visitors</span>
+        <span className="small"><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "var(--chart-secondary)", marginRight: 6 }} />{viewsLabel}</span>
         {hovered && (
           <span className="small muted">
             {formatDateTime(hovered.x, { month: "short", day: "numeric", hour: "numeric" })}: {hovered.visitors.toLocaleString()} visitors, {hovered.pageviews.toLocaleString()} {viewsLabel.toLowerCase()}
@@ -101,7 +101,7 @@ export function Sparkline({ values }: { values: number[] }) {
   const points = values.map((v, i) => `${(i / Math.max(values.length - 1, 1)) * width},${height - 3 - (v / max) * (height - 6)}`).join(" ");
   return (
     <svg viewBox={`0 0 ${width} ${height}`} style={{ width, height }} aria-hidden>
-      <polyline points={points} fill="none" stroke="#4f46e5" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+      <polyline points={points} fill="none" stroke="var(--chart-primary)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }

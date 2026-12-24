@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, KeyRound, BadgeCheck, BarChart3, Bell, Bug, CircleDot, Crosshair, Database, FileUp, Flame, FlaskConical, Gauge, GitCompareArrows, Globe, HeartPulse, Layers, LayoutDashboard, LayoutGrid, Lightbulb, Link2, ListChecks, LogOut, Mail, Megaphone, Menu, MessageCircleQuestion, MousePointerClick, Play, Radio, Repeat, Route, Search, ShieldCheck, Settings, SlidersHorizontal, Table2, Target, User, Users, UsersRound, Wallet, Waypoints } from "lucide-react";
 import { Button, CustomSelect, Dialog, Logo } from "@pulse/ui";
-import { api, Me, Team, Website } from "@/lib/api";
+import { api, ApiError, Me, Team, Website } from "@/lib/api";
 import { applyAppearance, TwoFactorSetupFlow } from "./AccountScreens";
 import { useT } from "@/i18n";
 import KeyboardShortcuts from "./KeyboardShortcuts";
@@ -23,6 +23,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const [setupBanner, setSetupBanner] = useState(false);
   const [websites, setWebsites] = useState<Website[]>([]);
   const [shellError, setShellError] = useState("");
+  const [apiDown, setApiDown] = useState(false);
   const websiteMatch = pathname.match(/^\/websites\/([0-9a-f-]{36})/);
   const websiteId = websiteMatch && !pathname.endsWith("/settings") ? websiteMatch[1] : null;
   const settingsContext = pathname.startsWith("/settings")
@@ -37,7 +38,15 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   useEffect(() => { applyAppearance(); }, []);
 
   useEffect(() => {
-    api<Me>("/api/me").then(setMe).catch(() => router.push("/login"));
+    api<Me>("/api/me").then(setMe).catch((err) => {
+      /* Only an auth answer means signed out. A server that does not
+         answer gets a clear error screen, not a trip to sign-in. */
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        router.push("/login");
+      } else {
+        setApiDown(true);
+      }
+    });
     const loadFailed = (what: string) => (err: unknown) => setShellError(
       `${what} could not be loaded: ${err instanceof Error ? err.message : "the server did not answer"}. Reload the page to try again.`);
     api<Team[]>("/api/teams").then(setTeams).catch(loadFailed("Your teams"));
@@ -115,6 +124,27 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       <Icon size={16} /> {t(label)}
     </Link>
   );
+
+  if (apiDown) {
+    return (
+      <main className="login-wrap">
+        <div className="login-card" role="alert">
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 24 }}>
+            <Logo size={36} />
+            <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-.01em" }}>pulse</span>
+          </div>
+          <h1 style={{ fontSize: 24, margin: "0 0 4px" }}>{t("Pulse could not reach the server")}</h1>
+          <p className="muted" style={{ marginTop: 0, marginBottom: 24 }}>
+            {t("The server did not answer. Your sign-in may still be valid. Check the connection and try again.")}
+          </p>
+          <Button variant="primary" onClick={() => window.location.reload()}
+            style={{ width: "100%", justifyContent: "center", height: 44 }}>
+            {t("Try again")}
+          </Button>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className="shell">

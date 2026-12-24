@@ -65,7 +65,7 @@ function CompareChart({ current, previous }: { current: Point[]; previous: Point
             <g key={point.x} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               <rect x={padLeft + i * step} y={padTop} width={step} height={innerH} fill="transparent" />
               <rect x={x} y={padTop + innerH - h} width={barW} height={h} rx="2"
-                fill="#4f46e5" opacity={hover === i ? 0.95 : 0.7} />
+                fill="var(--chart-primary)" opacity={hover === i ? 0.95 : 0.7} />
               {prev && (
                 <line x1={x - 2} x2={x + barW + 2} y1={padTop + innerH - prevH} y2={padTop + innerH - prevH}
                   stroke="#f59e0b" strokeWidth="2.5" />
@@ -81,7 +81,7 @@ function CompareChart({ current, previous }: { current: Point[]; previous: Point
       </svg>
       <div style={{ display: "flex", gap: 20, justifyContent: "center", flexWrap: "wrap" }}>
         <span className="small">
-          <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#4f46e5", marginRight: 6 }} />
+          <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "var(--chart-primary)", marginRight: 6 }} />
           Current period
         </span>
         <span className="small">

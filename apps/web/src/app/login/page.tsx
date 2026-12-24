@@ -39,7 +39,7 @@ export default function LoginPage() {
       }
       router.push("/websites");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not sign in");
+      setError(err instanceof Error ? err.message : t("Could not sign in"));
       setBusy(false);
     }
   };
@@ -50,10 +50,10 @@ export default function LoginPage() {
           <Logo size={36} />
           <span style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-.01em" }}>pulse</span>
         </div>
-        <h1 style={{ fontSize: 24, margin: "0 0 4px" }}>Welcome back</h1>
-        <p className="muted" style={{ marginTop: 0, marginBottom: 24 }}>Sign in to see how your sites are doing.</p>
+        <h1 style={{ fontSize: 24, margin: "0 0 4px" }}>{t("Welcome back")}</h1>
+        <p className="muted" style={{ marginTop: 0, marginBottom: 24 }}>{t("Sign in to see how your sites are doing.")}</p>
         <div className="field" style={{ marginBottom: 14 }}>
-          <label htmlFor="username">Username</label>
+          <label htmlFor="username">{t("Username")}</label>
           <input id="username" className="input" value={username} autoComplete="username"
             onChange={(e) => setUsername(e.target.value)} required />
         </div>
@@ -64,7 +64,7 @@ export default function LoginPage() {
         </div>
         {error && <p className="error-text" role="alert">{error}</p>}
         <Button variant="primary" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center", height: 40 }}>
-          {busy ? "Signing in" : t("Sign in")}
+          {busy ? t("Signing in") : t("Sign in")}
         </Button>
         {providerError && <p className="error-text" role="alert">{providerError}</p>}
         {(providers.google || providers.oidc || providers.saml) && (
@@ -72,7 +72,7 @@ export default function LoginPage() {
             {providers.google && (
               <a className="btn" href="/api/auth/google"
                 style={{ width: "100%", justifyContent: "center", height: 40 }}>
-                Sign in with Google
+                {t("Sign in with Google")}
               </a>
             )}
             {providers.saml && (

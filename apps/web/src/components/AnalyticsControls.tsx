@@ -357,7 +357,7 @@ export function BarSeries({ data, label, format }: {
             <g key={`${point.x}-${i}`} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               <rect x={padLeft + i * step} y={padTop} width={step} height={innerH} fill="transparent" />
               <rect x={padLeft + i * step + (step - barW) / 2} y={padTop + innerH - h}
-                width={barW} height={h} rx="2" fill="#4f46e5" opacity={hover === i ? 0.95 : 0.65} />
+                width={barW} height={h} rx="2" fill="var(--chart-primary)" opacity={hover === i ? 0.95 : 0.65} />
               {i % labelEvery === 0 && (
                 <text x={padLeft + i * step + step / 2} y={height - 8} textAnchor="middle" fontSize="12" fill="var(--muted)">
                   {new Date(point.x).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
@@ -397,7 +397,7 @@ export function WeeklyHeat({ grid }: { grid: { day: number; hour: number; pagevi
                 style={{
                   height: 18, borderRadius: 4,
                   background: cell.pageviews
-                    ? `rgba(79,70,229,${0.12 + 0.88 * (cell.pageviews / max)})`
+                    ? `color-mix(in srgb, var(--chart-primary) ${Math.round((0.12 + 0.88 * (cell.pageviews / max)) * 100)}%, transparent)`
                     : "var(--sunken)",
                 }} />
             ))}

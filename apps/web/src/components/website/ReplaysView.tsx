@@ -417,7 +417,7 @@ export function ReplayPlayerView({ websiteId, visitId }: { websiteId: string; vi
                 <span aria-hidden style={{
                   position: "absolute", left: cursor.left, top: cursor.top,
                   width: 18, height: 18, borderRadius: 9,
-                  background: "rgba(79,70,229,.35)", border: "2px solid var(--primary)",
+                  background: "color-mix(in srgb, var(--chart-primary) 35%, transparent)", border: "2px solid var(--primary)",
                   transition: "left .25s, top .25s", pointerEvents: "none",
                 }} />
               )}

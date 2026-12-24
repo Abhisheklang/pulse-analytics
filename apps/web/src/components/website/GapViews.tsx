@@ -561,7 +561,7 @@ function GroupsPanel({ websiteId }: { websiteId: string }) {
 
 /* ---------------- Report builder ---------------- */
 
-const SERIES_COLORS = ["#4f46e5", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899", "#22c55e",
+const SERIES_COLORS = ["var(--chart-primary)", "var(--chart-secondary)", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899", "#22c55e",
   "#8b5cf6", "#ef4444", "#06b6d4", "#84cc16", "#f97316", "#6366f1", "#a855f7"];
 const METRIC_TYPES = [
   { value: "path", label: "Pages" }, { value: "referrer", label: "Referrers" },

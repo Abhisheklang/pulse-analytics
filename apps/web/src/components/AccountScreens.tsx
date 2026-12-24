@@ -19,10 +19,10 @@ export type TwoFactorStatus = {
 };
 
 const APPEARANCE_OPTIONS = [
-  { value: "midnight", label: "Midnight indigo", color: "#4f46e5" },
-  { value: "teal", label: "Teal", color: "#0f766e" },
-  { value: "amber", label: "Amber", color: "#b45309" },
-  { value: "rose", label: "Rose", color: "#be123c" },
+  { value: "midnight", label: "Midnight indigo", color: "#4f46e5", chart: "#6366f1", chartSecond: "#a855f7" },
+  { value: "teal", label: "Teal", color: "#0f766e", chart: "#14b8a6", chartSecond: "#06b6d4" },
+  { value: "amber", label: "Amber", color: "#b45309", chart: "#f59e0b", chartSecond: "#f97316" },
+  { value: "rose", label: "Rose", color: "#be123c", chart: "#f43f5e", chartSecond: "#ec4899" },
 ];
 
 export function applyAppearance() {
@@ -31,16 +31,23 @@ export function applyAppearance() {
   if (theme === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
   const appearance = window.localStorage.getItem("pulse_appearance") || "midnight";
-  const option = APPEARANCE_OPTIONS.find((item) => item.value === appearance);
-  if (option && appearance !== "midnight") {
+  const option = APPEARANCE_OPTIONS.find((item) => item.value === appearance)
+    || APPEARANCE_OPTIONS[0];
+  /* Charts follow the accent on every screen, midnight included. */
+  document.documentElement.style.setProperty("--chart-primary", option.chart);
+  document.documentElement.style.setProperty("--chart-secondary", option.chartSecond);
+  if (appearance !== "midnight") {
     document.documentElement.style.setProperty("--primary", option.color);
     /* Accent colours are deep enough for white button text in both themes. */
     document.documentElement.style.setProperty("--on-primary", "#ffffff");
     document.documentElement.style.setProperty("--primary-hover", option.color);
+    document.documentElement.style.setProperty("--primary-soft",
+      `color-mix(in srgb, ${option.color} 13%, transparent)`);
   } else {
     document.documentElement.style.removeProperty("--primary");
     document.documentElement.style.removeProperty("--on-primary");
     document.documentElement.style.removeProperty("--primary-hover");
+    document.documentElement.style.removeProperty("--primary-soft");
   }
 }
 

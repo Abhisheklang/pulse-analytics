@@ -384,7 +384,7 @@ function SiteColumn({ site }: { site: SiteCompare }) {
             style={{
               flex: 1, minWidth: 2, borderRadius: 3,
               height: `${Math.max(4, (point.pageviews / max) * 100)}%`,
-              background: "var(--accent, #4f46e5)",
+              background: "var(--chart-primary)",
             }} />
         ))}
       </div>

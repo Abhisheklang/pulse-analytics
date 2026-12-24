@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { CustomSelect } from "@pulse/ui";
 import { formatDateTime, useT } from "@/i18n";
 
-export const PULSE_VERSION = "1.2.4";
+export const PULSE_VERSION = "1.2.5";
 
 /* Copies text and reports whether it really worked. The async clipboard
    API needs a secure origin, which a self-hosted install on plain HTTP

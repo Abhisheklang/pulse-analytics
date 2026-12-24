@@ -123,7 +123,7 @@ export default function WebsitesPage() {
                   <span aria-hidden style={{
                     width: 36, height: 36, borderRadius: 10, flex: "none", display: "inline-flex",
                     alignItems: "center", justifyContent: "center", fontWeight: 700,
-                    background: "rgba(79,70,229,.12)", color: "var(--primary)",
+                    background: "var(--primary-soft)", color: "var(--primary)",
                   }}>{site.name.charAt(0).toUpperCase()}</span>
                   <span style={{ minWidth: 0 }}>
                     <span style={{ display: "block", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{site.name}</span>

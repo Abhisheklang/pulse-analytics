@@ -57,7 +57,7 @@ export default function WorldMap({ rows }: { rows: { x: string; y: number }[] })
                 onMouseEnter={() => setHover(`${code}: ${formatNumber(value)} pageviews`)}
                 onMouseLeave={() => setHover("")}>
                 <rect x={col * tile + 1} y={row * tile + 1} width={tile - 2} height={tile - 2} rx={4}
-                  fill={value ? `rgba(79, 70, 229, ${strength})` : "var(--sunken)"}
+                  style={{ fill: value ? `color-mix(in srgb, var(--chart-primary) ${Math.round(strength * 100)}%, transparent)` : "var(--sunken)" }}
                   stroke="var(--border)" />
                 <text x={col * tile + tile / 2} y={row * tile + tile / 2 + 3}
                   textAnchor="middle" fontSize={8}

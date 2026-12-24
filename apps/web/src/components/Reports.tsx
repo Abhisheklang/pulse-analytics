@@ -60,7 +60,7 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
   );
 }
 
-const PIE_COLORS = ["#4f46e5", "#7c3aed", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899", "#22c55e", "#8b5cf6"];
+const PIE_COLORS = ["var(--chart-primary)", "var(--chart-secondary)", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899", "#22c55e", "#8b5cf6"];
 
 export function PieChart({ rows, label }: { rows: { label: string; value: number }[]; label: string }) {
   const total = rows.reduce((a, r) => a + r.value, 0);

@@ -92,7 +92,7 @@ export function JourneysView({ websiteId }: { websiteId: string }) {
                         {column.nodes.map((node) => (
                           <div key={node.label} style={{
                             border: "1px solid var(--border)", borderRadius: 12, padding: "10px 12px",
-                            background: `linear-gradient(90deg, rgba(79,70,229,.14) ${node.share}%, var(--surface) ${node.share}%)`,
+                            background: `linear-gradient(90deg, color-mix(in srgb, var(--chart-primary) 14%, transparent) ${node.share}%, var(--surface) ${node.share}%)`,
                           }}>
                             <div style={{
                               fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis",

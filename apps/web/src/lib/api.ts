@@ -1,3 +1,11 @@
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   // On public share pages the read-only share token rides along. It is never
   // sent from signed-in screens.
@@ -8,12 +16,19 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     if (token) shareHeaders["x-pulse-share-token"] = token;
     if (slug) shareHeaders["x-pulse-share-context"] = slug;
   }
-  const res = await fetch(path, {
-    ...init,
-    headers: { "content-type": "application/json", ...shareHeaders, ...(init?.headers || {}) },
-  });
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers: { "content-type": "application/json", ...shareHeaders, ...(init?.headers || {}) },
+    });
+  } catch {
+    /* Network failure or server unreachable: status 0, distinct from
+       an auth answer so callers do not treat it as signed out. */
+    throw new ApiError("The server did not answer", 0);
+  }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error?.message || "Request failed");
+  if (!res.ok) throw new ApiError(data?.error?.message || "Request failed", res.status);
   return data as T;
 }
 export type Website = { id: string; name: string; domain: string | null; createdAt: string };

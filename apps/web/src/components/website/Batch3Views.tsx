@@ -516,7 +516,7 @@ export function MonthlyCohortsView({ websiteId }: { websiteId: string }) {
                               : `${formatNumber(value.visitors)} of ${formatNumber(row.size)} visitors`}
                             style={{
                               background: value.rate
-                                ? `rgba(79,70,229,${0.06 + Math.min(0.75, value.rate / 100)})`
+                                ? `color-mix(in srgb, var(--chart-primary) ${Math.round((0.06 + Math.min(0.75, value.rate / 100)) * 100)}%, transparent)`
                                 : undefined,
                               color: (value.rate || 0) > 55 ? "#fff" : undefined,
                               fontWeight: value.offset === 0 ? 600 : undefined,
