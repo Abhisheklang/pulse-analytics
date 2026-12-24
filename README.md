@@ -19,10 +19,6 @@
 
 ![Pulse walkthrough](docs/pulse-walkthrough.gif)
 
-<p align="center">
-  <a href="docs/pulse-walkthrough.mp4">Watch the full walkthrough video</a>
-</p>
-
 ---
 
 ## Features
