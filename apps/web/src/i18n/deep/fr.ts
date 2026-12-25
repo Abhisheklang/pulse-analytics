@@ -2389,4 +2389,5 @@ export const deepFr: Record<string, string> = {
   "{0} account, created {1}.": "Compte {0}, créé le {1}.",
   "the website": "le site web",
   "the team": "l'équipe",
+  "Log out did not finish. You may still be signed in on this device. Try again before leaving it.": "La déconnexion ne s'est pas terminée. Vous êtes peut-être encore connecté sur cet appareil. Réessayez avant de le quitter.",
 };

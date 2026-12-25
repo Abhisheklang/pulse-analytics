@@ -244,7 +244,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       <KeyboardShortcuts />
       <CommandPalette websiteId={websiteId} />
       {websiteId && <TabLiveCount websiteId={websiteId} />}
-      <header className="topbar">
+      <header className={`topbar ${breadcrumb ? "" : "topbar-empty"}`}>
         <button type="button" className="btn quiet sm hamburger" aria-label={t(navOpen ? "Close navigation" : "Open navigation")} aria-expanded={navOpen} onClick={() => setNavOpen(!navOpen)}>
           <Menu size={18} />
         </button>
@@ -255,8 +255,6 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </span>
         )}
         <span className="spacer" />
-        {me?.username === "demo" && <span className="small muted topbar-user">{me.displayName || me.username}</span>}
-        <Button variant="quiet" size="sm" onClick={logout} aria-label={t("Log out")}><LogOut size={16} /> <span className="logout-label">{t("Log out")}</span></Button>
       </header>
       {navOpen && <button type="button" className="nav-backdrop" aria-label={t("Close navigation")} onClick={() => setNavOpen(false)} />}
       <div className="body-grid">

@@ -2428,4 +2428,5 @@ export const deepPt: Record<string, string> = {
   "{0} account, created {1}.": "Conta {0}, criada em {1}.",
   "the website": "o site",
   "the team": "a equipa",
+  "Log out did not finish. You may still be signed in on this device. Try again before leaving it.": "O término de sessão não foi concluído. Pode continuar com sessão iniciada neste dispositivo. Tente novamente antes de o deixar.",
 };

@@ -2382,4 +2382,5 @@ export const deepDe: Record<string, string> = {
   "{0} account, created {1}.": "{0}-Konto, erstellt am {1}.",
   "the website": "die Website",
   "the team": "das Team",
+  "Log out did not finish. You may still be signed in on this device. Try again before leaving it.": "Die Abmeldung wurde nicht abgeschlossen. Sie sind auf diesem Gerät möglicherweise noch angemeldet. Versuchen Sie es erneut, bevor Sie es verlassen.",
 };

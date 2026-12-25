@@ -2442,4 +2442,5 @@ export const deepHi: Record<string, string> = {
   "{0} account, created {1}.": "{0} खाता, {1} को बना।",
   "the website": "वेबसाइट",
   "the team": "टीम",
+  "Log out did not finish. You may still be signed in on this device. Try again before leaving it.": "लॉग आउट पूरा नहीं हुआ। आप इस डिवाइस पर अभी भी साइन इन हो सकते हैं। इसे छोड़ने से पहले फिर कोशिश करें।",
 };

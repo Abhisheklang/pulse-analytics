@@ -2444,4 +2444,5 @@ export const deepJa: Record<string, string> = {
   "{0} account, created {1}.": "{0}アカウント、{1}に作成。",
   "the website": "ウェブサイト",
   "the team": "チーム",
+  "Log out did not finish. You may still be signed in on this device. Try again before leaving it.": "ログアウトが完了しませんでした。このデバイスではまだサインインしている可能性があります。離れる前にもう一度お試しください。",
 };

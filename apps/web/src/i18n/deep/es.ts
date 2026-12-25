@@ -2427,4 +2427,5 @@ export const deepEs: Record<string, string> = {
   "{0} account, created {1}.": "Cuenta de {0}, creada el {1}.",
   "the website": "el sitio web",
   "the team": "el equipo",
+  "Log out did not finish. You may still be signed in on this device. Try again before leaving it.": "El cierre de sesión no terminó. Es posible que sigas con la sesión iniciada en este dispositivo. Inténtalo de nuevo antes de dejarlo.",
 };

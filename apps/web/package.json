@@ -2,9 +2,9 @@
   "dependencies": {
     "@pdf-lib/fontkit": "1.1.1",
     "@prisma/client": "6.19.0",
-    "@pulse/ui": "1.2.10",
-    "@pulselytics/api-client": "1.2.10",
-    "@pulselytics/mcp": "1.2.10",
+    "@pulse/ui": "1.2.11",
+    "@pulselytics/api-client": "1.2.11",
+    "@pulselytics/mcp": "1.2.11",
     "@xmldom/xmldom": "^0.9.12",
     "jose": "6.1.0",
     "lucide-react": "0.544.0",
@@ -34,5 +34,5 @@
     "seed": "tsx prisma/seed.ts",
     "start": "node scripts/run.mjs start"
   },
-  "version": "1.2.10"
+  "version": "1.2.11"
 }

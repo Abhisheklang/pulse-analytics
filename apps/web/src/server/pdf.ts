@@ -19,9 +19,9 @@ type Script = "latin" | "devanagari" | "japanese";
 
 function scriptOf(char: string): Script {
   const code = char.codePointAt(0) || 0;
-  if (code >= 0x0900 && code <= 0x097f) return "devanagari";
+  if ((code >= 0x0900 && code <= 0x097f) || (code >= 0xa8e0 && code <= 0xa8ff)) return "devanagari";
   if ((code >= 0x3000 && code <= 0x30ff) || (code >= 0x4e00 && code <= 0x9fff)
-    || (code >= 0xff00 && code <= 0xff60)) return "japanese";
+    || (code >= 0xff00 && code <= 0xff9f)) return "japanese";
   return "latin";
 }
 
@@ -62,7 +62,7 @@ function runsOf(text: string): Run[] {
     const last = runs[runs.length - 1];
     // Spaces and punctuation ride with the run before them so shaping
     // and spacing stay natural.
-    if (last && (script === last.script || char === " ")) {
+    if (last && (script === last.script || char === " " || char === "\u200c" || char === "\u200d")) {
       last.text += char;
     } else {
       runs.push({ text: char, script });
@@ -142,7 +142,7 @@ export async function buildReportPdf(input: {
       (fontkit as unknown as { create(b: Buffer): { characterSet: number[] } })
         .create(await loadFontBytes(script)).characterSet);
   }
-  const clean = (text: string) => [...text].map((char) => {
+  const clean = (text: string) => [...text.replace(/[\t\r\n]+/g, " ")].map((char) => {
     const script = scriptOf(char);
     return coverage[script]?.has(char.codePointAt(0) || 0) ? char : "?";
   }).join("");

@@ -3,7 +3,7 @@ import { translate as pulseT, translateOptions as pulseOptions } from "../i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, KeyRound, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { Check, Copy, KeyRound, LogOut, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
 import { api, Me, Website } from "@/lib/api";
 import { PageHead, Notice, fmtDate, copyText, COPY_FAILED, PULSE_VERSION } from "./pulse-shared";
@@ -177,8 +177,18 @@ export function PreferencesView() {
 }
 
 export function ProfileView() {
+  const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState("");
+  const [logoutError, setLogoutError] = useState("");
+  const logout = async () => {
+    try {
+      await api("/api/auth/logout", { method: "POST" });
+      router.push("/login");
+    } catch (err) {
+      setLogoutError(pulseT("Log out did not finish. You may still be signed in on this device. Try again before leaving it."));
+    }
+  };
   useEffect(() => {
     api<Me>("/api/me").then(setMe)
       .catch((err) => setError(err instanceof Error ? err.message : pulseT("Could not load your profile")));
@@ -201,6 +211,12 @@ export function ProfileView() {
         <p className="muted small">
            {pulseT("Username and role are managed by an admin. Password and two-factor sign-in live under")} <Link href="/settings/security" style={{ textDecoration: "underline" }}> {pulseT("Security")} </Link>.
         </p>
+        <div style={{ borderTop: "1px solid var(--border)", marginTop: 16, paddingTop: 16 }}>
+          <Button variant="outline" size="sm" onClick={logout}>
+            <LogOut size={16} /> {pulseT("Log out")}
+          </Button>
+          {logoutError && <p className="error-text" role="alert">{logoutError}</p>}
+        </div>
       </section>
     </>
   );

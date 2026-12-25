@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { Button, CustomSelect, Dialog } from "@pulse/ui";
-import { api } from "@/lib/api";
+import { api, teamRoleLabel } from "@/lib/api";
 import { PageHead, Notice, fmtDate, tabListKeyDown } from "./pulse-shared";
 import { LoadError } from "./Reports";
 import { Toggle } from "./Shares";
@@ -248,7 +248,7 @@ export function AdminUserDetailView({ userId }: { userId: string }) {
         ].map(([value, label]) => (
           <button key={value} type="button" role="tab" aria-selected={tab === value}
             className={`tab ${tab === value ? "active" : ""}`}
-            onClick={() => setTab(value)}>{label}</button>
+            onClick={() => setTab(value)}>{pulseT(label)}</button>
         ))}
       </div>
 
@@ -336,7 +336,7 @@ export function AdminUserDetailView({ userId }: { userId: string }) {
                   {teams.map((team) => (
                     <tr key={team.teamId}>
                       <td><strong>{team.name}</strong></td>
-                      <td>{team.role.replace("team-", "").replace("-", " ")}</td>
+                      <td>{teamRoleLabel(team.role)}</td>
                       <td>{team.twoFactorRequired ? pulseT("Required") : pulseT("Not required")}</td>
                       <td>{fmtDate(team.joinedAt)}</td>
                       <td><Link className="btn outline sm" href={`/admin/teams/${team.teamId}`}> {pulseT("Manage")} </Link></td>
