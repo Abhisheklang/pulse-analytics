@@ -1,10 +1,33 @@
-The font files in this folder are subsets of Noto Sans, Noto Sans
-Devanagari and Noto Sans CJK JP, used so monthly report PDFs render
-in every supported language.
+The font files in this folder are subsets of Noto fonts, used so
+monthly report PDFs render site names, goal names and report text
+in their own script.
 
 Copyright 2015 Google LLC (Noto Sans).
 Copyright 2015 Google Inc. (Noto Sans Devanagari).
 Copyright 2014-2021 Adobe (Noto Sans CJK JP).
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic) (noto-arabic.ttf)
+Copyright 2024 The Noto Project Authors (https://github.com/notofonts/hebrew) (noto-hebrew.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/thai) (noto-thai.ttf)
+Copyright 2025 The Noto Project Authors (https://github.com/notofonts/bengali) (noto-bengali.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil) (noto-tamil.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu) (noto-telugu.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/kannada) (noto-kannada.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/malayalam) (noto-malayalam.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gujarati) (noto-gujarati.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/gurmukhi) (noto-gurmukhi.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/oriya) (noto-oriya.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/sinhala) (noto-sinhala.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/armenian) (noto-armenian.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/georgian) (noto-georgian.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/ethiopic) (noto-ethiopic.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/myanmar) (noto-myanmar.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/khmer) (noto-khmer.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/lao) (noto-lao.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tibetan) (noto-tibetan.ttf)
+Copyright 2023 The Noto Project Authors (https://github.com/notofonts/mongolian) (noto-mongolian.ttf)
+(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. (noto-korean.ttf)
+(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. (noto-chinese-simplified.ttf)
+Copyright 2013 Google LLC (noto-emoji.ttf)
 
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1. The full licence text is at

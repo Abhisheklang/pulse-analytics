@@ -1094,6 +1094,7 @@ export async function buildMonthlyPdf(websiteId: string, days = 30, locale: Mail
   const periodLabel = mt(locale, "{0} to {1} (last {2} days)",
     [start.toLocaleDateString(locale), end.toLocaleDateString(locale), days]);
   const pdf = await buildReportPdf({
+    locale,
     siteName,
     siteDomain: summary.websiteDomain ? String(summary.websiteDomain) : null,
     title: mt(locale, "Monthly report"),
