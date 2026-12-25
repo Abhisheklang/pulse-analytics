@@ -183,8 +183,8 @@ export function ProfileView() {
     api<Me>("/api/me").then(setMe)
       .catch((err) => setError(err instanceof Error ? err.message : pulseT("Could not load your profile")));
   }, []);
-  const roleLabel = me?.role === "admin" ? "Admin"
-    : me?.role === "view-only" ? "View only" : "User";
+  const roleLabel = pulseT(me?.role === "admin" ? "Admin"
+    : me?.role === "view-only" ? "View only" : "User");
   return (
     <>
       <PageHead title={pulseT("Profile")} description={pulseT("Your account on this Pulse install.")} />

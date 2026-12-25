@@ -14,7 +14,7 @@ import { audit, csvCell } from "./wave5";
 import { assertPublicUrl, assertUrlShape } from "./netguard";
 import { buildReportPdf, pdfFileName } from "./pdf";
 import {
-  localeForWebsite, mailNumber, mt, type MailLocale,
+  localeForWebsite, mailMoney, mailNumber, mt, type MailLocale,
 } from "./mail-i18n";
 
 export { assertPublicUrl, assertUrlShape };
@@ -1092,13 +1092,14 @@ export async function buildMonthlyPdf(websiteId: string, days = 30, locale: Mail
   const end = new Date();
   const start = new Date(end.getTime() - days * 86400000);
   const periodLabel = mt(locale, "{0} to {1} (last {2} days)",
-    [start.toISOString().slice(0, 10), end.toISOString().slice(0, 10), days]);
-  const pdf = buildReportPdf({
+    [start.toLocaleDateString(locale), end.toLocaleDateString(locale), days]);
+  const pdf = await buildReportPdf({
     siteName,
     siteDomain: summary.websiteDomain ? String(summary.websiteDomain) : null,
     title: mt(locale, "Monthly report"),
     periodLabel,
-    generatedAt: end,
+    generatedLabel: mt(locale, "Generated {0} by Pulse",
+      [end.toLocaleDateString(locale)]),
     sections: [
       {
         heading: mt(locale, "Traffic"),
@@ -1133,7 +1134,7 @@ export async function buildMonthlyPdf(websiteId: string, days = 30, locale: Mail
           goal.goalValue !== null && goal.goalValue !== undefined
             ? mt(locale, "{0}: {1} conversions, value {2} {3}",
                 [String(goal.name), mailNumber(locale, Number(goal.conversions)),
-                 String(goal.currency), mailNumber(locale, Number(goal.goalValue))])
+                 String(goal.currency), mailMoney(locale, Number(goal.goalValue))])
             : mt(locale, "{0}: {1} conversions",
                 [String(goal.name), mailNumber(locale, Number(goal.conversions))])),
       },
@@ -1141,7 +1142,7 @@ export async function buildMonthlyPdf(websiteId: string, days = 30, locale: Mail
         heading: mt(locale, "Revenue"),
         lines: rows(summary.revenue).map((row) => mt(locale,
           "{0} {1} from {2} purchases",
-          [String(row.currency), mailNumber(locale, Number(row.total)),
+          [String(row.currency), mailMoney(locale, Number(row.total)),
            mailNumber(locale, Number(row.purchases))])),
       },
     ].filter((section) => section.lines.length),

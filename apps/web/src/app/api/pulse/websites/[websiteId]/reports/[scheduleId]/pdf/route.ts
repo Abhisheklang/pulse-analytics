@@ -2,6 +2,7 @@ import { prisma } from "@/server/db";
 import { assertApiKeyScope, getAuthUser, getWebsiteForUser } from "@/server/auth";
 import { errorResponse, forbidden, notFound, unauthorized } from "@/server/errors";
 import { buildMonthlyPdf, reportDays } from "@/server/pulse";
+import { resolveMailLocale } from "@/server/mail-i18n";
 
 // Downloads the PDF for this schedule period, branded with the site
 // name. Update rights only: a share link cannot reach it.
@@ -23,7 +24,7 @@ export async function GET(
     });
     if (!schedule) throw notFound("Report schedule not found");
     const { pdf, fileName } = await buildMonthlyPdf(
-      websiteId, reportDays(schedule.frequency));
+      websiteId, reportDays(schedule.frequency), resolveMailLocale(user.language));
     return new Response(new Uint8Array(pdf), {
       headers: {
         "content-type": "application/pdf",

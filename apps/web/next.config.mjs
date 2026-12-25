@@ -12,6 +12,8 @@ const nextConfig = {
   // standalone tree mirrors the monorepo layout (apps/web/server.js).
   output: "standalone",
   outputFileTracingRoot: join(here, "..", ".."),
+  // Monthly report PDF fonts, read from disk at send time.
+  outputFileTracingIncludes: { "/**": ["./src/server/fonts/**/*"] },
   compress: true,
   transpilePackages: ["@pulse/ui"],
   experimental: { cpus: 1 },

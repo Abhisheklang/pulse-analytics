@@ -23,8 +23,8 @@ const ROLE_OPTIONS = [
   { value: "view-only", label: "View only" },
   { value: "admin", label: "Admin" },
 ];
-export const roleLabel = (role: string) =>
-  role === "admin" ? "Admin" : role === "view-only" ? "View only" : "User";
+export const roleLabel = (role: string) => pulseT(
+  role === "admin" ? "Admin" : role === "view-only" ? "View only" : "User");
 
 export function AdminUsersView() {
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -237,7 +237,7 @@ export function AdminUserDetailView({ userId }: { userId: string }) {
   return (
     <>
       <PageHead title={user.username}
-        description={`${roleLabel(user.role)} account, created ${fmtDate(user.createdAt)}.`}
+        description={pulseT("{0} account, created {1}.", [roleLabel(user.role), fmtDate(user.createdAt)])}
         actions={<Link className="btn outline" href="/admin/users"> {pulseT("All users")} </Link>} />
       <LoadError error={error} onRetry={load} />
       <Notice text={notice} />

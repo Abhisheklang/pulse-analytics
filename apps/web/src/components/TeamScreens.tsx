@@ -1,5 +1,5 @@
 "use client";
-import { translate as pulseT, getStoredLocale } from "../i18n";
+import { translate as pulseT, translateOptions as pulseOptions, getStoredLocale } from "../i18n";
 import { copyText, COPY_FAILED } from "./pulse-shared";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -218,7 +218,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
       <div className="page-header">
         <div>
           <h1>{team.name}</h1>
-          <p> {pulseT("You are")} {teamRoleLabel(team.role).toLowerCase()}  {pulseT("in this team ·")} {team.memberCount}  {pulseT("members")} </p>
+          <p> {pulseT("You are {0} in this team · {1} members", [teamRoleLabel(team.role), team.memberCount])} </p>
         </div>
         <Button variant="outline" onClick={() => setConfirm({ kind: "leave", label: team.name })}>
           <LogOut size={16} />  {pulseT("Leave team")}
@@ -246,7 +246,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
           {canManage && (
             <Button variant="primary" onClick={() => act(
               () => api(`/api/teams/${teamId}`, { method: "POST", body: JSON.stringify({ name }) }),
-              "Team name saved.",
+              pulseT("Team name saved."),
             )}> {pulseT("Save name")} </Button>
           )}
           <div style={{ marginTop: 18 }}>
@@ -264,11 +264,11 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                   <>
                     <Button variant="quiet" size="sm" onClick={() => act(
                       () => api(`/api/teams/${teamId}`, { method: "POST", body: JSON.stringify({ regenerateAccessCode: true }) }),
-                      "New access code created. The old code no longer works.",
+                      pulseT("New access code created. The old code no longer works."),
                     )}><RefreshCw size={14} />  {pulseT("Regenerate")} </Button>
                     <Button variant="quiet" size="sm" onClick={() => act(
                       () => api(`/api/teams/${teamId}`, { method: "POST", body: JSON.stringify({ accessCode: null }) }),
-                      "Access code removed. Joining by code is off.",
+                      pulseT("Access code removed. Joining by code is off."),
                     )}> {pulseT("Turn off")} </Button>
                   </>
                 )}
@@ -279,7 +279,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                 {canManage && (
                   <Button variant="outline" size="sm" onClick={() => act(
                     () => api(`/api/teams/${teamId}`, { method: "POST", body: JSON.stringify({ regenerateAccessCode: true }) }),
-                    "Access code created.",
+                    pulseT("Access code created."),
                   )}> {pulseT("Create access code")} </Button>
                 )}
               </div>
@@ -292,7 +292,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                 if (!canManage) return;
                 act(
                   () => api(`/api/teams/${teamId}`, { method: "POST", body: JSON.stringify({ twoFactorRequired: value }) }),
-                  value ? "Two-factor sign-in is now required for this team." : "Two-factor requirement removed.",
+                  value ? pulseT("Two-factor sign-in is now required for this team.") : pulseT("Two-factor requirement removed."),
                 );
               }} />
             {!canManage && <p className="muted small"> {pulseT("Only managers and owners can change team settings.")} </p>}
@@ -329,19 +329,19 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                     </td>
                     <td>
                       {canManage && member.userId !== meId && rank(member.role) < myRank ? (
-                        <CustomSelect label={`Role for ${member.username}`} value={member.role}
+                        <CustomSelect label={pulseT("Role for {0}", [member.username])} value={member.role}
                           onChange={(role) => act(
                             () => api(`/api/teams/${teamId}/users/${member.userId}`, {
                               method: "POST", body: JSON.stringify({ role }),
                             }),
-                            `${member.username} is now ${teamRoleLabel(role).toLowerCase()}.`,
+                            pulseT("{0} is now {1}.", [member.username, teamRoleLabel(role)]),
                           )}
-                          options={TEAM_ROLE_OPTIONS.filter((o) => rank(o.value) <= myRank)} />
+                          options={pulseOptions(TEAM_ROLE_OPTIONS.filter((o) => rank(o.value) <= myRank))} />
                       ) : <span className="muted">{teamRoleLabel(member.role)}</span>}
                     </td>
                     <td>
                       {canManage && member.userId !== meId && rank(member.role) < myRank && (
-                        <Button variant="quiet" size="sm" aria-label={`Remove ${member.username}`}
+                        <Button variant="quiet" size="sm" aria-label={pulseT("Remove {0}", [member.username])}
                           onClick={() => setConfirm({ kind: "remove", userId: member.userId, label: member.username })}>
                           <Trash2 size={14} />
                         </Button>
@@ -377,7 +377,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
           ].map((item) => (
             <p key={`${item.kind}-${item.id}`} style={{ margin: "8px 0" }}>
               <Link prefetch={false} href={item.href}><strong>{item.name}</strong></Link>
-              <span className="muted small"> · {item.kind}</span>
+              <span className="muted small"> · {pulseT(item.kind)}</span>
             </p>
           ))}
           {!links.length && !pixels.length && !boards.length && (
@@ -397,7 +397,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
           <div className="field" style={{ marginBottom: 16 }}>
             <span className="field-label"> {pulseT("Role")} </span>
             <CustomSelect label={pulseT("Member role")} value={newRole} onChange={setNewRole}
-              options={TEAM_ROLE_OPTIONS.filter((o) => rank(o.value) <= myRank)} />
+              options={pulseOptions(TEAM_ROLE_OPTIONS.filter((o) => rank(o.value) <= myRank))} />
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
             <Button variant="outline" onClick={() => setAddOpen(false)}> {pulseT("Cancel")} </Button>
@@ -406,7 +406,7 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
                 () => api(`/api/teams/${teamId}/users`, {
                   method: "POST", body: JSON.stringify({ username, role: newRole }),
                 }),
-                `${username} added to the team.`,
+                pulseT("{0} added to the team.", [username]),
               );
               setAddOpen(false); setUsername("");
             }}> {pulseT("Add member")} </Button>
@@ -416,14 +416,14 @@ export function TeamDetailPage({ teamId }: { teamId: string }) {
 
       {confirm && (
         <Dialog
-          title={confirm.kind === "delete" ? `Delete ${confirm.label}?`
-            : confirm.kind === "leave" ? `Leave ${confirm.label}?`
-            : `Remove ${confirm.label}?`}
+          title={confirm.kind === "delete" ? pulseT("Delete {0}?", [confirm.label])
+            : confirm.kind === "leave" ? pulseT("Leave {0}?", [confirm.label])
+            : pulseT("Remove {0}?", [confirm.label])}
           description={confirm.kind === "delete"
-            ? "The team will be deleted. Its websites, links, pixels and boards will no longer be reachable through the team."
+            ? pulseT("The team will be deleted. Its websites, links, pixels and boards will no longer be reachable through the team.")
             : confirm.kind === "leave"
-              ? "You will lose access to this team's websites, links, pixels and boards."
-              : "They will lose access to this team's websites, links, pixels and boards."}
+              ? pulseT("You will lose access to this team's websites, links, pixels and boards.")
+              : pulseT("They will lose access to this team's websites, links, pixels and boards.")}
           onClose={() => setConfirm(null)}>
           {confirm.kind === "delete" && (
             <div className="field" style={{ marginBottom: 16 }}>

@@ -1,4 +1,4 @@
-import { getStoredLocale, translateServerMessage } from "@/i18n";
+import { getStoredLocale, translate, translateServerMessage } from "@/i18n";
 
 export class ApiError extends Error {
   status: number;
@@ -85,7 +85,8 @@ export const TEAM_ROLE_OPTIONS = [
   { value: "team-view-only", label: "View only" },
 ];
 export function teamRoleLabel(role: string | null | undefined) {
-  return TEAM_ROLE_OPTIONS.find((r) => r.value === role)?.label || "Member";
+  return translate(
+    TEAM_ROLE_OPTIONS.find((r) => r.value === role)?.label || "Member");
 }
 
 /** Base path when rendering inside a public share page, else null. */

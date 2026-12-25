@@ -31,13 +31,22 @@ const EXPIRY_OPTIONS = [
 ];
 
 function roleLabel(role: string) {
-  return ROLE_OPTIONS.find((option) => option.value === role)?.label || role;
+  const label = ROLE_OPTIONS.find((option) => option.value === role)?.label;
+  return label ? pulseT(label) : role;
+}
+
+function statusLabel(status: string) {
+  const labels: Record<string, string> = {
+    pending: "Pending", accepted: "Accepted",
+    expired: "Expired", revoked: "Revoked",
+  };
+  return labels[status] ? pulseT(labels[status]) : status;
 }
 
 function mailNote(status: string) {
-  if (status === "sent") return "Invitation email sent.";
-  if (status === "suppressed") return "That address is on the suppression list, so no email was sent.";
-  return "The invitation was saved, but the email could not be sent. Check the mail server under Operations, then resend.";
+  if (status === "sent") return pulseT("Invitation email sent.");
+  if (status === "suppressed") return pulseT("That address is on the suppression list, so no email was sent.");
+  return pulseT("The invitation was saved, but the email could not be sent. Check the mail server under Operations, then resend.");
 }
 
 // Invite people by email to a team, or as a guest on one website. Pass
@@ -135,7 +144,7 @@ export function TeamInvites({ teamId, websites }: {
                 <span className="muted small">
                   {roleLabel(invite.role)}
                   {invite.websiteName ? ` · ${invite.websiteName}` : ""}
-                  {" · "}{invite.status}
+                  {" · "}{statusLabel(invite.status)}
                   {invite.status === "pending"
                     ? pulseT(" · expires {0}", [new Date(invite.expiresAt).toLocaleDateString(getStoredLocale())]) : ""}
                 </span>
@@ -147,7 +156,7 @@ export function TeamInvites({ teamId, websites }: {
 </Button>
                   {invite.status === "pending" && (
                     <Button variant="quiet" size="sm" onClick={() => revoke(invite)}
-                      aria-label={`Revoke invitation for ${invite.email}`}>
+                      aria-label={pulseT("Revoke invitation for {0}", [invite.email])}>
                       <Trash2 size={14} />
                     </Button>
                   )}
@@ -167,7 +176,7 @@ export function TeamInvites({ teamId, websites }: {
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
         <CustomSelect label={pulseT("Invite role")} value={role} onChange={setRole}
-          options={teamId ? ROLE_OPTIONS : ROLE_OPTIONS.filter((o) => o.value === "guest")} />
+          options={pulseOptions(teamId ? ROLE_OPTIONS : ROLE_OPTIONS.filter((o) => o.value === "guest"))} />
         {role === "guest" && websites && websites.length > 0 && (
           <CustomSelect label={pulseT("Guest website")} value={websiteId} onChange={setWebsiteId}
             options={websites.map((site) => ({
@@ -211,8 +220,8 @@ export function AcceptInvite({ token }: { token: string }) {
           : { token }),
       });
       setDone(result.role === "guest"
-        ? `You can now view ${result.websiteName || "the website"} in Pulse.`
-        : `You have joined ${result.teamName || "the team"} in Pulse.`);
+        ? pulseT("You can now view {0} in Pulse.", [result.websiteName || pulseT("the website")])
+        : pulseT("You have joined {0} in Pulse.", [result.teamName || pulseT("the team")]));
     } catch (err) {
       setError(err instanceof Error ? err.message : pulseT("Could not accept the invitation"));
     } finally {

@@ -43,6 +43,7 @@ COPY --from=build --chown=node:node /app/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=build --chown=node:node /app/apps/web/public ./apps/web/public
 COPY --from=build --chown=node:node /app/apps/web/prisma ./apps/web/prisma
+COPY --from=build --chown=node:node /app/apps/web/src/server/fonts ./apps/web/src/server/fonts
 COPY --from=build --chown=node:node /seed/seed.js ./apps/web/prisma/seed.js
 COPY --from=build --chown=node:node /migrate/node_modules ./migrate/node_modules
 COPY --chown=node:node docker-entrypoint.sh ./

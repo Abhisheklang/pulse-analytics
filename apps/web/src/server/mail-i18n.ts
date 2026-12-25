@@ -70,6 +70,9 @@ const dict: Record<Exclude<MailLocale, "en">, Record<string, string>> = {
     "section": "खंड", "name": "नाम",
     "page": "पेज", "referrer": "रेफरर", "country": "देश", "goal": "लक्ष्य", "revenue": "राजस्व",
     "Monthly report": "मासिक रिपोर्ट",
+    "Generated {0} by Pulse": "Pulse द्वारा {0} को बनाई गई",
+    "{0}: {1} conversions, value {2} {3}": "{0}: {1} कन्वर्ज़न, मूल्य {2} {3}",
+    "{0}: {1} conversions": "{0}: {1} कन्वर्ज़न",
     "{0} to {1} (last {2} days)": "{0} से {1} (पिछले {2} दिन)",
     "Traffic": "ट्रैफ़िक",
     "Visitors: {0}": "विज़िटर: {0}", "Pageviews: {0}": "पेजव्यू: {0}",
@@ -117,6 +120,9 @@ const dict: Record<Exclude<MailLocale, "en">, Record<string, string>> = {
     "section": "sección", "name": "nombre",
     "page": "página", "referrer": "referente", "country": "país", "goal": "objetivo", "revenue": "ingresos",
     "Monthly report": "Informe mensual",
+    "Generated {0} by Pulse": "Generado el {0} por Pulse",
+    "{0}: {1} conversions, value {2} {3}": "{0}: {1} conversiones, valor {2} {3}",
+    "{0}: {1} conversions": "{0}: {1} conversiones",
     "{0} to {1} (last {2} days)": "{0} a {1} (últimos {2} días)",
     "Traffic": "Tráfico",
     "Visitors: {0}": "Visitantes: {0}", "Pageviews: {0}": "Páginas vistas: {0}",
@@ -164,6 +170,9 @@ const dict: Record<Exclude<MailLocale, "en">, Record<string, string>> = {
     "section": "section", "name": "nom",
     "page": "page", "referrer": "référent", "country": "pays", "goal": "objectif", "revenue": "revenus",
     "Monthly report": "Rapport mensuel",
+    "Generated {0} by Pulse": "Généré le {0} par Pulse",
+    "{0}: {1} conversions, value {2} {3}": "{0} : {1} conversions, valeur {2} {3}",
+    "{0}: {1} conversions": "{0} : {1} conversions",
     "{0} to {1} (last {2} days)": "{0} au {1} ({2} derniers jours)",
     "Traffic": "Trafic",
     "Visitors: {0}": "Visiteurs : {0}", "Pageviews: {0}": "Pages vues : {0}",
@@ -211,6 +220,9 @@ const dict: Record<Exclude<MailLocale, "en">, Record<string, string>> = {
     "section": "Abschnitt", "name": "Name",
     "page": "Seite", "referrer": "Referrer", "country": "Land", "goal": "Ziel", "revenue": "Umsatz",
     "Monthly report": "Monatsbericht",
+    "Generated {0} by Pulse": "Erstellt am {0} von Pulse",
+    "{0}: {1} conversions, value {2} {3}": "{0}: {1} Conversions, Wert {2} {3}",
+    "{0}: {1} conversions": "{0}: {1} Conversions",
     "{0} to {1} (last {2} days)": "{0} bis {1} (letzte {2} Tage)",
     "Traffic": "Traffic",
     "Visitors: {0}": "Besucher: {0}", "Pageviews: {0}": "Seitenaufrufe: {0}",
@@ -258,6 +270,9 @@ const dict: Record<Exclude<MailLocale, "en">, Record<string, string>> = {
     "section": "secção", "name": "nome",
     "page": "página", "referrer": "referência", "country": "país", "goal": "objetivo", "revenue": "receita",
     "Monthly report": "Relatório mensal",
+    "Generated {0} by Pulse": "Gerado em {0} pelo Pulse",
+    "{0}: {1} conversions, value {2} {3}": "{0}: {1} conversões, valor {2} {3}",
+    "{0}: {1} conversions": "{0}: {1} conversões",
     "{0} to {1} (last {2} days)": "{0} a {1} (últimos {2} dias)",
     "Traffic": "Tráfego",
     "Visitors: {0}": "Visitantes: {0}", "Pageviews: {0}": "Visualizações de página: {0}",
@@ -305,6 +320,9 @@ const dict: Record<Exclude<MailLocale, "en">, Record<string, string>> = {
     "section": "セクション", "name": "名前",
     "page": "ページ", "referrer": "リファラー", "country": "国", "goal": "目標", "revenue": "収益",
     "Monthly report": "月次レポート",
+    "Generated {0} by Pulse": "{0}にPulseで作成",
+    "{0}: {1} conversions, value {2} {3}": "{0}: {1}件のコンバージョン、金額 {2} {3}",
+    "{0}: {1} conversions": "{0}: {1}件のコンバージョン",
     "{0} to {1} (last {2} days)": "{0}から{1}（過去{2}日間）",
     "Traffic": "トラフィック",
     "Visitors: {0}": "訪問者: {0}", "Pageviews: {0}": "ページビュー: {0}",
@@ -328,6 +346,12 @@ export function mt(
 
 export function mailNumber(locale: MailLocale, value: number): string {
   return value.toLocaleString(locale);
+}
+
+export function mailMoney(locale: MailLocale, value: number): string {
+  return value.toLocaleString(locale, {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  });
 }
 
 export function mailDate(locale: MailLocale, value: Date): string {

@@ -1,130 +1,207 @@
-// A small PDF writer for the monthly report. It writes plain text pages
-// with the standard Helvetica fonts, so no font files or extra packages
-// are needed. Every string is escaped for the PDF text operators and
-// non Latin-1 characters are replaced, so site names and page paths
-// cannot break out of the content stream.
+// Monthly report PDF. Text renders with embedded subset Noto fonts
+// (Latin, Devanagari, Japanese) so every supported language prints
+// correctly, including shaped Devanagari. Runs of text pick the font
+// for their script, so a Japanese site name in an English report and
+// a Latin page path in a Hindi report both render. Characters outside
+// the subsets show as the font missing-glyph box rather than breaking
+// the file.
+
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
+// Devanagari shaping in fontkit runs on regenerator-compiled code.
+import "regenerator-runtime/runtime";
 
 export type PdfSection = { heading: string; lines: string[] };
 
-function pdfText(value: string) {
-  return value
-    .replace(/[^\x20-\x7E\xA0-\xFF]/g, "?")
-    .replace(/\\/g, "\\\\")
-    .replace(/\(/g, "\\(")
-    .replace(/\)/g, "\\)");
+type Script = "latin" | "devanagari" | "japanese";
+
+function scriptOf(char: string): Script {
+  const code = char.codePointAt(0) || 0;
+  if (code >= 0x0900 && code <= 0x097f) return "devanagari";
+  if ((code >= 0x3000 && code <= 0x30ff) || (code >= 0x4e00 && code <= 0x9fff)
+    || (code >= 0xff00 && code <= 0xff60)) return "japanese";
+  return "latin";
 }
 
-function wrap(line: string, width = 92) {
-  const words = line.split(/\s+/).filter(Boolean);
+const FONT_FILES: Record<Script, string> = {
+  latin: "noto-latin.ttf",
+  devanagari: "noto-devanagari.ttf",
+  japanese: "noto-japanese.ttf",
+};
+
+const fontCache = new Map<Script, Promise<Buffer>>();
+
+function loadFontBytes(script: Script): Promise<Buffer> {
+  let cached = fontCache.get(script);
+  if (!cached) {
+    const file = FONT_FILES[script];
+    const candidates = [
+      join(process.cwd(), "src/server/fonts", file),
+      join(process.cwd(), "apps/web/src/server/fonts", file),
+      join(process.cwd(), "apps/web/.next/server/fonts", file),
+    ];
+    cached = (async () => {
+      for (const path of candidates) {
+        try { return await readFile(path); } catch { /* try next */ }
+      }
+      throw new Error(`Report font missing: ${file}`);
+    })();
+    fontCache.set(script, cached);
+  }
+  return cached;
+}
+
+type Run = { text: string; script: Script };
+
+function runsOf(text: string): Run[] {
+  const runs: Run[] = [];
+  for (const char of text) {
+    const script = scriptOf(char);
+    const last = runs[runs.length - 1];
+    // Spaces and punctuation ride with the run before them so shaping
+    // and spacing stay natural.
+    if (last && (script === last.script || char === " ")) {
+      last.text += char;
+    } else {
+      runs.push({ text: char, script });
+    }
+  }
+  return runs;
+}
+
+type Fonts = Record<Script, PDFFont>;
+
+function textWidth(text: string, fonts: Fonts, size: number) {
+  return runsOf(text).reduce(
+    (sum, run) => sum + fonts[run.script].widthOfTextAtSize(run.text, size), 0);
+}
+
+function wrap(text: string, fonts: Fonts, size: number, maxWidth: number) {
+  const words = text.split(/\s+/).filter(Boolean);
   if (!words.length) return [""];
   const lines: string[] = [];
   let current = "";
   for (const word of words) {
-    const piece = word.length > width ? word.slice(0, width) : word;
-    if (current && current.length + 1 + piece.length > width) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (current && textWidth(candidate, fonts, size) > maxWidth) {
       lines.push(current);
-      current = piece;
+      current = word;
     } else {
-      current = current ? `${current} ${piece}` : piece;
+      current = candidate;
+    }
+    // A single word wider than the page (long path or URL) is cut by
+    // characters so it still fits.
+    while (textWidth(current, fonts, size) > maxWidth && current.length > 1) {
+      let cut = current.length - 1;
+      while (cut > 1 && textWidth(current.slice(0, cut), fonts, size) > maxWidth) cut -= 1;
+      // Closing punctuation never starts a line.
+      if ("。、）」ー・".includes(current[cut]) && cut > 1) cut -= 1;
+      lines.push(current.slice(0, cut));
+      current = current.slice(cut);
     }
   }
   if (current) lines.push(current);
   return lines;
 }
 
-type DrawLine = { text: string; size: number; bold: boolean; gap: number; color?: string };
+type DrawLine = { text: string; size: number; gap: number; color: [number, number, number] };
 
-export function buildReportPdf(input: {
+const INK: [number, number, number] = [0.09, 0.09, 0.12];
+const MUTED: [number, number, number] = [0.35, 0.35, 0.42];
+const BRAND: [number, number, number] = [0.12, 0.11, 0.36];
+const LEFT = 48;
+const WIDTH = 595 - LEFT * 2;
+
+function neededScripts(input: {
+  siteName: string; siteDomain?: string | null; title: string;
+  periodLabel: string; generatedLabel: string; sections: PdfSection[];
+}): Set<Script> {
+  const needed = new Set<Script>(["latin"]);
+  const all = [input.siteName, input.siteDomain || "", input.title,
+    input.periodLabel, input.generatedLabel,
+    ...input.sections.flatMap((s) => [s.heading, ...s.lines])].join(" ");
+  for (const char of all) needed.add(scriptOf(char));
+  return needed;
+}
+
+export async function buildReportPdf(input: {
   siteName: string;
   siteDomain?: string | null;
   title: string;
   periodLabel: string;
-  generatedAt: Date;
+  generatedLabel: string;
   sections: PdfSection[];
-}) {
-  const lines: DrawLine[] = [
-    { text: input.siteName.slice(0, 80), size: 22, bold: true, gap: 30, color: "0.12 0.11 0.36" },
-    ...(input.siteDomain
-      ? [{ text: input.siteDomain.slice(0, 80), size: 11, bold: false, gap: 18, color: "0.35 0.35 0.42" } as DrawLine]
-      : []),
-    { text: input.title.slice(0, 90), size: 15, bold: true, gap: 24 },
-    { text: input.periodLabel.slice(0, 110), size: 11, bold: false, gap: 16 },
-    {
-      text: `Generated ${input.generatedAt.toISOString().slice(0, 10)} by Pulse`,
-      size: 10, bold: false, gap: 26, color: "0.35 0.35 0.42",
-    },
-  ];
-  for (const section of input.sections.slice(0, 12)) {
-    lines.push({ text: section.heading.slice(0, 90), size: 13, bold: true, gap: 22 });
-    for (const raw of section.lines.slice(0, 40)) {
-      for (const piece of wrap(raw)) {
-        lines.push({ text: piece, size: 11, bold: false, gap: 16 });
-      }
-    }
-    lines.push({ text: "", size: 11, bold: false, gap: 10 });
+}): Promise<Buffer> {
+  const doc = await PDFDocument.create();
+  doc.registerFontkit(fontkit);
+  const coverage = {} as Record<Script, Set<number>>;
+  for (const script of neededScripts(input)) {
+    coverage[script] = new Set(
+      (fontkit as unknown as { create(b: Buffer): { characterSet: number[] } })
+        .create(await loadFontBytes(script)).characterSet);
   }
-
-  // Lay lines out on A4 pages.
-  const pages: DrawLine[][] = [[]];
-  let y = 790;
-  for (const line of lines) {
-    if (y - line.gap < 56) {
-      pages.push([]);
-      y = 790;
-    }
-    pages[pages.length - 1].push(line);
-    y -= line.gap;
-  }
-
-  const objects: string[] = [];
-  const addObject = (body: string) => {
-    objects.push(body);
-    return objects.length; // 1-based object number
+  const clean = (text: string) => [...text].map((char) => {
+    const script = scriptOf(char);
+    return coverage[script]?.has(char.codePointAt(0) || 0) ? char : "?";
+  }).join("");
+  input = {
+    ...input,
+    siteName: clean(input.siteName),
+    siteDomain: input.siteDomain ? clean(input.siteDomain) : input.siteDomain,
+    title: clean(input.title), periodLabel: clean(input.periodLabel),
+    generatedLabel: clean(input.generatedLabel),
+    sections: input.sections.map((s) => ({
+      heading: clean(s.heading), lines: s.lines.map(clean),
+    })),
   };
-  // Reserve 1 catalog, 2 pages, 3 regular font, 4 bold font.
-  objects.push("", "", "", "");
-  const pageObjectNumbers: number[] = [];
-  for (const pageLines of pages) {
-    let cursor = 790;
-    const ops: string[] = [
-      "0.12 0.11 0.36 rg 0 822 595 20 re f",
-    ];
-    for (const line of pageLines) {
-      cursor -= line.gap;
-      if (!line.text) continue;
-      ops.push(
-        `BT /${line.bold ? "F2" : "F1"} ${line.size} Tf ${line.color || "0.09 0.09 0.12"} rg `
-        + `48 ${cursor} Td (${pdfText(line.text)}) Tj ET`,
-      );
-    }
-    const stream = ops.join("\n");
-    const contentNumber = addObject(
-      `<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}\nendstream`,
-    );
-    const pageNumber = addObject(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] `
-      + `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentNumber} 0 R >>`,
-    );
-    pageObjectNumbers.push(pageNumber);
+  const needed = neededScripts(input);
+  const fonts = {} as Fonts;
+  for (const script of needed) {
+    fonts[script] = await doc.embedFont(await loadFontBytes(script), { subset: true });
   }
-  objects[0] = "<< /Type /Catalog /Pages 2 0 R >>";
-  objects[1] = `<< /Type /Pages /Kids [${pageObjectNumbers.map((n) => `${n} 0 R`).join(" ")}] /Count ${pageObjectNumbers.length} >>`;
-  objects[2] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
-  objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
 
-  let pdf = "%PDF-1.4\n";
-  const offsets: number[] = [];
-  objects.forEach((body, index) => {
-    offsets.push(Buffer.byteLength(pdf, "latin1"));
-    pdf += `${index + 1} 0 obj\n${body}\nendobj\n`;
-  });
-  const xrefAt = Buffer.byteLength(pdf, "latin1");
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (const offset of offsets) {
-    pdf += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  const lines: DrawLine[] = [];
+  const push = (text: string, size: number, gap: number, color = INK) => {
+    for (const piece of wrap(text, fonts, size, WIDTH)) {
+      lines.push({ text: piece, size, gap, color });
+    }
+  };
+  push(input.siteName.slice(0, 80), 22, 30, BRAND);
+  if (input.siteDomain) push(input.siteDomain.slice(0, 80), 11, 18, MUTED);
+  push(input.title.slice(0, 90), 15, 24);
+  push(input.periodLabel.slice(0, 110), 11, 16);
+  push(input.generatedLabel.slice(0, 110), 10, 26, MUTED);
+  for (const section of input.sections.slice(0, 12)) {
+    push(section.heading.slice(0, 90), 13, 22, BRAND);
+    for (const raw of section.lines.slice(0, 40)) push(raw, 11, 16);
+    lines.push({ text: "", size: 11, gap: 10, color: INK });
   }
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF\n`;
-  return Buffer.from(pdf, "latin1");
+
+  const newPage = (): PDFPage => {
+    const fresh = doc.addPage([595, 842]);
+    fresh.drawRectangle({
+      x: 0, y: 822, width: 595, height: 20, color: rgb(...BRAND),
+    });
+    return fresh;
+  };
+  let page = newPage();
+  let cursor = 790;
+  for (const line of lines) {
+    if (cursor - line.gap < 56) { page = newPage(); cursor = 790; }
+    cursor -= line.gap;
+    if (!line.text) continue;
+    let x = LEFT;
+    for (const run of runsOf(line.text)) {
+      page.drawText(run.text, {
+        x, y: cursor, size: line.size,
+        font: fonts[run.script], color: rgb(...line.color),
+      });
+      x += fonts[run.script].widthOfTextAtSize(run.text, line.size);
+    }
+  }
+  return Buffer.from(await doc.save());
 }
 
 export function pdfFileName(siteName: string, at = new Date()) {
