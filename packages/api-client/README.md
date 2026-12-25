@@ -26,7 +26,7 @@ const stats = await client.getWebsiteStats({
 });
 ```
 
-`baseUrl` points at the API root. For a local instance the default, `http://localhost:3000`, works as it is. For a remote instance, use the host root plus `/api`, as above.
+`baseUrl` points at the API root: the host root plus `/api`, as above. The default is `http://localhost:3000/api`, which suits a local instance. An invalid base URL, or one that is not http or https, throws at construction instead of failing on the first call.
 
 Every operation is a method named after it, such as `listWebsites`, `getWebsiteStats` or `createTeam`. Each method takes one flat input object. Path parameters, query parameters and body fields all sit side by side in that object, and the client sorts them into the path, the query string and the JSON body for you. A second argument carries per-request headers and an abort signal:
 
@@ -80,7 +80,7 @@ try {
 }
 ```
 
-Network failures and aborts are not wrapped. They reach you exactly as fetch raised them.
+Network failures and timeouts throw `PulseApiError` too, with `status` 0 and code `network-error` or `timeout`, and the original error kept on `cause`. An abort from a signal you passed reaches you exactly as fetch raised it.
 
 ## Timeouts
 

@@ -19,7 +19,7 @@ import { coreTools } from "./tools-core.js";
 import { reportTools } from "./tools-report.js";
 
 export const SERVER_NAME = "pulse";
-export const SERVER_VERSION = "1.2.4";
+export const SERVER_VERSION = "1.2.12";
 export const SERVER_INSTRUCTIONS = [
   "Pulse answers questions about website analytics through read-only tools.",
   "Start with list_websites to find the website ID, unless the user already gave one.",

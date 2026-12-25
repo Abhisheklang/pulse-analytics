@@ -42,7 +42,7 @@ test("catalogue holds core and report tools in order", () => {
     assert.ok(entry.description.length > 20, entry.name);
   }
   assert.equal(SERVER_NAME, "pulse");
-  assert.equal(SERVER_VERSION, "1.2.4");
+  assert.equal(SERVER_VERSION, "1.2.12");
   assert.match(SERVER_INSTRUCTIONS, /list_websites/);
   assert.match(SERVER_INSTRUCTIONS, /read-only/);
 });
@@ -370,4 +370,10 @@ test("http handler refuses requests without verified authInfo", async () => {
       ),
     /verify/,
   );
+});
+
+test("server version matches the package version", async () => {
+  const { readFileSync } = await import("node:fs");
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(SERVER_VERSION, pkg.version);
 });

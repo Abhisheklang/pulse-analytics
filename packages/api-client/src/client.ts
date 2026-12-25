@@ -10,8 +10,8 @@ import type { PulseOperationMethods } from "./methods.js";
 
 // The Pulse release this client was generated for. It moves with the
 // package version and the OpenAPI document version.
-export const API_VERSION = "1.2.4";
-export const DEFAULT_BASE_URL = "http://localhost:3000";
+export const API_VERSION = "1.2.12";
+export const DEFAULT_BASE_URL = "http://localhost:3000/api";
 export const API_KEY_HEADER = "x-pulse-api-key";
 
 export type FetchLike = (
@@ -39,7 +39,26 @@ function trimSlashes(value: string): string {
 
 function resolveBaseUrl(baseUrl?: string): string {
   const trimmed = trimSlashes((baseUrl ?? "").trim());
-  return trimmed || DEFAULT_BASE_URL;
+  const candidate = trimmed || DEFAULT_BASE_URL;
+  let parsed: URL;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    throw new TypeError(
+      `Invalid baseUrl "${candidate}". Pass the full API root, for example "https://analytics.example.com/api".`,
+    );
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new TypeError(
+      `Invalid baseUrl "${candidate}". Only http and https base URLs are supported.`,
+    );
+  }
+  if (parsed.search || parsed.hash) {
+    throw new TypeError(
+      `Invalid baseUrl "${candidate}". The API root must not carry a query string or fragment.`,
+    );
+  }
+  return candidate;
 }
 
 function resolveHeaders(options: PulseClientOptions): Record<string, string> {
@@ -177,11 +196,37 @@ export class PulseClient {
       init.body = JSON.stringify(body ?? {});
     }
 
-    const { signal, clear } = this.resolveSignal(options?.signal);
+    const { signal, clear, timedOut } = this.resolveSignal(options?.signal);
     if (signal) init.signal = signal;
     let response: Response;
     try {
       response = await this.fetchFn(url, init);
+    } catch (error) {
+      // A caller abort reaches the caller exactly as raised. A timeout
+      // and a network failure become PulseApiError with status 0, so
+      // one error type covers every failed call, cause preserved.
+      if (options?.signal?.aborted) throw error;
+      if (timedOut()) {
+        throw new PulseApiError({
+          status: 0,
+          code: "timeout",
+          message: `Request timed out after ${this.timeout} ms`,
+          method,
+          url,
+          cause: error,
+        });
+      }
+      throw new PulseApiError({
+        status: 0,
+        code: "network-error",
+        message:
+          error instanceof Error && error.message
+            ? `Network request failed: ${error.message}`
+            : "Network request failed",
+        method,
+        url,
+        cause: error,
+      });
     } finally {
       clear();
     }
@@ -274,12 +319,17 @@ export class PulseClient {
   private resolveSignal(callerSignal?: AbortSignal): {
     signal?: AbortSignal;
     clear: () => void;
+    timedOut: () => boolean;
   } {
     if (!this.timeout) {
-      return { signal: callerSignal, clear: () => {} };
+      return { signal: callerSignal, clear: () => {}, timedOut: () => false };
     }
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeout);
+    let fired = false;
+    const timer = setTimeout(() => {
+      fired = true;
+      controller.abort();
+    }, this.timeout);
     const forward = () => controller.abort(callerSignal?.reason);
     if (callerSignal) {
       if (callerSignal.aborted) {
@@ -294,6 +344,7 @@ export class PulseClient {
         clearTimeout(timer);
         callerSignal?.removeEventListener("abort", forward);
       },
+      timedOut: () => fired,
     };
   }
 }

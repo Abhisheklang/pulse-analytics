@@ -19,7 +19,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"
@@ -38,5 +39,24 @@
   },
   "devDependencies": {
     "typescript": "5.9.3"
-  }
+  },
+  "author": "Abhishek Kumar",
+  "homepage": "https://github.com/Abhisheklang/pulse-analytics#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Abhisheklang/pulse-analytics.git",
+    "directory": "packages/mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/Abhisheklang/pulse-analytics/issues"
+  },
+  "keywords": [
+    "pulse",
+    "analytics",
+    "mcp",
+    "model-context-protocol",
+    "product-analytics",
+    "self-hosted"
+  ],
+  "sideEffects": false
 }

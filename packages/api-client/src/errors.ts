@@ -15,6 +15,36 @@ export interface PulseApiErrorOptions {
   method: string;
   url: string;
   body?: unknown;
+  cause?: unknown;
+}
+
+function textField(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+// Server detail wins over the generic status text, whatever shape it
+// arrives in: { error: { message, code } }, { error: "..." },
+// { message, code }, { detail } or a plain text body.
+function bodyDetail(body: unknown): { message?: string; code?: string } {
+  if (typeof body === "string") {
+    const text = body.trim();
+    return text ? { message: text.slice(0, 500) } : {};
+  }
+  if (typeof body !== "object" || body === null) return {};
+  const record = body as Record<string, unknown>;
+  const nested =
+    typeof record.error === "object" && record.error !== null
+      ? (record.error as Record<string, unknown>)
+      : undefined;
+  return {
+    message:
+      textField(nested?.message) ??
+      textField(record.error) ??
+      textField(record.message) ??
+      textField(record.detail) ??
+      textField(record.title),
+    code: textField(nested?.code) ?? textField(record.code),
+  };
 }
 
 function defaultCode(status: number): string {
@@ -53,11 +83,10 @@ export class PulseApiError extends Error {
   readonly body: unknown;
 
   constructor(options: PulseApiErrorOptions) {
-    const payload = (options.body ?? undefined) as PulseApiErrorBody | undefined;
-    const code = options.code ?? payload?.error?.code ?? defaultCode(options.status);
-    const message =
-      options.message ?? payload?.error?.message ?? defaultMessage(options.status);
-    super(message);
+    const detail = bodyDetail(options.body);
+    const code = options.code ?? detail.code ?? defaultCode(options.status);
+    const message = options.message ?? detail.message ?? defaultMessage(options.status);
+    super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
     this.name = "PulseApiError";
     this.status = options.status;
     this.code = code;

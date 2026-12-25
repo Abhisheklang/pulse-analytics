@@ -33,8 +33,8 @@ test("operation table covers the full surface", () => {
     assert.match(op.path, /^\/api\//);
   }
   assert.deepEqual(byMethod, { get: 214, post: 130, delete: 35, put: 17, patch: 10 });
-  assert.equal(API_VERSION, "1.2.4");
-  assert.equal(DEFAULT_BASE_URL, "http://localhost:3000");
+  assert.equal(API_VERSION, "1.2.12");
+  assert.equal(DEFAULT_BASE_URL, "http://localhost:3000/api");
   assert.equal(API_KEY_HEADER, "x-pulse-api-key");
 });
 
@@ -51,7 +51,7 @@ test("every operation is a method, plus call, withToken and getWebsites", () => 
 
 test("defaults and slash trimming", () => {
   const { fetchFn } = fakeFetch();
-  assert.equal(new PulseClient({ fetch: fetchFn }).baseUrl, "http://localhost:3000");
+  assert.equal(new PulseClient({ fetch: fetchFn }).baseUrl, "http://localhost:3000/api");
   assert.equal(
     new PulseClient({ fetch: fetchFn, baseUrl: "https://example.com/api/" }).baseUrl,
     "https://example.com/api",
@@ -154,7 +154,7 @@ test("declared and dynamic keys go to the query string without a body", async ()
     missing: undefined,
   });
   const url = new URL(calls[0].url);
-  assert.equal(url.pathname, "/websites/w1/stats");
+  assert.equal(url.pathname, "/api/websites/w1/stats");
   assert.equal(url.searchParams.get("startAt"), "1000");
   assert.equal(url.searchParams.get("path1"), "/pricing");
   assert.deepEqual(url.searchParams.getAll("tag"), ["a", "b"]);
@@ -185,14 +185,14 @@ test("positional form with parameters", async () => {
   const { calls, fetchFn } = fakeFetch();
   const client = new PulseClient({ fetch: fetchFn });
   await client.getWebsiteStats("w1", { startAt: 1, endAt: 2 });
-  assert.equal(calls[0].url, "http://localhost:3000/websites/w1/stats?startAt=1&endAt=2");
+  assert.equal(calls[0].url, "http://localhost:3000/api/websites/w1/stats?startAt=1&endAt=2");
 });
 
 test("positional form without parameters, with request options", async () => {
   const { calls, fetchFn } = fakeFetch();
   const client = new PulseClient({ fetch: fetchFn });
   await client.getWebsite("w1", { headers: { "x-a": "1" } });
-  assert.equal(calls[0].url, "http://localhost:3000/websites/w1");
+  assert.equal(calls[0].url, "http://localhost:3000/api/websites/w1");
   assert.equal(calls[0].init.headers["x-a"], "1");
 });
 
@@ -201,10 +201,10 @@ test("positional form with two identifiers", async () => {
   const client = new PulseClient({ fetch: fetchFn });
   await client.getWebsiteSession("w1", "s1");
   await client.getWebsiteSessionActivity("w1", "s1", { startAt: 5 });
-  assert.equal(calls[0].url, "http://localhost:3000/websites/w1/sessions/s1");
+  assert.equal(calls[0].url, "http://localhost:3000/api/websites/w1/sessions/s1");
   assert.equal(
     calls[1].url,
-    "http://localhost:3000/websites/w1/sessions/s1/activity?startAt=5",
+    "http://localhost:3000/api/websites/w1/sessions/s1/activity?startAt=5",
   );
 });
 
@@ -213,8 +213,8 @@ test("call invokes any operation by id and getWebsites aliases listWebsites", as
   const client = new PulseClient({ fetch: fetchFn });
   await client.call("getMe");
   await client.getWebsites();
-  assert.equal(calls[0].url, "http://localhost:3000/me");
-  assert.equal(calls[1].url, "http://localhost:3000/websites");
+  assert.equal(calls[0].url, "http://localhost:3000/api/me");
+  assert.equal(calls[1].url, "http://localhost:3000/api/websites");
 });
 
 test("empty response resolves to undefined and text stays text", async () => {
@@ -299,14 +299,22 @@ test("isPulseApiError accepts foreign objects with the same name", () => {
   assert.equal(isPulseApiError(null), false);
 });
 
-test("fetch rejections propagate unchanged", async () => {
+test("network failures wrap in PulseApiError with the cause kept", async () => {
   const failure = new TypeError("fetch failed");
   const client = new PulseClient({
     fetch: async () => {
       throw failure;
     },
   });
-  await assert.rejects(() => client.listWebsites(), (error) => error === failure);
+  await assert.rejects(
+    () => client.listWebsites(),
+    (error) =>
+      isPulseApiError(error) &&
+      error.status === 0 &&
+      error.code === "network-error" &&
+      /fetch failed/.test(error.message) &&
+      error.cause === failure,
+  );
 });
 
 test("timeout aborts the request", async () => {
@@ -319,7 +327,10 @@ test("timeout aborts the request", async () => {
         );
       }),
   });
-  await assert.rejects(() => client.listWebsites(), /Aborted/);
+  await assert.rejects(
+    () => client.listWebsites(),
+    (error) => isPulseApiError(error) && error.code === "timeout" && error.status === 0,
+  );
 });
 
 test("caller signal is forwarded when a timeout is set", async () => {
@@ -358,7 +369,7 @@ test("gaps operations cover the More tools routes", async () => {
   });
   assert.equal(
     calls[0].url,
-    "http://localhost:3000/pulse/websites/w1/gaps/groups/heavy-users?days=7&limit=5",
+    "http://localhost:3000/api/pulse/websites/w1/gaps/groups/heavy-users?days=7&limit=5",
   );
   await client.postPulseWebsitesWebsiteIdGapsFlagsEvaluate({
     websiteId: "w1",
@@ -382,8 +393,40 @@ test("gaps operations cover the More tools routes", async () => {
   await client.getPublicGapsFlagsConfig({ websiteId: "w1", subjectId: "anon" });
   assert.equal(
     calls[3].url,
-    "http://localhost:3000/public/gaps/flags/config?websiteId=w1&subjectId=anon",
+    "http://localhost:3000/api/public/gaps/flags/config?websiteId=w1&subjectId=anon",
   );
   await client.getPublicGaps();
-  assert.equal(calls[4].url, "http://localhost:3000/public/gaps");
+  assert.equal(calls[4].url, "http://localhost:3000/api/public/gaps");
+});
+
+test("invalid baseUrl is rejected at construction", () => {
+  const { fetchFn } = fakeFetch();
+  for (const baseUrl of ["not a url", "ftp://example.com/api", "https://example.com/api?x=1", "example.com/api"]) {
+    assert.throws(() => new PulseClient({ fetch: fetchFn, baseUrl }), /baseUrl/, baseUrl);
+  }
+  assert.equal(
+    new PulseClient({ fetch: fetchFn, baseUrl: " https://example.com/api/ " }).baseUrl,
+    "https://example.com/api",
+  );
+});
+
+test("server error detail survives every body shape", () => {
+  const shapes = [
+    [{ error: { message: "Key expired", code: "key-expired" } }, "Key expired", "key-expired"],
+    [{ error: "Key expired" }, "Key expired", "unauthorized"],
+    [{ message: "Key expired", code: "key-expired" }, "Key expired", "key-expired"],
+    [{ detail: "Key expired" }, "Key expired", "unauthorized"],
+    ["Key expired", "Key expired", "unauthorized"],
+  ];
+  for (const [body, message, code] of shapes) {
+    const error = new PulseApiError({ status: 401, method: "GET", url: "u", body });
+    assert.equal(error.message, message);
+    assert.equal(error.code, code);
+  }
+});
+
+test("version constants match the package version", async () => {
+  const { readFileSync } = await import("node:fs");
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(API_VERSION, pkg.version);
 });

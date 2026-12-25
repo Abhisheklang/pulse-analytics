@@ -21,7 +21,7 @@ You need Node 20 or newer and an API key from Pulse settings. Point your MCP cli
 }
 ```
 
-`PULSE_URL` is the address of your Pulse instance. If the API lives somewhere other than `/api` under that host, set `PULSE_API_URL` to the full API base URL instead; it takes precedence. `PULSE_API_TOKEN` accepts a bearer credential in place of, or alongside, `PULSE_API_KEY`. With a key but no URL, requests go to a local instance at `http://localhost:3000`.
+`PULSE_URL` is the address of your Pulse instance. If the API lives somewhere other than `/api` under that host, set `PULSE_API_URL` to the full API base URL instead; it takes precedence. `PULSE_API_TOKEN` accepts a bearer credential in place of, or alongside, `PULSE_API_KEY`. With a key but no URL, requests go to a local instance at `http://localhost:3000/api`.
 
 The server speaks over stdio and takes no arguments. Tool call logs go to stderr as JSON lines, so stdout stays clean for protocol traffic. If no credential variable is set, it prints what to set and exits.
 
