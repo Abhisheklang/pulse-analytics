@@ -9,3 +9,12 @@ coverage/
 *.tsbuildinfo
 /exports/
 apps/web/exports/
+# Native companion clients (macOS & Android)
+clients/macos/.build/
+clients/macos/dist/
+clients/android/.gradle/
+clients/android/local.properties
+clients/android/build/
+clients/android/app/build/
+clients/android/*.iml
+clients/android/.idea/

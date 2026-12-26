@@ -343,3 +343,14 @@ delivery endpoints configured in the app.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+## Native companion apps (macOS & Android)
+
+Native, open-source desktop and mobile clients live in [`clients/`](clients/):
+
+- **macOS (`clients/macos/`)** — Pure Swift / SwiftUI Universal 2 app (`arm64` Apple Silicon + `x86_64` Intel, macOS 14+) with menu-bar live visitor counter, Swift Charts traffic graphs, realtime & event views, embedded web dashboard, and macOS Keychain storage. Build with `./clients/macos/build-universal.sh`.
+- **Android / Pixel (`clients/android/`)** — Kotlin + Jetpack Compose Material 3 app (Material You dynamic color, custom Canvas traffic chart, realtime & event tabs, embedded web view, and Android Keystore `AES/GCM` encrypted token storage). Build with `cd clients/android && ./gradlew assembleDebug`.
+
+See [`clients/README.md`](clients/README.md) for build and setup details.
