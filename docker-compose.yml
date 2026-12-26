@@ -23,6 +23,7 @@ services:
       DATABASE_URL: postgresql://pulse:${POSTGRES_PASSWORD:-pulse}@db:5432/pulse
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET to a long random value}
       PORT: 3000
+      PULSE_SEED: "${PULSE_SEED:-}"
     ports:
       - "${PORT:-3000}:3000"
 

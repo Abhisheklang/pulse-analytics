@@ -218,14 +218,22 @@ npm install
 cp .env.example apps/web/.env
 ```
 
-Edit `apps/web/.env`: point `DATABASE_URL` at your database and set
-`APP_SECRET` to a long random value. The app refuses to sign login tokens
-in production without one.
+Create a PostgreSQL database and user for Pulse, for example in psql
+as a PostgreSQL admin:
+
+```sql
+CREATE USER pulse WITH PASSWORD 'pulse';
+CREATE DATABASE pulse OWNER pulse;
+```
+
+Edit `apps/web/.env`: point `DATABASE_URL` at that database, with your
+own password, and set `APP_SECRET` to a long random value. The app
+refuses to sign login tokens in production without one.
 
 Create the tables and load the demo data:
 
 ```bash
-npm run db:migrate -- --name init
+npm run db:deploy
 npm run seed
 ```
 
@@ -266,8 +274,9 @@ APP_SECRET=$(openssl rand -hex 32) docker compose up --build
 
 The app container applies database migrations on start and listens on
 http://localhost:3000. Set `PORT` to use a different host port. To load
-the demo data and the first accounts on first start, add `PULSE_SEED=1`
-to the app environment in `docker-compose.yml`. The seed prints a
+the demo data and the first accounts on first start, start it with
+`PULSE_SEED=1` in the environment:
+`PULSE_SEED=1 APP_SECRET=$(openssl rand -hex 32) docker compose up -d`. The seed prints a
 generated password for each seeded account once, in the container log,
 and does nothing once accounts exist. You can also run it later with
 `docker compose exec app node apps/web/prisma/seed.js`.
@@ -280,8 +289,8 @@ seeded account asks for a new password on first sign-in. A prebuilt image is als
 
 | Package | Version | What it does |
 | --- | --- | --- |
-| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 1.2.8 | Typed client for the Pulse API |
-| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 1.2.8 | MCP server package, read-only |
+| [@pulselytics/api-client](https://www.npmjs.com/package/@pulselytics/api-client) | 1.2.12 | Typed client for the Pulse API |
+| [@pulselytics/mcp](https://www.npmjs.com/package/@pulselytics/mcp) | 1.2.12 | MCP server package, read-only |
 
 ```bash
 npm install @pulselytics/api-client
