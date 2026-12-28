@@ -9,13 +9,13 @@ Pulse is self-hosted analytics for websites, apps and products: pageviews, scree
 
 ## Links
 
-- GitHub profile: https://github.com/Abhisheklang
+- Profile: https://github.com/Abhisheklang
 - Repository: https://github.com/Abhisheklang/pulse-analytics
 
 ## Workflow
 
 1. Confirm the user has a Pulse server running, or help them self-host it from the repository instructions. Do not invent a hosted signup.
-2. Connect the MCP server from the published npm package `@pulselytics/mcp`. It exposes 24 tools for reading analytics.
+2. Connect the MCP server from the published package `@pulselytics/mcp`. It exposes 24 tools for reading analytics.
 3. For programmatic access use `@pulselytics/api-client`. Check its exported API version against the server before calling.
 4. Answer analytics questions from tool results only: traffic, top pages and screens, events, funnels, revenue, uptime and errors. State the date range and site or app for every number.
 5. When data is empty, say so and check tracking installation before guessing. An empty result is a finding, not a zero to hide.
