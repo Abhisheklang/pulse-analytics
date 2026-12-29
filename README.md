@@ -9,9 +9,7 @@
   server. A script tag or an SDK records pageviews, screens and custom
   events. The dashboard shows visitors, pages, sources, countries and
   devices, alongside links, pixels, boards, uptime, errors and session
-  replays. The tracker sets no cookies and no IP address is stored.
-  There is no hosted Pulse service: you run it, and the data stays in
-  your database.
+  replays.
 </p>
 
 <p align="center">
@@ -334,12 +332,11 @@ runs alert checks, digests, uptime probes and retention cleanup.
 ## FAQ
 
 **Does Pulse use cookies?**
-No. The tracker sets no cookies and no IP address is stored. Visitors are
-recognised by a salted hash that rotates monthly by default.
+No. See [Privacy and admin](#privacy-and-admin).
 
 **How is Pulse different from Google Analytics?**
 Pulse runs on your server and stores analytics in your database. The data
-is not sent to an ad platform, and the tracker sets no cookies.
+is not sent to an ad platform.
 
 **Can I bring old data in?**
 Yes. The CSV importer previews rows before writing, skips bad rows with a

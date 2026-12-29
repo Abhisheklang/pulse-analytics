@@ -4,7 +4,7 @@ Client libraries for sending pageviews, events, identities, groups,
 revenue and AI generations to a Pulse instance, and for evaluating
 flags and experiments. Every SDK talks to the same ingestion API, queues
 calls, sends them in batches with retries and a timeout, supports
-opt-out, and uses no cookies.
+opt-out.
 
 The packages live in this repo and are not published to package
 registries yet. Each folder has its own README with install and usage
@@ -65,6 +65,6 @@ exposure recording.
 - Retries cover network errors, timeouts, HTTP 429 and 5xx, with
   exponential backoff. `flush()` reports sent and dropped counts
   instead of throwing.
-- No cookies are read, set, or sent. The session cache token is kept in
-  memory only. Opting out drops the queue and stops all sending,
+- The session cache token is kept in memory only. Opting out drops the
+  queue and stops all sending,
   including flag lookups.

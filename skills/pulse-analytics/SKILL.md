@@ -5,12 +5,7 @@ description: Install and use Pulse, self-hosted analytics for websites, apps and
 
 # Pulse Analytics
 
-Pulse is self-hosted analytics for websites, apps and products: pageviews, screens, events, funnels, revenue, uptime, errors and session replays. It runs on the user's own server. Never describe it as a hosted service.
-
-## Links
-
-- Profile: https://github.com/Abhisheklang
-- Repository: https://github.com/Abhisheklang/pulse-analytics
+Pulse covers pageviews, screens, events, funnels, revenue, uptime, errors and session replays. It runs on the user's own server. Never describe it as a hosted service.
 
 ## Workflow
 

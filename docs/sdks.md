@@ -69,9 +69,8 @@ throwing, so a Pulse outage does not break your app.
 
 ## Privacy
 
-No SDK reads, sets, or sends cookies. The session cache token the
-server returns is kept in memory only. When a visitor opts out, queued
-calls are dropped and nothing is sent, including flag lookups. The
+The session cache token the server returns is kept in memory only.
+When a visitor opts out, queued calls are dropped and nothing is sent, including flag lookups. The
 React Native SDK can persist the opt-out choice through a storage
 adapter you pass in; nothing else is stored on the device.
 
