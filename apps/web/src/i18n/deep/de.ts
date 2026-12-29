@@ -1458,7 +1458,7 @@ export const deepDe: Record<string, string> = {
   "Share websites, links, pixels and boards with the people you work with.": "Teilen Sie Websites, Links, Pixel und Boards mit den Menschen, mit denen Sie arbeiten.",
   "Shared": "Geteilt",
   "Shared board": "Geteiltes Board",
-  "Shared with Pulse, privacy-first analytics. No cookies are set for visitors.": "Geteilt mit Pulse, datenschutzfreundlicher Analyse. Für Besucher werden keine Cookies gesetzt.",
+  "Shared with Pulse.": "Mit Pulse geteilt.",
   "Shield by": "Shield nach",
   "Shield rules": "Shield-Regeln",
   "Short link": "Kurzlink",

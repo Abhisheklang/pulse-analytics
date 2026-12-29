@@ -1459,7 +1459,7 @@ export const deepFr: Record<string, string> = {
   "Share websites, links, pixels and boards with the people you work with.": "Partagez sites web, liens, pixels et tableaux avec les personnes avec qui vous travaillez.",
   "Shared": "Partagé",
   "Shared board": "Tableau partagé",
-  "Shared with Pulse, privacy-first analytics. No cookies are set for visitors.": "Partagé avec Pulse, analyses respectueuses de la vie privée. Aucun cookie n'est déposé pour les visiteurs.",
+  "Shared with Pulse.": "Partagé avec Pulse.",
   "Shield by": "Bouclier par",
   "Shield rules": "Règles de bouclier",
   "Shields": "Boucliers",

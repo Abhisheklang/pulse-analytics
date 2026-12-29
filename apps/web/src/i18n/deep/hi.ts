@@ -1496,7 +1496,7 @@ export const deepHi: Record<string, string> = {
   "Share websites, links, pixels and boards with the people you work with.": "वेबसाइट, लिंक, पिक्सेल और बोर्ड उन लोगों के साथ साझा करें जिनके साथ आप काम करते हैं।",
   "Shared": "साझा",
   "Shared board": "साझा बोर्ड",
-  "Shared with Pulse, privacy-first analytics. No cookies are set for visitors.": "Pulse के साथ साझा, गोपनीयता-प्रथम एनालिटिक्स। आगंतुकों के लिए कोई कुकी सेट नहीं होती।",
+  "Shared with Pulse.": "Pulse के साथ साझा किया गया।",
   "Shield by": "शील्ड द्वारा:",
   "Shield rules": "शील्ड नियम",
   "Shields": "शील्ड",

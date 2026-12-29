@@ -1499,7 +1499,7 @@ export const deepJa: Record<string, string> = {
   "Share websites, links, pixels and boards with the people you work with.": "ウェブサイト、リンク、ピクセル、ボードを一緒に働く人と共有します。",
   "Shared": "共有済み",
   "Shared board": "共有ボード",
-  "Shared with Pulse, privacy-first analytics. No cookies are set for visitors.": "Pulseで共有されています。プライバシーを優先する分析で、訪問者にはCookieが設定されません。",
+  "Shared with Pulse.": "Pulseで共有されています。",
   "Shield by": "シールド条件",
   "Shield rules": "シールドルール",
   "Shields": "シールド",

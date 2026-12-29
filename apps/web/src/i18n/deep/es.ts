@@ -1489,7 +1489,7 @@ export const deepEs: Record<string, string> = {
   "Share websites, links, pixels and boards with the people you work with.": "Comparte sitios web, enlaces, píxeles y tableros con las personas con las que trabajas.",
   "Shared": "Compartido",
   "Shared board": "Tablero compartido",
-  "Shared with Pulse, privacy-first analytics. No cookies are set for visitors.": "Compartido con Pulse, analítica centrada en la privacidad. No se ponen cookies a los visitantes.",
+  "Shared with Pulse.": "Compartido con Pulse.",
   "Shield by": "Protección por",
   "Shield rules": "Reglas de protección",
   "Shields": "Protecciones",

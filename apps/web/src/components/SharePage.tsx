@@ -353,7 +353,7 @@ export default function SharePage({ slug, path, embed = false }: {
             </>
           )}
           <footer className="muted small" style={{ padding: "24px 0", borderTop: "1px solid var(--border)", marginTop: 24 }}>
-             {pulseT("Shared with Pulse, privacy-first analytics. No cookies are set for visitors.")}
+             {pulseT("Shared with Pulse.")}
 </footer>
         </main>
       </div>

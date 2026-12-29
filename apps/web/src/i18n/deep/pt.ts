@@ -1493,7 +1493,7 @@ export const deepPt: Record<string, string> = {
   "Share websites, links, pixels and boards with the people you work with.": "Partilhe sites, ligações, píxeis e quadros com as pessoas com quem trabalha.",
   "Shared": "Partilhado",
   "Shared board": "Quadro partilhado",
-  "Shared with Pulse, privacy-first analytics. No cookies are set for visitors.": "Partilhado com o Pulse, análise centrada na privacidade. Não são definidos cookies para os visitantes.",
+  "Shared with Pulse.": "Partilhado com o Pulse.",
   "Shield by": "Proteger por",
   "Shield rules": "Regras de proteção",
   "Shields": "Proteções",
