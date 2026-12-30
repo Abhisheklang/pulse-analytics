@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.PulseAnalytics" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
