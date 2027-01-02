@@ -18,6 +18,12 @@
   <img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg" alt="Node.js 20 or newer">
 </p>
 
+<p align="center">
+
+[![Abhisheklang/pulse-analytics MCP server](https://glama.ai/mcp/servers/Abhisheklang/pulse-analytics/badges/score.svg)](https://glama.ai/mcp/servers/Abhisheklang/pulse-analytics)
+
+</p>
+
 ![Pulse walkthrough](docs/pulse-walkthrough.gif)
 
 ---
